@@ -44,32 +44,31 @@ namespace DVLD.Application.Users.ChangePassword
             CancellationToken cancellationToken)
         {
             bool isAdmin = _currentUser.UserRole == nameof(Role.Admin);
-            bool isSelf = _currentUser.UserId == request.UserId;
-
-            if (!isAdmin && !isSelf)
+            if (!isAdmin)
                 return Result.Failure(DomainErrors.erAuth.Forbidden);
 
             var validationResult = _validator.Validate(request);
             if (validationResult.IsFailure)
                 return Result.Failure(validationResult.Errors);
 
-            if (!isAdmin && string.IsNullOrWhiteSpace(request.CurrentPassword))
+            bool isAdminChangingOwnPassword = _currentUser.UserId == request.UserId;
+            if (isAdminChangingOwnPassword && string.IsNullOrWhiteSpace(request.CurrentPassword))
                 return Result.Failure(DomainErrors.erUser.CurrentPassword);
 
-            User? user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
-            if (user is null)
+            User? targetUser = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
+            if (targetUser is null)
                 return Result.Failure(DomainErrors.erUser.NotFound);
 
-            Result result = !string.IsNullOrWhiteSpace(request.CurrentPassword)
-                ? user.ChangePassword(request.CurrentPassword, request.NewPassword, _passwordHasher)
-                : user.ChangePasswordByAdmin(request.NewPassword, _passwordHasher);
+            Result result = isAdminChangingOwnPassword
+                ? targetUser.ChangePassword(request.CurrentPassword!, request.NewPassword, _passwordHasher)
+                : targetUser.ChangePasswordByAdmin(request.NewPassword, _passwordHasher);
 
             if (result.IsFailure)
             {
                 await _auditService.LogActionAsync(
                     action: "ChangePassword",
                     entityName: "User",
-                    entityId: user.Id.ToString(),
+                    entityId: targetUser.Id.ToString(),
                     oldValues: null,
                     newValues: null,
                     isSuccess: false,
@@ -81,13 +80,13 @@ namespace DVLD.Application.Users.ChangePassword
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             // Invalidate existing refresh tokens and active access tokens immediately
-            await _userSessionRepository.RevokeAllForUserAsync(user.Id, cancellationToken);
-            _userAccessInvalidator.InvalidateUserAccess(user.Id);
+            await _userSessionRepository.RevokeAllForUserAsync(targetUser.Id, cancellationToken);
+            _userAccessInvalidator.InvalidateUserAccess(targetUser.Id);
 
             await _auditService.LogActionAsync(
                 action: "ChangePassword",
                 entityName: "User",
-                entityId: user.Id.ToString(),
+                entityId: targetUser.Id.ToString(),
                 oldValues: null,
                 newValues: new { PasswordChangedAt = DateTime.UtcNow },
                 isSuccess: true);

@@ -114,6 +114,7 @@ namespace DVLD.Api.Controllers.Users
             return result.IsFailure ? HandleFailure(result) : NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{userId:int}/change-password")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
