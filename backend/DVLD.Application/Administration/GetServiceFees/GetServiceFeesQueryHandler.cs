@@ -21,69 +21,71 @@ namespace DVLD.Application.Administration.GetServiceFees
             GetServiceFeesQuery request,
             CancellationToken cancellationToken)
         {
-            var items = new List<ServiceFeeItemDto>();
-
-            if (request.Category is null or FeeCategory.ApplicationService)
+            IQueryable<ServiceFeeItemDto>? query = request.Category switch
             {
-                var appTypes = await _dbContext.ApplicationTypes
-                    .AsNoTracking()
-                    .OrderBy(a => a.Id)
-                    .Select(a => new
-                    {
-                        a.Id,
-                        a.ApplicationTypeTitle,
-                        Fees = a.ApplicationFees.Amount
-                    })
-                    .ToListAsync(cancellationToken);
+                null => BuildApplicationServicesQuery()
+                    .Concat(BuildTestExamsQuery())
+                    .OrderBy(x => x.Category)
+                    .ThenBy(x => x.Id),
 
-                items.AddRange(appTypes.Select(a => new ServiceFeeItemDto
+                FeeCategory.ApplicationService => BuildApplicationServicesQuery()
+                    .OrderBy(x => x.Id),
+
+                FeeCategory.TestExam => BuildTestExamsQuery()
+                    .OrderBy(x => x.Id),
+
+                _ => null
+            };
+            if (query is null)
+            {
+                return Result<List<ServiceFeeItemDto>>.Success(new List<ServiceFeeItemDto>());
+            }
+            var items = await query.ToListAsync(cancellationToken);
+            return Result<List<ServiceFeeItemDto>>.Success(items);
+        }
+
+        private IQueryable<ServiceFeeItemDto> BuildApplicationServicesQuery()
+        {
+            return _dbContext.ApplicationTypes
+                .AsNoTracking()
+                .Select(a => new ServiceFeeItemDto
                 {
                     Id = a.Id,
                     Category = FeeCategory.ApplicationService,
                     Title = a.ApplicationTypeTitle,
-                    Description = GetApplicationServiceDescription(a.Id),
-                    Fees = a.Fees
-                }));
-            }
-
-            if (request.Category is null or FeeCategory.TestExam)
-            {
-                var testTypes = await _dbContext.TestTypes
-                    .AsNoTracking()
-                    .OrderBy(t => t.Id)
-                    .Select(t => new ServiceFeeItemDto
-                    {
-                        Id = t.Id,
-                        Category = FeeCategory.TestExam,
-                        Title = t.TestTypeTitle,
-                        Description = t.TestTypeDescrption,
-                        Fees = t.TestFees.Amount
-                    })
-                    .ToListAsync(cancellationToken);
-
-                items.AddRange(testTypes);
-            }
-
-            return Result<List<ServiceFeeItemDto>>.Success(items);
+                    Description =
+                        a.Id == (int)ApplicationTypeEnum.NewLocalDrivingLicenseService
+                            ? "Initial application processing fee for a local driving license class."
+                        : a.Id == (int)ApplicationTypeEnum.RenewDrivingLicenseService
+                            ? "Administrative fee for renewing an expired local driving license."
+                        : a.Id == (int)ApplicationTypeEnum.Replacement_for_a_LostDrivingLicense
+                            ? "Issuing a duplicate credential after a reported loss."
+                        : a.Id == (int)ApplicationTypeEnum.Replacement_for_a_DamagedDrivingLicense
+                            ? "Reprinting an unreadable or physically damaged license card."
+                        : a.Id == (int)ApplicationTypeEnum.ReleaseDetainedDrivingLicsense
+                            ? "Clearance application fee required when releasing a detained license."
+                        : a.Id == (int)ApplicationTypeEnum.NewInternationalLicense
+                            ? "Issuance of an international driving permit linked to an active Class 3 license."
+                        : a.Id == (int)ApplicationTypeEnum.RetakeTest
+                            ? "Additional service fee charged when rescheduling a previously failed examination."
+                        : "DVLD application service fee.",
+                    Fees = a.ApplicationFees.Amount
+                });
         }
-
-        internal static string GetApplicationServiceDescription(int id) => id switch
+            
+        private IQueryable<ServiceFeeItemDto> BuildTestExamsQuery() 
         {
-            (int)ApplicationTypeEnum.NewLocalDrivingLicenseService =>
-                "Initial application processing fee for a local driving license class.",
-            (int)ApplicationTypeEnum.RenewDrivingLicenseService =>
-                "Administrative fee for renewing an expired local driving license.",
-            (int)ApplicationTypeEnum.Replacement_for_a_LostDrivingLicense =>
-                "Issuing a duplicate credential after a reported loss.",
-            (int)ApplicationTypeEnum.Replacement_for_a_DamagedDrivingLicense =>
-                "Reprinting an unreadable or physically damaged license card.",
-            (int)ApplicationTypeEnum.ReleaseDetainedDrivingLicsense =>
-                "Clearance application fee required when releasing a detained license.",
-            (int)ApplicationTypeEnum.NewInternationalLicense =>
-                "Issuance of an international driving permit linked to an active Class 3 license.",
-            (int)ApplicationTypeEnum.RetakeTest =>
-                "Additional service fee charged when rescheduling a previously failed examination.",
-            _ => "DVLD application service fee."
-        };
+            return _dbContext.TestTypes
+                .AsNoTracking()
+                .Select(t => new ServiceFeeItemDto
+                {
+                    Id = t.Id,
+                    Category = FeeCategory.TestExam,
+                    Title = t.TestTypeTitle,
+                    Description = t.TestTypeDescrption,
+                    Fees = t.TestFees.Amount
+                });
+        }
+            
     }
 }
