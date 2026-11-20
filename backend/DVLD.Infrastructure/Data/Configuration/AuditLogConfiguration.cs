@@ -19,6 +19,10 @@ namespace DVLD.Infrastructure.Data.Configuration
                 .HasMaxLength(256) 
                 .IsRequired();
 
+            builder.Property(a => a.Role)
+                .HasMaxLength(50)
+                .IsRequired();
+
             builder.Property(a => a.Action)
                 .HasMaxLength(50)
                 .IsRequired();

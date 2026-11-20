@@ -12,6 +12,7 @@ namespace DVLD.Domain.Entities
 
         public int? UserId { get; private set; }
         public string UserName { get; private set; } = "anonymous";
+        public string Role { get; private set; } = string.Empty;
 
         public string Action { get; private set; } = string.Empty;
 
@@ -35,6 +36,7 @@ namespace DVLD.Domain.Entities
         public static AuditLog Create(
             int? userId,
             string? userEmail,
+            string role,
             string action,
             string entityName,
             string entityId,
@@ -47,6 +49,7 @@ namespace DVLD.Domain.Entities
             {
                 UserId = userId,
                 UserName = string.IsNullOrWhiteSpace(userEmail) ? "anonymous" : userEmail,
+                Role = role,
                 Action = action,
                 EntityName = entityName,
                 EntityId = entityId,

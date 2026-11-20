@@ -10,5 +10,7 @@ namespace DVLD.Application.Administration.GetAuditLogs
         public int PageSize { get; init; } = 15;
         public string? SearchTerm { get; init; }
         public string? Status { get; init; }
+        public DateTime? FromDate { get; init; }
+        public DateTime? ToDate { get; init; }
     }
 }

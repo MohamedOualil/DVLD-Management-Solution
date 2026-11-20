@@ -95,6 +95,8 @@ namespace DVLD.Api.Controllers.Administration
             [FromQuery] string? search = null,
             [FromQuery] string? searchTerm = null,
             [FromQuery] string? status = null,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null,
             CancellationToken cancellationToken = default)
         {
             var query = new GetAuditLogsQuery
@@ -102,7 +104,9 @@ namespace DVLD.Api.Controllers.Administration
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 SearchTerm = searchTerm ?? search,
-                Status = status
+                Status = status,
+                FromDate = fromDate,
+                ToDate = toDate
             };
 
             Result<PagedList<AuditLogItemDto>> result = await _sender.Send(query, cancellationToken);

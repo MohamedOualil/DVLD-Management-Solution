@@ -28,6 +28,18 @@ namespace DVLD.Application.Administration.GetAuditLogs
 
             var query = _dbContext.AuditLog.AsNoTracking();
 
+            if (request.FromDate.HasValue)
+            {
+                DateTime fromDate = request.FromDate.Value.Date;
+                query = query.Where(a => a.CreatedAt >= fromDate);
+            }
+
+            if (request.ToDate.HasValue)
+            {
+                DateTime toDateExclusive = request.ToDate.Value.Date.AddDays(1);
+                query = query.Where(a => a.CreatedAt < toDateExclusive);
+            }
+
             if (!string.IsNullOrWhiteSpace(request.Status) &&
                 !request.Status.Equals("All", StringComparison.OrdinalIgnoreCase))
             {
@@ -47,13 +59,10 @@ namespace DVLD.Application.Administration.GetAuditLogs
 
                 query = query.Where(a =>
                     (logId.HasValue && a.Id == logId.Value) ||
-                    a.UserName.Contains(term) ||
-                    a.Action.Contains(term) ||
-                    a.EntityName.Contains(term) ||
-                    a.EntityId.Contains(term) ||
-                    a.FailureReason.Contains(term) ||
-                    (a.OldValues != null && a.OldValues.Contains(term)) ||
-                    (a.NewValues != null && a.NewValues.Contains(term)));
+                    a.UserName.StartsWith(term) ||
+                    a.Action.StartsWith(term) ||
+                    a.EntityName.StartsWith(term) ||
+                    a.EntityId.StartsWith(term));
             }
 
             int totalCount = await query.CountAsync(cancellationToken);
@@ -69,6 +78,7 @@ namespace DVLD.Application.Administration.GetAuditLogs
                     a.CreatedAt,
                     a.UserId,
                     a.UserName,
+                    a.Role,
                     a.Action,
                     a.EntityName,
                     a.EntityId,
@@ -79,27 +89,12 @@ namespace DVLD.Application.Administration.GetAuditLogs
                 })
                 .ToListAsync(cancellationToken);
 
-            var userIds = rawLogs
-                .Where(l => l.UserId.HasValue)
-                .Select(l => l.UserId!.Value)
-                .Distinct()
-                .ToList();
-
-            var userRoles = userIds.Count == 0
-                ? new Dictionary<int, string>()
-                : await _dbContext.Users
-                    .AsNoTracking()
-                    .Where(u => userIds.Contains(u.Id))
-                    .ToDictionaryAsync(u => u.Id, u => u.Role.ToString(), cancellationToken);
-
             var items = rawLogs.Select(a => new AuditLogItemDto
             {
                 LogId = a.Id,
                 Timestamp = a.CreatedAt,
                 Username = a.UserName,
-                Role = a.UserId.HasValue && userRoles.TryGetValue(a.UserId.Value, out var role)
-                    ? role
-                    : "System",
+                Role = a.Role,
                 Operation = a.Action,
                 TargetEntity = string.IsNullOrWhiteSpace(a.EntityId)
                     ? a.EntityName

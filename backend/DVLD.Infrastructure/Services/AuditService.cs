@@ -39,6 +39,7 @@ namespace DVLD.Infrastructure.Services
             var auditLog = AuditLog.Create(
                 userId: _currentUser.UserId,
                 userEmail: _currentUser.UserName,
+                role: _currentUser.Role,
                 action: action,
                 entityName: entityName,
                 entityId: entityId,
