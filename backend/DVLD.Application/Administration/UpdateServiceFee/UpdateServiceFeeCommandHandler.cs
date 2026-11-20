@@ -1,6 +1,5 @@
 using DVLD.Application.Abstractions;
 using DVLD.Application.Abstractions.Messaging;
-using DVLD.Application.Administration.GetServiceFees;
 using DVLD.Contracts.Administration;
 using DVLD.Contracts.Enums;
 using DVLD.Domain.Common;
@@ -85,7 +84,7 @@ namespace DVLD.Application.Administration.UpdateServiceFee
                     Id = appType.Id,
                     Category = FeeCategory.ApplicationService,
                     Title = appType.ApplicationTypeTitle,
-                    Description = GetServiceFeesQueryHandler.GetApplicationServiceDescription(appType.Id),
+                    Description = ApplicationServiceDescriptions.Get(appType.Id),
                     Fees = appType.ApplicationFees.Amount
                 });
             }

@@ -55,20 +55,20 @@ namespace DVLD.Application.Administration.GetServiceFees
                     Title = a.ApplicationTypeTitle,
                     Description =
                         a.Id == (int)ApplicationTypeEnum.NewLocalDrivingLicenseService
-                            ? "Initial application processing fee for a local driving license class."
+                            ? ApplicationServiceDescriptions.NewLocalDrivingLicense
                         : a.Id == (int)ApplicationTypeEnum.RenewDrivingLicenseService
-                            ? "Administrative fee for renewing an expired local driving license."
+                            ? ApplicationServiceDescriptions.RenewDrivingLicense
                         : a.Id == (int)ApplicationTypeEnum.Replacement_for_a_LostDrivingLicense
-                            ? "Issuing a duplicate credential after a reported loss."
+                            ? ApplicationServiceDescriptions.ReplacementForLostDrivingLicense
                         : a.Id == (int)ApplicationTypeEnum.Replacement_for_a_DamagedDrivingLicense
-                            ? "Reprinting an unreadable or physically damaged license card."
+                            ? ApplicationServiceDescriptions.ReplacementForDamagedDrivingLicense
                         : a.Id == (int)ApplicationTypeEnum.ReleaseDetainedDrivingLicsense
-                            ? "Clearance application fee required when releasing a detained license."
+                            ? ApplicationServiceDescriptions.ReleaseDetainedDrivingLicense
                         : a.Id == (int)ApplicationTypeEnum.NewInternationalLicense
-                            ? "Issuance of an international driving permit linked to an active Class 3 license."
+                            ? ApplicationServiceDescriptions.NewInternationalLicense
                         : a.Id == (int)ApplicationTypeEnum.RetakeTest
-                            ? "Additional service fee charged when rescheduling a previously failed examination."
-                        : "DVLD application service fee.",
+                            ? ApplicationServiceDescriptions.RetakeTest
+                        : ApplicationServiceDescriptions.Default,
                     Fees = a.ApplicationFees.Amount
                 });
         }
@@ -86,6 +86,5 @@ namespace DVLD.Application.Administration.GetServiceFees
                     Fees = t.TestFees.Amount
                 });
         }
-            
     }
 }
