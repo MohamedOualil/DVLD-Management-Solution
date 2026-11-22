@@ -1,7 +1,9 @@
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Domain.Common;
 using DVLD.Domain.Entities;
 using DVLD.Domain.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace DVLD.Application.Persons.DeletePerson
 {
@@ -10,15 +12,21 @@ namespace DVLD.Application.Persons.DeletePerson
         private readonly IPersonRepository _personRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
+        private readonly IFileStorageService _fileStorageService;
+        private readonly ILogger<DeletePersonCommandHandler> _logger;
 
         public DeletePersonCommandHandler(
             IPersonRepository personRepository,
             IUnitOfWork unitOfWork,
-            IAuditService auditService)
+            IAuditService auditService,
+            IFileStorageService fileStorageService,
+            ILogger<DeletePersonCommandHandler> logger)
         {
             _personRepository = personRepository;
             _unitOfWork = unitOfWork;
             _auditService = auditService;
+            _fileStorageService = fileStorageService;
+            _logger = logger;
         }
 
         public async Task<Result> Handle(DeletePersonCommand request, CancellationToken cancellationToken)
@@ -51,8 +59,34 @@ namespace DVLD.Application.Persons.DeletePerson
                 return Result.Failure(DomainErrors.erPerson.CannotDeleteLinkedRecord);
             }
 
-            _personRepository.Delete(person);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            string? imagePath = person.ImagePath;
+
+            try
+            {
+                _personRepository.Delete(person);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete person {PersonId} from the database.", request.Id);
+                return Result.Failure(DomainErrors.erPerson.DeleteFailed);
+            }
+
+            if (!string.IsNullOrWhiteSpace(imagePath))
+            {
+                try
+                {
+                    await _fileStorageService.DeleteAsync(imagePath.Trim(), CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(
+                        ex,
+                        "Failed to delete blob {BlobKey} after deleting person {PersonId}.",
+                        imagePath,
+                        request.Id);
+                }
+            }
 
             await _auditService.LogActionAsync(
                 action: "Delete",

@@ -1,4 +1,5 @@
 using DVLD.Api.Common;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Persons.CreatePerson;
 using DVLD.Application.Persons.DeletePerson;
 using DVLD.Application.Persons.GetAllPerson;
@@ -72,13 +73,17 @@ namespace DVLD.Api.Controllers.Person
         }
 
         [HttpPost]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(2 * 1024 * 1024)]
         [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<int>> CreatePerson(
-            [FromBody] CreatePersonRequest request,
+            [FromForm] CreatePersonRequest request,
+            IFormFile? photo,
             CancellationToken cancellationToken)
         {
+            await using Stream? photoStream = photo?.OpenReadStream();
             var command = new CreatePersonCommand
             {
                 FirstName = request.FirstName,
@@ -93,9 +98,9 @@ namespace DVLD.Api.Controllers.Person
                 Gender = request.Gender,
                 DateOfBirth = request.DateOfBirth,
                 NationalityCountryId = request.CountryId > 0 ? request.CountryId : request.AddressCountryId,
-                ImagePath = request.ImagePath,
                 NationalNo = request.NationalNo,
                 ZipCode = request.ZipCode,
+                Photo = photo is null || photoStream is null ? null : new PhotoUploadData(photoStream, photo.Length),
             };
 
             Result<int> result = await _sender.Send(command, cancellationToken);
@@ -107,15 +112,19 @@ namespace DVLD.Api.Controllers.Person
         }
 
         [HttpPut("{id:int}")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(2 * 1024 * 1024)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> UpdatePerson(
             int id,
-            [FromBody] UpdatePersonRequest request,
+            [FromForm] UpdatePersonRequest request,
+            IFormFile? photo,
             CancellationToken cancellationToken)
         {
+            await using Stream? photoStream = photo?.OpenReadStream();
             var command = new UpdatePersonCommand
             {
                 Id = id,
@@ -131,8 +140,9 @@ namespace DVLD.Api.Controllers.Person
                 Gender = request.Gender,
                 DateOfBirth = request.DateOfBirth,
                 NationalityCountry = request.CountryId > 0 ? request.CountryId : request.AddressCountryId,
-                ImagePath = request.ImagePath,
                 ZipCode = request.ZipCode,
+                RemovePhoto = request.RemovePhoto,
+                Photo = photo is null || photoStream is null ? null : new PhotoUploadData(photoStream, photo.Length),
             };
 
             Result result = await _sender.Send(command, cancellationToken);

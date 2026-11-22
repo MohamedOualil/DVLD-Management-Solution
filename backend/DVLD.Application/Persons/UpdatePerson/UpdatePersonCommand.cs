@@ -1,4 +1,5 @@
 ﻿using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 
 namespace DVLD.Application.Persons.UpdatePerson
 {
@@ -18,6 +19,7 @@ namespace DVLD.Application.Persons.UpdatePerson
         public int NationalityCountry { get; init; }
         public required string Phone { get; init; }
         public string? Email { get; init; }
-        public string? ImagePath { get; init; }
+        public PhotoUploadData? Photo { get; init; }
+        public bool RemovePhoto { get; init; }
     }
 }

@@ -55,6 +55,24 @@ namespace DVLD.Domain.Common
             public static readonly Error CannotDeleteLinkedRecord =
                 new("Person.CannotDeleteLinkedRecord",
                     "This person cannot be deleted because they have active records (such as licenses or a user account) linked to them.", ErrorType.Conflict);
+            public static readonly Error SaveFailed =
+                new("Person.SaveFailed", "Failed to save person data to the database.", ErrorType.BadRequest);
+            public static readonly Error DeleteFailed =
+                new("Person.DeleteFailed", "Failed to delete person data from the database.", ErrorType.BadRequest);
+        }
+
+        public static class erFile
+        {
+            public static readonly Error EmptyFile =
+                new("Storage.EmptyFile", "Please select an image file to upload.", ErrorType.BadRequest);
+            public static readonly Error FileTooLarge =
+                new("Storage.FileTooLarge", "The uploaded image exceeds the maximum allowed size of 2 MB.", ErrorType.BadRequest);
+            public static readonly Error UnsupportedFileType =
+                new("Storage.UnsupportedFileType", "Only PNG, JPG, JPEG, WEBP, and BMP image files are allowed.", ErrorType.BadRequest);
+            public static readonly Error UploadFailed =
+                new("Storage.UploadFailed", "Failed to upload the image to storage.", ErrorType.BadRequest);
+            public static readonly Error NotFound =
+                new("Storage.NotFound", "The requested image could not be found.", ErrorType.NotFound);
         }
 
         public static class erCountry

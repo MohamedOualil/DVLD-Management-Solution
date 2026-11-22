@@ -1,10 +1,5 @@
 ﻿using DVLD.Application.Abstractions.Messaging;
-using DVLD.Application.Persons.GetPerson;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using DVLD.Application.Abstractions.Storage;
 
 namespace DVLD.Application.Persons.CreatePerson
 {
@@ -24,7 +19,6 @@ namespace DVLD.Application.Persons.CreatePerson
         public int NationalityCountryId { get; init; }
         public required string Phone { get; init; }
         public string? Email { get; init; }
-        public string? ImagePath { get; init; }
+        public PhotoUploadData? Photo { get; init; }
     }
-    
 }

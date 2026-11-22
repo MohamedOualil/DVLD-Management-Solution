@@ -17,8 +17,13 @@ services:
 
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=DVLD_DB;User Id=sa;Password=${SQL_PASSWORD:?Set SQL_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True"
 
+      BlobStorage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      BlobStorage__ContainerName: "dvld-media"
+
     depends_on:
       db:
+        condition: service_healthy
+      azurite:
         condition: service_healthy
 
   db:
@@ -53,5 +58,22 @@ services:
       retries: 20
       start_period: 30s
 
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: dvld-azurite
+    command: "azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --loose"
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - azurite-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "node -e \"require('net').connect(10000, '127.0.0.1', () => process.exit(0)).on('error', () => process.exit(1))\""
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
 volumes:
   sql-data:
+  azurite-data:

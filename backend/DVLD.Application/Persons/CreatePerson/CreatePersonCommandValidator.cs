@@ -34,9 +34,6 @@ namespace DVLD.Application.Persons.CreatePerson
             if (request.Gender is not (1 or 2))
                 errors.Add(DomainErrors.erPerson.InvalidGender);
 
-            if (!string.IsNullOrWhiteSpace(request.ImagePath) && request.ImagePath.Trim().Length > 500)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
-
             var validDateOfBirthResult = DateOfBirthValidator.ValidateDateOfBirth(request.DateOfBirth);
             if (validDateOfBirthResult != Error.None)
                 errors.Add(validDateOfBirthResult);
