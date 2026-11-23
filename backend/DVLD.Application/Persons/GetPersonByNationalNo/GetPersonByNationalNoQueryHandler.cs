@@ -29,11 +29,10 @@ namespace DVLD.Application.Persons.GetPersonByNationalNo
 
             string normalized = request.nationalNo.Trim().ToUpperInvariant();
 
-            // Step 1: Get person info from the database first.
-            var personResponseDto = await _dbContext.Persons
+            var raw = await _dbContext.Persons
                 .AsNoTracking()
                 .Where(p => p.NationalNo.Number == normalized)
-                .Select(p => new PersonResponse
+                .Select(p => new
                 {
                     DateOfBirth = p.DateOfBirth,
                     City = p.Address.City,
@@ -56,30 +55,30 @@ namespace DVLD.Application.Persons.GetPersonByNationalNo
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (personResponseDto is null)
+            if (raw is null)
                 return Result<PersonResponse>.Failure(DomainErrors.erPerson.NotFound);
 
-            // Step 2: Get the image from storage if the person has an ImagePath.
-            if (!string.IsNullOrWhiteSpace(personResponseDto.ImagePath))
+            var personResponseDto = new PersonResponse
             {
-                StoredFileResult? file = await _fileStorageService.DownloadAsync(
-                    personResponseDto.ImagePath,
-                    cancellationToken);
-
-                if (file is not null)
-                {
-                    await using (file.Content)
-                    {
-                        using var ms = new MemoryStream();
-                        await file.Content.CopyToAsync(ms, cancellationToken);
-                        personResponseDto.ImagePath = Convert.ToBase64String(ms.ToArray());
-                    }
-                }
-                else
-                {
-                    personResponseDto.ImagePath = null;
-                }
-            }
+                DateOfBirth = raw.DateOfBirth,
+                City = raw.City,
+                CountryName = raw.CountryName,
+                CountryId = raw.CountryId,
+                CreatedAt = raw.CreatedAt,
+                ZipCode = raw.ZipCode,
+                Email = raw.Email,
+                FirstName = raw.FirstName,
+                LastName = raw.LastName,
+                SecondName = raw.SecondName,
+                ThirdName = raw.ThirdName,
+                Gender = raw.Gender,
+                NationalNo = raw.NationalNo,
+                PersonId = raw.PersonId,
+                Phone = raw.Phone,
+                State = raw.State,
+                Street = raw.Street,
+                Photo = await _fileStorageService.DownloadBytesAsync(raw.ImagePath, cancellationToken)
+            };
 
             return Result<PersonResponse>.Success(personResponseDto);
         }

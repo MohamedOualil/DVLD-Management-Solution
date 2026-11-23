@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.Common;
 using DVLD.Contracts.InternationalLicenses;
@@ -13,10 +14,14 @@ namespace DVLD.Application.Licenses.GetDriverLicenseHistoryScreen
         : IQueryHandler<GetDriverLicenseHistoryScreenQuery, DriverLicenseHistoryScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetDriverLicenseHistoryScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetDriverLicenseHistoryScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<DriverLicenseHistoryScreenResponse>> Handle(
@@ -41,6 +46,7 @@ namespace DVLD.Application.Licenses.GetDriverLicenseHistoryScreen
 
             var person = await QueryProjectionHelpers.GetPersonResponseAsync(
                 _dbContext,
+                _fileStorageService,
                 request.PersonId,
                 cancellationToken);
 

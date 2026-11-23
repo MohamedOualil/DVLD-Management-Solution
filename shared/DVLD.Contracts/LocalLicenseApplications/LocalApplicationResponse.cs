@@ -21,7 +21,7 @@ namespace DVLD.Contracts.LocalLicenseApplications
         public required string Status { get; init; }
 
         public required int PersonId { get; init; }
-        public required string PersonImagePath { get; init; }
+        public byte[]? PersonPhoto { get; init; }
         public required string FullName { get; init; }
         public required string NationalNo { get; init; }
         public DateTime DateOfBirth { get; init; }

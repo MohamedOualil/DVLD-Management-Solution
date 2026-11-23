@@ -96,6 +96,33 @@ namespace DVLD.Infrastructure.Storage
             }
         }
 
+        public async Task<byte[]?> DownloadBytesAsync(
+            string? storageKey,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(storageKey))
+                return null;
+
+            try
+            {
+                StoredFileResult? file = await DownloadAsync(storageKey, cancellationToken);
+                if (file is null)
+                    return null;
+
+                await using (file.Content)
+                {
+                    using var ms = new MemoryStream();
+                    await file.Content.CopyToAsync(ms, cancellationToken);
+                    return ms.ToArray();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to download blob '{StorageKey}'.", storageKey);
+                return null;
+            }
+        }
+
         public async Task DeleteAsync(
             string storageKey,
             CancellationToken cancellationToken = default)

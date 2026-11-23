@@ -29,33 +29,12 @@ namespace DVLD.Application.Persons.GetPerson
 
             PersonResponse? person = await QueryProjectionHelpers.GetPersonResponseAsync(
                 _dbContext,
+                _fileStorageService,
                 request.personId,
                 cancellationToken);
 
             if (person is null)
                 return Result<PersonResponse>.Failure(DomainErrors.erPerson.NotFound);
-
-            // Get the image from storage if the person has an ImagePath.
-            if (!string.IsNullOrWhiteSpace(person.ImagePath))
-            {
-                StoredFileResult? file = await _fileStorageService.DownloadAsync(
-                    person.ImagePath,
-                    cancellationToken);
-
-                if (file is not null)
-                {
-                    await using (file.Content)
-                    {
-                        using var ms = new MemoryStream();
-                        await file.Content.CopyToAsync(ms, cancellationToken);
-                        person.ImagePath = Convert.ToBase64String(ms.ToArray());
-                    }
-                }
-                else
-                {
-                    person.ImagePath = null;
-                }
-            }
 
             return Result<PersonResponse>.Success(person);
         }

@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
@@ -12,10 +13,14 @@ namespace DVLD.Application.LocalLicenseApplications.GetIssueDrivingLicenseScreen
         : IQueryHandler<GetIssueDrivingLicenseScreenQuery, IssueDrivingLicenseScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetIssueDrivingLicenseScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetIssueDrivingLicenseScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<IssueDrivingLicenseScreenResponse>> Handle(
@@ -72,7 +77,9 @@ namespace DVLD.Application.LocalLicenseApplications.GetIssueDrivingLicenseScreen
                 NationalNo = data.NationalNo,
                 DateOfBirth = data.DateOfBirth,
                 Age = QueryProjectionHelpers.CalculateAge(data.DateOfBirth),
-                PersonImagePath = data.PersonImagePath,
+                PersonPhoto = await _fileStorageService.DownloadBytesAsync(
+                    data.PersonImagePath,
+                    cancellationToken),
                 ApplicationType = data.ApplicationType,
                 LicenseClassId = data.LicenseClassId,
                 LicenseClassName = data.LicenseClassName,

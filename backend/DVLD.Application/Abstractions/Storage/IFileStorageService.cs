@@ -17,6 +17,10 @@ namespace DVLD.Application.Abstractions.Storage
             string storageKey,
             CancellationToken cancellationToken = default);
 
+        Task<byte[]?> DownloadBytesAsync(
+            string? storageKey,
+            CancellationToken cancellationToken = default);
+
         Task DeleteAsync(
             string storageKey,
             CancellationToken cancellationToken = default);

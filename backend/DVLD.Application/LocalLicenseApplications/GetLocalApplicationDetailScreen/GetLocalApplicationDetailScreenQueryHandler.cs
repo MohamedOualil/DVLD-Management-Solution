@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Tests.GetTestRoadmap;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Contracts.Persons;
@@ -12,10 +13,14 @@ namespace DVLD.Application.LocalLicenseApplications.GetLocalApplicationDetailScr
         : IQueryHandler<GetLocalApplicationDetailScreenQuery, LocalApplicationDetailScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetLocalApplicationDetailScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetLocalApplicationDetailScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<LocalApplicationDetailScreenResponse>> Handle(
@@ -44,7 +49,7 @@ namespace DVLD.Application.LocalLicenseApplications.GetLocalApplicationDetailScr
                         .Where(l => l.ApplicationId == i.ApplicationId && l.LicenseClassId == i.LicenseClassId)
                         .Select(l => (int?)l.Id)
                         .FirstOrDefault(),
-                    Applicant = new PersonResponse
+                    Applicant = new
                     {
                         PersonId = i.Application.PersonId,
                         FirstName = i.Application.Person.FullName.FirstName,
@@ -71,6 +76,10 @@ namespace DVLD.Application.LocalLicenseApplications.GetLocalApplicationDetailScr
             if (data is null)
                 return Result<LocalApplicationDetailScreenResponse>.Failure(DomainErrors.erLocalApplications.NotFound);
 
+            byte[]? applicantPhoto = await _fileStorageService.DownloadBytesAsync(
+                data.Applicant.ImagePath,
+                cancellationToken);
+
             var roadmap = await TestRoadmapBuilder.BuildAsync(
                 _dbContext,
                 request.LocalApplicationId,
@@ -89,7 +98,27 @@ namespace DVLD.Application.LocalLicenseApplications.GetLocalApplicationDetailScr
                 Status = data.Status,
                 CreatedBy = data.CreatedBy,
                 IssuedLicenseId = data.IssuedLicenseId,
-                Applicant = data.Applicant,
+                Applicant = new PersonResponse
+                {
+                    PersonId = data.Applicant.PersonId,
+                    FirstName = data.Applicant.FirstName,
+                    SecondName = data.Applicant.SecondName,
+                    ThirdName = data.Applicant.ThirdName,
+                    LastName = data.Applicant.LastName,
+                    NationalNo = data.Applicant.NationalNo,
+                    DateOfBirth = data.Applicant.DateOfBirth,
+                    Gender = data.Applicant.Gender,
+                    Street = data.Applicant.Street,
+                    City = data.Applicant.City,
+                    State = data.Applicant.State,
+                    ZipCode = data.Applicant.ZipCode,
+                    CountryId = data.Applicant.CountryId,
+                    CountryName = data.Applicant.CountryName,
+                    Phone = data.Applicant.Phone,
+                    Email = data.Applicant.Email,
+                    Photo = applicantPhoto,
+                    CreatedAt = data.Applicant.CreatedAt
+                },
                 TestRoadmap = roadmap
             };
 

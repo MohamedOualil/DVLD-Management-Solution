@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Application.Tests.GetTestRoadmap;
 using DVLD.Contracts.Enums;
@@ -13,10 +14,14 @@ namespace DVLD.Application.Tests.GetListTestAppointmentsScreen
         : IQueryHandler<GetListTestAppointmentsScreenQuery, ListTestAppointmentsScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetListTestAppointmentsScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetListTestAppointmentsScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<ListTestAppointmentsScreenResponse>> Handle(
@@ -30,6 +35,7 @@ namespace DVLD.Application.Tests.GetListTestAppointmentsScreen
 
             var banner = await QueryProjectionHelpers.GetLocalApplicationBannerAsync(
                 _dbContext,
+                _fileStorageService,
                 request.LocalApplicationId,
                 cancellationToken);
 

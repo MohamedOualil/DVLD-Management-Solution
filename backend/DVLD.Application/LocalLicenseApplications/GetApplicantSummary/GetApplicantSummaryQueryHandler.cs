@@ -1,6 +1,7 @@
 using DVLD.Application.Abstractions;
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Domain.Common;
@@ -13,13 +14,16 @@ namespace DVLD.Application.LocalLicenseApplications.GetApplicantSummary
     {
         private readonly IApplicationDbContext _dbContext;
         private readonly IValidate<GetApplicantSummaryQuery> _validator;
+        private readonly IFileStorageService _fileStorageService;
 
         public GetApplicantSummaryQueryHandler(
             IApplicationDbContext dbContext,
-            IValidate<GetApplicantSummaryQuery> validator)
+            IValidate<GetApplicantSummaryQuery> validator,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
             _validator = validator;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<ApplicantSummaryRespond>> Handle(
@@ -67,7 +71,7 @@ namespace DVLD.Application.LocalLicenseApplications.GetApplicantSummary
                 DateOfBirth = person.DateOfBirth,
                 Age = QueryProjectionHelpers.CalculateAge(person.DateOfBirth),
                 PaidFees = applicationTypeFee.Value,
-                ImagePath = person.ImagePath ?? string.Empty
+                Photo = await _fileStorageService.DownloadBytesAsync(person.ImagePath, cancellationToken)
             };
 
             return Result<ApplicantSummaryRespond>.Success(response);

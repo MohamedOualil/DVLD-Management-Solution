@@ -162,7 +162,7 @@ namespace DVLD.Application.Persons.UpdatePerson
             {
                 try
                 {
-                    await _fileStorageService.DeleteAsync(previousImagePath.Trim(), cancellationToken);
+                    await _fileStorageService.DeleteAsync(previousImagePath.Trim(), CancellationToken.None);
                 }
                 catch (Exception ex)
                 {

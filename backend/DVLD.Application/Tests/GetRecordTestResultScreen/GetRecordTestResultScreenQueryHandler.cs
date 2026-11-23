@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Contracts.Tests;
@@ -12,10 +13,14 @@ namespace DVLD.Application.Tests.GetRecordTestResultScreen
         : IQueryHandler<GetRecordTestResultScreenQuery, RecordTestResultScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetRecordTestResultScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetRecordTestResultScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<RecordTestResultScreenResponse>> Handle(
@@ -70,7 +75,9 @@ namespace DVLD.Application.Tests.GetRecordTestResultScreen
                 NationalNo = data.NationalNo,
                 DateOfBirth = data.DateOfBirth,
                 Age = QueryProjectionHelpers.CalculateAge(data.DateOfBirth),
-                PersonImagePath = data.PersonImagePath,
+                PersonPhoto = await _fileStorageService.DownloadBytesAsync(
+                    data.PersonImagePath,
+                    cancellationToken),
                 LicenseClassName = data.LicenseClassName,
                 Status = data.ApplicationStatus
             };

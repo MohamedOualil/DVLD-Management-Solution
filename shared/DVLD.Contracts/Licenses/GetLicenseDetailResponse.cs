@@ -13,7 +13,7 @@ namespace DVLD.Contracts.Licenses
         public required string NationalNo { get; init; }
         public DateTime DateOfBirth { get; init; }
         public short Gender { get; init; }
-        public string? ImagePath { get; init; }
+        public byte[]? Photo { get; init; }
         public int LicenseClassId { get; init; }
         public required string ClassName { get; init; }
         public int DefaultValidityYears { get; init; }

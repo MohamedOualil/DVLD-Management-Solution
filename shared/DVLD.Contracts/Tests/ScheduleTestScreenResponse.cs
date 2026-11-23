@@ -11,7 +11,7 @@ namespace DVLD.Contracts.Tests
         public required string NationalNo { get; init; }
         public DateTime DateOfBirth { get; init; }
         public int Age { get; init; }
-        public string? PersonImagePath { get; init; }
+        public byte[]? PersonPhoto { get; init; }
         public required string ApplicationType { get; init; }
         public required string LicenseClassName { get; init; }
         public int TestTypeId { get; init; }

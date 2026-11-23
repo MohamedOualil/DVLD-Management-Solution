@@ -1,4 +1,5 @@
 using DVLD.Application.Abstractions.Interfaces;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Contracts.Persons;
 using DVLD.Domain.Common;
@@ -42,13 +43,14 @@ namespace DVLD.Application.Common
 
         public static async Task<PersonResponse?> GetPersonResponseAsync(
             IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService,
             int personId,
             CancellationToken cancellationToken)
         {
-            return await dbContext.Persons
+            var raw = await dbContext.Persons
                 .AsNoTracking()
                 .Where(p => p.Id == personId)
-                .Select(p => new PersonResponse
+                .Select(p => new
                 {
                     PersonId = p.Id,
                     FirstName = p.FullName.FirstName,
@@ -70,10 +72,36 @@ namespace DVLD.Application.Common
                     CreatedAt = p.CreateAt
                 })
                 .FirstOrDefaultAsync(cancellationToken);
+
+            if (raw is null)
+                return null;
+
+            return new PersonResponse
+            {
+                PersonId = raw.PersonId,
+                FirstName = raw.FirstName,
+                SecondName = raw.SecondName,
+                ThirdName = raw.ThirdName,
+                LastName = raw.LastName,
+                NationalNo = raw.NationalNo,
+                DateOfBirth = raw.DateOfBirth,
+                Gender = raw.Gender,
+                Street = raw.Street,
+                City = raw.City,
+                State = raw.State,
+                ZipCode = raw.ZipCode,
+                CountryId = raw.CountryId,
+                CountryName = raw.CountryName,
+                Phone = raw.Phone,
+                Email = raw.Email,
+                Photo = await fileStorageService.DownloadBytesAsync(raw.ImagePath, cancellationToken),
+                CreatedAt = raw.CreatedAt
+            };
         }
 
         public static async Task<LocalApplicationBannerDto?> GetLocalApplicationBannerAsync(
             IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService,
             int localApplicationId,
             CancellationToken cancellationToken)
         {
@@ -109,7 +137,9 @@ namespace DVLD.Application.Common
                 NationalNo = raw.NationalNo,
                 DateOfBirth = raw.DateOfBirth,
                 Age = CalculateAge(raw.DateOfBirth),
-                PersonImagePath = raw.PersonImagePath,
+                PersonPhoto = await fileStorageService.DownloadBytesAsync(
+                    raw.PersonImagePath,
+                    cancellationToken),
                 LicenseClassName = raw.LicenseClassName,
                 Status = raw.Status
             };

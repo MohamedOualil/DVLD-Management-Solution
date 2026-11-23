@@ -25,7 +25,7 @@ namespace DVLD.Contracts.Persons
         public required string CountryName { get; init; }
         public required string Phone { get; init; }
         public string? Email { get; init; }
-        public string? ImagePath { get; set; }
+        public byte[]? Photo { get; init; }
         public DateTime CreatedAt { get; init; }
     }
 }

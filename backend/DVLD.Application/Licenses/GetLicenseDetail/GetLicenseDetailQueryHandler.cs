@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Licenses;
@@ -21,10 +22,14 @@ namespace DVLD.Application.Licenses.GetLicenseDetail
         };
 
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetLicenseDetailQueryHandler(IApplicationDbContext dbContext)
+        public GetLicenseDetailQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<GetLicenseDetailResponse>> Handle(
@@ -109,7 +114,7 @@ namespace DVLD.Application.Licenses.GetLicenseDetail
                 NationalNo = license.NationalNo,
                 DateOfBirth = license.DateOfBirth,
                 Gender = license.Gender,
-                ImagePath = license.ImagePath,
+                Photo = await _fileStorageService.DownloadBytesAsync(license.ImagePath, cancellationToken),
                 LicenseClassId = license.LicenseClassId,
                 ClassName = license.ClassName,
                 DefaultValidityYears = license.DefaultValidityYears,

@@ -1,5 +1,6 @@
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Application.Common;
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Tests;
@@ -12,10 +13,14 @@ namespace DVLD.Application.Tests.GetScheduleTestScreen
         : IQueryHandler<GetScheduleTestScreenQuery, ScheduleTestScreenResponse>
     {
         private readonly IApplicationDbContext _dbContext;
+        private readonly IFileStorageService _fileStorageService;
 
-        public GetScheduleTestScreenQueryHandler(IApplicationDbContext dbContext)
+        public GetScheduleTestScreenQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
+            _fileStorageService = fileStorageService;
         }
 
         public async Task<Result<ScheduleTestScreenResponse>> Handle(
@@ -112,7 +117,9 @@ namespace DVLD.Application.Tests.GetScheduleTestScreen
                 NationalNo = localApp.NationalNo,
                 DateOfBirth = localApp.DateOfBirth,
                 Age = QueryProjectionHelpers.CalculateAge(localApp.DateOfBirth),
-                PersonImagePath = localApp.PersonImagePath,
+                PersonPhoto = await _fileStorageService.DownloadBytesAsync(
+                    localApp.PersonImagePath,
+                    cancellationToken),
                 ApplicationType = applicationTypeLabel,
                 LicenseClassName = localApp.LicenseClassName,
                 TestTypeId = testType.Id,
