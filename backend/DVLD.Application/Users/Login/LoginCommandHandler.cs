@@ -12,7 +12,6 @@ namespace DVLD.Application.Users.Login
     internal sealed class LoginCommandHandler(
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
-        IValidate<LoginCommand> validator,
         IJwtProvider jwtProvider,
         ILogger<LoginCommandHandler> logger,
         IUserSessionRepository userSessionRepository,
@@ -24,10 +23,6 @@ namespace DVLD.Application.Users.Login
 
         public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            Result validation = validator.Validate(request);
-            if (validation.IsFailure)
-                return Result<LoginResponse>.Failure(validation.Errors);
-
             string username = request.Username.Trim();
             User? user = await userRepository.GetUserByUsername(username, cancellationToken);
 

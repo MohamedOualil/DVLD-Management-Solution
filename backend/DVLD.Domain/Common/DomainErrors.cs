@@ -7,51 +7,51 @@ namespace DVLD.Domain.Common
             public static readonly Error InvalidId =
                 new("Person.InvalidId", "The selected person could not be identified.", ErrorType.BadRequest);
             public static readonly Error FirstNameRequired =
-                new("Person.FirstNameRequired", "First name is required.", ErrorType.BadRequest);
+                new("Person.FirstNameRequired", "First name is required.", ErrorType.BadRequest, "FirstName");
             public static readonly Error LastNameRequired =
-                new("Person.LastNameRequired", "Last name is required.", ErrorType.BadRequest);
+                new("Person.LastNameRequired", "Last name is required.", ErrorType.BadRequest, "LastName");
             public static readonly Error NationalNoRequired =
-                new("Person.NationalNoRequired", "National Number is required.", ErrorType.BadRequest);
+                new("Person.NationalNoRequired", "National Number is required.", ErrorType.BadRequest, "NationalNo");
             public static readonly Error InvalidNationalId =
-                new("Person.InvalidNationalId", "The National ID format is invalid for this country.", ErrorType.BadRequest);
+                new("Person.InvalidNationalId", "The National ID format is invalid for this country.", ErrorType.BadRequest, "NationalNo");
             public static readonly Error NationalNoAlreadyExists =
-                new("Person.NationalNoAlreadyExists", "A citizen with this National ID is already registered in the system.", ErrorType.Conflict);
+                new("Person.NationalNoAlreadyExists", "A citizen with this National ID is already registered in the system.", ErrorType.Conflict, "NationalNo");
             public static readonly Error EmailAlreadyExists =
-                new("Person.EmailAlreadyExists", "A citizen with this email address is already registered in the system.", ErrorType.Conflict);
+                new("Person.EmailAlreadyExists", "A citizen with this email address is already registered in the system.", ErrorType.Conflict, "Email");
             public static readonly Error UnderAge =
-                new("Person.UnderAge", "The applicant must be at least 18 years old to proceed.", ErrorType.BadRequest);
+                new("Person.UnderAge", "The applicant must be at least 18 years old to proceed.", ErrorType.BadRequest, "DateOfBirth");
             public static readonly Error NotFound =
                 new("Person.NotFound", "The specified person could not be found in the system.", ErrorType.NotFound);
             public static readonly Error DuplicateNationalId =
-                new("Person.DuplicateNationalId", "A citizen with this National ID is already registered in the system.", ErrorType.Conflict);
+                new("Person.DuplicateNationalId", "A citizen with this National ID is already registered in the system.", ErrorType.Conflict, "NationalNo");
             public static readonly Error InvalidGender =
-                new("Person.InvalidGender", "Please select a valid gender.", ErrorType.BadRequest);
+                new("Person.InvalidGender", "Please select a valid gender.", ErrorType.BadRequest, "Gender");
             public static readonly Error FieldTooLong =
                 new("Person.FieldTooLong", "One or more entered fields exceed the maximum allowed length.", ErrorType.BadRequest);
             public static readonly Error StreetRequired =
-                new("Person.StreetRequired", "Street address is required.", ErrorType.BadRequest);
+                new("Person.StreetRequired", "Street address is required.", ErrorType.BadRequest, "Street");
             public static readonly Error CityRequired =
-                new("Person.CityRequired", "City is required.", ErrorType.BadRequest);
+                new("Person.CityRequired", "City is required.", ErrorType.BadRequest, "City");
             public static readonly Error StateRequired =
-                new("Person.StateRequired", "State/Province is required.", ErrorType.BadRequest);
+                new("Person.StateRequired", "State/Province is required.", ErrorType.BadRequest, "State");
             public static readonly Error ZipCodeRequired =
-                new("Person.ZipCodeRequired", "Zip/Postal code is required.", ErrorType.BadRequest);
+                new("Person.ZipCodeRequired", "Zip/Postal code is required.", ErrorType.BadRequest, "ZipCode");
             public static readonly Error InvalidZipCode =
-                new("Person.InvalidZipCode", "The Zip/Postal code format is invalid.", ErrorType.BadRequest);
+                new("Person.InvalidZipCode", "The Zip/Postal code format is invalid.", ErrorType.BadRequest, "ZipCode");
             public static readonly Error AddressCountryRequired =
                 new("Person.AddressCountryRequired", "Please select a valid country for the address.", ErrorType.BadRequest);
             public static readonly Error PhoneRequired =
-                new("Person.PhoneRequired", "Phone number is required.", ErrorType.BadRequest);
+                new("Person.PhoneRequired", "Phone number is required.", ErrorType.BadRequest, "Phone");
             public static readonly Error InvalidPhone =
-                new("Person.InvalidPhone", "The phone number format is invalid.", ErrorType.BadRequest);
+                new("Person.InvalidPhone", "The phone number format is invalid.", ErrorType.BadRequest, "Phone");
             public static readonly Error InvalidEmail =
-                new("Person.InvalidEmail", "The email address format is invalid.", ErrorType.BadRequest);
+                new("Person.InvalidEmail", "The email address format is invalid.", ErrorType.BadRequest, "Email");
             public static readonly Error EmailRequired =
-                new("Person.EmailRequired", "Email address is required.", ErrorType.BadRequest);
+                new("Person.EmailRequired", "Email address is required.", ErrorType.BadRequest, "Email");
             public static readonly Error BirthRequired =
-                new("Person.DateOfBirthRequired", "Date of birth is required.", ErrorType.BadRequest);
+                new("Person.DateOfBirthRequired", "Date of birth is required.", ErrorType.BadRequest, "DateOfBirth");
             public static readonly Error InvalidBirth =
-                new("Person.InvalidDateOfBirth", "The entered date of birth is invalid.", ErrorType.BadRequest);
+                new("Person.InvalidDateOfBirth", "The entered date of birth is invalid.", ErrorType.BadRequest, "DateOfBirth");
             public static readonly Error CannotDeleteLinkedRecord =
                 new("Person.CannotDeleteLinkedRecord",
                     "This person cannot be deleted because they have active records (such as licenses or a user account) linked to them.", ErrorType.Conflict);
@@ -64,13 +64,13 @@ namespace DVLD.Domain.Common
         public static class erFile
         {
             public static readonly Error EmptyFile =
-                new("Storage.EmptyFile", "Please select an image file to upload.", ErrorType.BadRequest);
+                new("Storage.EmptyFile", "Please select an image file to upload.", ErrorType.BadRequest, "Photo");
             public static readonly Error FileTooLarge =
-                new("Storage.FileTooLarge", "The uploaded image exceeds the maximum allowed size of 2 MB.", ErrorType.BadRequest);
+                new("Storage.FileTooLarge", "The uploaded image exceeds the maximum allowed size of 2 MB.", ErrorType.BadRequest, "Photo");
             public static readonly Error UnsupportedFileType =
-                new("Storage.UnsupportedFileType", "Only PNG, JPG, JPEG, WEBP, and BMP image files are allowed.", ErrorType.BadRequest);
+                new("Storage.UnsupportedFileType", "Only PNG, JPG, JPEG, WEBP, and BMP image files are allowed.", ErrorType.BadRequest, "Photo");
             public static readonly Error UploadFailed =
-                new("Storage.UploadFailed", "Failed to upload the image to storage.", ErrorType.BadRequest);
+                new("Storage.UploadFailed", "Failed to upload the image to storage.", ErrorType.BadRequest, "Photo");
             public static readonly Error NotFound =
                 new("Storage.NotFound", "The requested image could not be found.", ErrorType.NotFound);
         }
@@ -158,25 +158,25 @@ namespace DVLD.Domain.Common
             public static readonly Error InvalidCredentials =
                 new("User.InvalidCredentials", "The username or password provided is incorrect.", ErrorType.Unauthorized);
             public static readonly Error UserAlreadyExists =
-                new("User.UserAlreadyExists", "A user with this username is already registered.", ErrorType.Conflict);
+                new("User.UserAlreadyExists", "A user with this username is already registered.", ErrorType.Conflict, "Username");
             public static readonly Error Deactivated =
                 new("User.Deactivated", "This user account has been deactivated. Please contact an administrator.", ErrorType.Forbidden);
             public static readonly Error UserNameRequired =
-                new("User.UsernameRequired", "Username is required.", ErrorType.BadRequest);
+                new("User.UsernameRequired", "Username is required.", ErrorType.BadRequest, "Username");
             public static readonly Error PasswordTooShort =
-                new("User.PasswordTooShort", "The password must be at least 6 characters long.", ErrorType.BadRequest);
+                new("User.PasswordTooShort", "The password must be at least 6 characters long.", ErrorType.BadRequest, "Password");
             public static readonly Error PasswordRequired =
-                new("User.PasswordRequired", "Password is required.", ErrorType.BadRequest);
+                new("User.PasswordRequired", "Password is required.", ErrorType.BadRequest, "Password");
             public static readonly Error PersonAlreadyHasUser =
                 new("User.PersonAlreadyHasUser", "This person is already linked to an existing user account.", ErrorType.Conflict);
             public static readonly Error NewPassword =
-                new("User.NewPasswordRequired", "A new password is required.", ErrorType.BadRequest);
+                new("User.NewPasswordRequired", "A new password is required.", ErrorType.BadRequest, "Password");
             public static readonly Error RolesRequired =
                 new("User.RolesRequired", "At least one valid system role must be assigned to the user.", ErrorType.BadRequest);
             public static readonly Error CurrentPassword =
-                new("User.CurrentPasswordRequired", "Your current password is required to make this change.", ErrorType.BadRequest);
+                new("User.CurrentPasswordRequired", "Your current password is required to make this change.", ErrorType.BadRequest, "CurrentPassword");
             public static readonly Error PasswordMismatch =
-                new("User.PasswordMismatch", "The current password entered is incorrect.", ErrorType.BadRequest);
+                new("User.PasswordMismatch", "The current password entered is incorrect.", ErrorType.BadRequest, "CurrentPassword");
             public static readonly Error UsernameOrPasswordWrong =
                 new("User.UsernameOrPasswordWrong", "The username or password provided is incorrect.", ErrorType.Unauthorized);
             public static readonly Error CannotModifyOwnAccess =

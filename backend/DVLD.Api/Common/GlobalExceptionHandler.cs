@@ -31,22 +31,24 @@ namespace DVLD.Api.Common
                 ? exception.Message
                 : "An unexpected internal server error occurred. Please try again later.";
 
-            var response = new ErrorResponse
-            {
-                Title = "Internal Server Error",
-                Status = StatusCodes.Status500InternalServerError,
-                Errors =
+            var problemDetails = ApiProblemDetailsFactory.Create(
+                StatusCodes.Status500InternalServerError,
+                "Internal Server Error",
                 [
                     new ErrorDetail
                     {
                         Code = "Server.InternalError",
                         Message = message
                     }
-                ]
-            };
+                ],
+                httpContext.Request.Path);
 
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync<object>(
+                problemDetails,
+                options: null,
+                contentType: "application/problem+json",
+                cancellationToken);
 
             return true;
         }

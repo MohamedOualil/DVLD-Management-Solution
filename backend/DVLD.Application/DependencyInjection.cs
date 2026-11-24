@@ -1,4 +1,6 @@
 ﻿using DVLD.Application.Abstractions;
+using DVLD.Application.Common.Behaviors;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DVLD.Application
@@ -12,7 +14,10 @@ namespace DVLD.Application
             services.AddMediatR(configuration =>
             {
                 configuration.RegisterServicesFromAssembly(assembly);
+                configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             });
+
+            services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
 
             var validatorInterfaceType = typeof(IValidate<>);
             var validatorTypes = assembly

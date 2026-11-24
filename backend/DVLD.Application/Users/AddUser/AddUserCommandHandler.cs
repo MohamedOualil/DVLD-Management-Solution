@@ -9,7 +9,6 @@ namespace DVLD.Application.Users.AddUser
     internal sealed class AddUserCommandHandler : ICommandHandler<AddUserCommand, int>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IValidate<AddUserCommand> _validator;
         private readonly IUserRepository _userRepository;
         private readonly IPersonRepository _personRepository;
         private readonly IPasswordHasher _passwordHasher;
@@ -17,14 +16,12 @@ namespace DVLD.Application.Users.AddUser
 
         public AddUserCommandHandler(
             IUnitOfWork unitOfWork,
-            IValidate<AddUserCommand> validator,
             IUserRepository userRepository,
             IPersonRepository personRepository,
             IPasswordHasher passwordHasher,
             IAuditService auditService)
         {
             _unitOfWork = unitOfWork;
-            _validator = validator;
             _userRepository = userRepository;
             _personRepository = personRepository;
             _passwordHasher = passwordHasher;
@@ -33,10 +30,6 @@ namespace DVLD.Application.Users.AddUser
 
         public async Task<Result<int>> Handle(AddUserCommand request, CancellationToken cancellationToken)
         {
-            var validationResult = _validator.Validate(request);
-            if (validationResult.IsFailure)
-                return Result<int>.Failure(validationResult.Errors);
-
             if (!await _personRepository.Exist(request.PersonId, cancellationToken))
                 return Result<int>.Failure(DomainErrors.erPerson.NotFound);
 

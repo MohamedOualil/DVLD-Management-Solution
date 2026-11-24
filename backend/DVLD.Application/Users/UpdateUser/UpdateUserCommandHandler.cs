@@ -14,7 +14,6 @@ namespace DVLD.Application.Users.UpdateUser
         private readonly IUserSessionRepository _userSessionRepository;
         private readonly IUserAccessInvalidator _userAccessInvalidator;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IValidate<UpdateUserCommand> _validator;
         private readonly IAuditService _auditService;
         private readonly ICurrentUserService _currentUser;
 
@@ -23,7 +22,6 @@ namespace DVLD.Application.Users.UpdateUser
             IUserSessionRepository userSessionRepository,
             IUserAccessInvalidator userAccessInvalidator,
             IUnitOfWork unitOfWork,
-            IValidate<UpdateUserCommand> validator,
             IAuditService auditService,
             ICurrentUserService currentUser)
         {
@@ -31,7 +29,6 @@ namespace DVLD.Application.Users.UpdateUser
             _userSessionRepository = userSessionRepository;
             _userAccessInvalidator = userAccessInvalidator;
             _unitOfWork = unitOfWork;
-            _validator = validator;
             _auditService = auditService;
             _currentUser = currentUser;
         }
@@ -40,10 +37,6 @@ namespace DVLD.Application.Users.UpdateUser
         {
             if (_currentUser.UserRole != nameof(Role.Admin))
                 return Result.Failure(DomainErrors.erAuth.Forbidden);
-
-            Result validationResult = _validator.Validate(request);
-            if (validationResult.IsFailure)
-                return validationResult;
 
             if (_currentUser.UserId == request.UserId &&
                 (!request.IsActive || request.Role != Role.Admin))

@@ -1,60 +1,77 @@
-﻿using DVLD.Application.Abstractions;
-using DVLD.Application.Abstractions.Validator;
+﻿using DVLD.Application.Common.Validation;
 using DVLD.Domain.Common;
+using FluentValidation;
 
 namespace DVLD.Application.Persons.CreatePerson
 {
-    public sealed class CreatePersonCommandValidator : IValidate<CreatePersonCommand>
+    public sealed class CreatePersonCommandValidator : AbstractValidator<CreatePersonCommand>
     {
-        public Result Validate(CreatePersonCommand request)
+        public CreatePersonCommandValidator()
         {
-            List<Error> errors = new(10);
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
-            if (string.IsNullOrWhiteSpace(request.FirstName))
-                errors.Add(DomainErrors.erPerson.FirstNameRequired);
-            else if (request.FirstName.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
+            RuleFor(x => x.FirstName)
+                .NotEmpty().WithError(DomainErrors.erPerson.FirstNameRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong)
+                .MustBeValidPersonName().WithErrorCode("Person.FirstNameInvalidFormat")
+                .WithMessage("First Name may only contain letters, spaces, hyphens, or apostrophes.");
 
-            if (!string.IsNullOrWhiteSpace(request.SecondName) && request.SecondName.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
+            RuleFor(x => x.SecondName)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong)
+                .MustBeValidPersonName().WithErrorCode("Person.SecondNameInvalidFormat")
+                .WithMessage("Second Name may only contain letters, spaces, hyphens, or apostrophes.")
+                .When(x => !string.IsNullOrWhiteSpace(x.SecondName));
 
-            if (!string.IsNullOrWhiteSpace(request.ThirdName) && request.ThirdName.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
+            RuleFor(x => x.ThirdName)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong)
+                .MustBeValidPersonName().WithErrorCode("Person.ThirdNameInvalidFormat")
+                .WithMessage("Third Name may only contain letters, spaces, hyphens, or apostrophes.")
+                .When(x => !string.IsNullOrWhiteSpace(x.ThirdName));
 
-            if (string.IsNullOrWhiteSpace(request.LastName))
-                errors.Add(DomainErrors.erPerson.LastNameRequired);
-            else if (request.LastName.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
+            RuleFor(x => x.LastName)
+                .NotEmpty().WithError(DomainErrors.erPerson.LastNameRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong)
+                .MustBeValidPersonName().WithErrorCode("Person.LastNameInvalidFormat")
+                .WithMessage("Last Name may only contain letters, spaces, hyphens, or apostrophes.");
 
-            if (string.IsNullOrWhiteSpace(request.NationalNo))
-                errors.Add(DomainErrors.erPerson.NationalNoRequired);
-            else if (request.NationalNo.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.InvalidNationalId);
+            RuleFor(x => x.NationalNo)
+                .NotEmpty().WithError(DomainErrors.erPerson.NationalNoRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.InvalidNationalId);
 
-            if (request.Gender is not (1 or 2))
-                errors.Add(DomainErrors.erPerson.InvalidGender);
+            RuleFor(x => x.Gender)
+                .Must(g => g is 1 or 2).WithError(DomainErrors.erPerson.InvalidGender);
 
-            var validDateOfBirthResult = DateOfBirthValidator.ValidateDateOfBirth(request.DateOfBirth);
-            if (validDateOfBirthResult != Error.None)
-                errors.Add(validDateOfBirthResult);
+            RuleFor(x => x.DateOfBirth)
+                .MustBeValidDateOfBirth();
 
-            var validEmailResult = EmailValidator.ValidateEmail(request.Email);
-            if (validEmailResult != Error.None)
-                errors.Add(validEmailResult);
+            RuleFor(x => x.Email)
+                .MaximumLength(150).WithError(DomainErrors.erPerson.InvalidEmail)
+                .MustBeValidEmail().WithError(DomainErrors.erPerson.InvalidEmail)
+                .When(x => !string.IsNullOrWhiteSpace(x.Email));
 
-            var validPhoneResult = PhoneValidator.ValidatePhone(request.Phone);
-            if (validPhoneResult != Error.None)
-                errors.Add(validPhoneResult);
+            RuleFor(x => x.Phone)
+                .NotEmpty().WithError(DomainErrors.erPerson.PhoneRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.InvalidPhone)
+                .MustBeValidPhone().WithError(DomainErrors.erPerson.InvalidPhone);
 
-            var addressError = AddressValidator.ValidateAddress(
-                request.Street,
-                request.City,
-                request.State,
-                request.ZipCode,
-                request.NationalityCountryId);
-            errors.AddRange(addressError);
+            RuleFor(x => x.Street)
+                .NotEmpty().WithError(DomainErrors.erPerson.StreetRequired)
+                .MaximumLength(100).WithError(DomainErrors.erPerson.FieldTooLong);
 
-            return errors.Count > 0 ? Result.Failure(errors) : Result.Success();
+            RuleFor(x => x.City)
+                .NotEmpty().WithError(DomainErrors.erPerson.CityRequired)
+                .MaximumLength(100).WithError(DomainErrors.erPerson.FieldTooLong);
+
+            RuleFor(x => x.State)
+                .NotEmpty().WithError(DomainErrors.erPerson.StateRequired)
+                .MaximumLength(100).WithError(DomainErrors.erPerson.FieldTooLong);
+
+            RuleFor(x => x.NationalityCountryId)
+                .GreaterThan(0).WithError(DomainErrors.erPerson.AddressCountryRequired);
+
+            RuleFor(x => x.ZipCode)
+                .NotEmpty().WithError(DomainErrors.erPerson.ZipCodeRequired)
+                .Must(z => z.Trim().Length == 5).WithError(DomainErrors.erPerson.InvalidZipCode);
         }
     }
 }

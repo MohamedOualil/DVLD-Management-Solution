@@ -1,31 +1,28 @@
-﻿using DVLD.Application.Abstractions;
+﻿using DVLD.Application.Common.Validation;
 using DVLD.Domain.Common;
+using FluentValidation;
 
 namespace DVLD.Application.Users.AddUser
 {
-    public sealed class AddUserCommandValidator : IValidate<AddUserCommand>
+    public sealed class AddUserCommandValidator : AbstractValidator<AddUserCommand>
     {
-        public Result Validate(AddUserCommand request)
+        public AddUserCommandValidator()
         {
-            List<Error> errors = new(5);
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
-            if (request.PersonId <= 0)
-                errors.Add(DomainErrors.erPerson.InvalidId);
+            RuleFor(x => x.PersonId)
+                .GreaterThan(0).WithError(DomainErrors.erPerson.InvalidId);
 
-            if (string.IsNullOrWhiteSpace(request.UserName))
-                errors.Add(DomainErrors.erUser.UserNameRequired);
-            else if (request.UserName.Trim().Length > 20)
-                errors.Add(DomainErrors.erPerson.FieldTooLong);
+            RuleFor(x => x.UserName)
+                .NotEmpty().WithError(DomainErrors.erUser.UserNameRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong);
 
-            if (string.IsNullOrWhiteSpace(request.Password))
-                errors.Add(DomainErrors.erUser.PasswordRequired);
-            else if (request.Password.Length < 6)
-                errors.Add(DomainErrors.erUser.PasswordTooShort);
+            RuleFor(x => x.Password)
+                .NotEmpty().WithError(DomainErrors.erUser.PasswordRequired)
+                .MinimumLength(6).WithError(DomainErrors.erUser.PasswordTooShort);
 
-            if (!Enum.IsDefined(request.Roles))
-                errors.Add(DomainErrors.erUser.RolesRequired);
-
-            return errors.Count > 0 ? Result.Failure(errors) : Result.Success();
+            RuleFor(x => x.Roles)
+                .IsInEnum().WithError(DomainErrors.erUser.RolesRequired);
         }
     }
 }

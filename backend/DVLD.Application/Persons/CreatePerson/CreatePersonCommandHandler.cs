@@ -14,7 +14,6 @@ namespace DVLD.Application.Persons.CreatePerson
     {
         private readonly IPersonRepository _personRepository;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IValidate<CreatePersonCommand> _validator;
         private readonly IAuditService _auditService;
         private readonly IFileStorageService _fileStorageService;
         private readonly ILogger<CreatePersonCommandHandler> _logger;
@@ -22,14 +21,12 @@ namespace DVLD.Application.Persons.CreatePerson
         public CreatePersonCommandHandler(
             IPersonRepository personRepository,
             IUnitOfWork unitOfWork,
-            IValidate<CreatePersonCommand> validate,
             IAuditService auditService,
             IFileStorageService fileStorageService,
             ILogger<CreatePersonCommandHandler> logger)
         {
             _personRepository = personRepository;
             _unitOfWork = unitOfWork;
-            _validator = validate;
             _auditService = auditService;
             _fileStorageService = fileStorageService;
             _logger = logger;
@@ -37,10 +34,6 @@ namespace DVLD.Application.Persons.CreatePerson
 
         public async Task<Result<int>> Handle(CreatePersonCommand request, CancellationToken cancellationToken)
         {
-            var validationResult = _validator.Validate(request);
-            if (validationResult.IsFailure)
-                return Result<int>.Failure(validationResult.Errors);
-
             Result<NationalNo> nationalNo = NationalNo.Create(request.NationalNo);
             if (nationalNo.IsFailure)
                 return Result<int>.Failure(nationalNo.Errors);

@@ -12,7 +12,6 @@ namespace DVLD.Application.Persons.UpdatePerson
 {
     internal sealed class UpdatePersonCommandHandler : ICommandHandler<UpdatePersonCommand>
     {
-        private readonly IValidate<UpdatePersonCommand> _validator;
         private readonly IPersonRepository _personRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditService _auditService;
@@ -20,7 +19,6 @@ namespace DVLD.Application.Persons.UpdatePerson
         private readonly ILogger<UpdatePersonCommandHandler> _logger;
 
         public UpdatePersonCommandHandler(
-            IValidate<UpdatePersonCommand> validator,
             IPersonRepository personRepository,
             IUnitOfWork unitOfWork,
             IAuditService auditService,
@@ -28,7 +26,6 @@ namespace DVLD.Application.Persons.UpdatePerson
             ILogger<UpdatePersonCommandHandler> logger)
         {
             _personRepository = personRepository;
-            _validator = validator;
             _unitOfWork = unitOfWork;
             _auditService = auditService;
             _fileStorageService = fileStorageService;
@@ -37,10 +34,6 @@ namespace DVLD.Application.Persons.UpdatePerson
 
         public async Task<Result> Handle(UpdatePersonCommand request, CancellationToken cancellationToken)
         {
-            var validationResult = _validator.Validate(request);
-            if (validationResult.IsFailure)
-                return Result.Failure(validationResult.Errors);
-
             Person? person = await _personRepository.GetByIdAsync(request.Id, cancellationToken);
             if (person is null)
                 return Result.Failure(DomainErrors.erPerson.NotFound);

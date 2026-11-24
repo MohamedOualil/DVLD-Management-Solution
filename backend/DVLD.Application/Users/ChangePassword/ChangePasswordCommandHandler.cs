@@ -11,7 +11,6 @@ namespace DVLD.Application.Users.ChangePassword
     internal sealed class ChangePasswordCommandHandler : ICommandHandler<ChangePasswordCommand>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IValidate<ChangePasswordCommand> _validator;
         private readonly IUserRepository _userRepository;
         private readonly IUserSessionRepository _userSessionRepository;
         private readonly IUserAccessInvalidator _userAccessInvalidator;
@@ -21,7 +20,6 @@ namespace DVLD.Application.Users.ChangePassword
 
         public ChangePasswordCommandHandler(
             IUnitOfWork unitOfWork,
-            IValidate<ChangePasswordCommand> validator,
             IUserRepository userRepository,
             IUserSessionRepository userSessionRepository,
             IUserAccessInvalidator userAccessInvalidator,
@@ -30,7 +28,6 @@ namespace DVLD.Application.Users.ChangePassword
             ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
-            _validator = validator;
             _userRepository = userRepository;
             _userSessionRepository = userSessionRepository;
             _userAccessInvalidator = userAccessInvalidator;
@@ -46,10 +43,6 @@ namespace DVLD.Application.Users.ChangePassword
             bool isAdmin = _currentUser.UserRole == nameof(Role.Admin);
             if (!isAdmin)
                 return Result.Failure(DomainErrors.erAuth.Forbidden);
-
-            var validationResult = _validator.Validate(request);
-            if (validationResult.IsFailure)
-                return Result.Failure(validationResult.Errors);
 
             bool isAdminChangingOwnPassword = _currentUser.UserId == request.UserId;
             if (isAdminChangingOwnPassword && string.IsNullOrWhiteSpace(request.CurrentPassword))

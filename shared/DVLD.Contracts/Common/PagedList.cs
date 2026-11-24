@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace DVLD.Contracts.Common
 {
@@ -19,14 +18,17 @@ namespace DVLD.Contracts.Common
         public bool HasNextPage => PageNumber < TotalPages;
         public bool HasPreviousPage => PageNumber > 1;
 
+        [JsonConstructor]
         public PagedList(IReadOnlyList<T> items, int totalCount, int pageNumber, int pageSize)
         {
-            _items = items.ToList();
+            _items = items?.ToList() ?? [];
             PageNumber = pageNumber;
             PageSize = pageSize;
             TotalCount = totalCount;
 
-            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+            TotalPages = pageSize > 0
+                ? (int)Math.Ceiling(totalCount / (double)pageSize)
+                : 0;
         }
     }
 }
