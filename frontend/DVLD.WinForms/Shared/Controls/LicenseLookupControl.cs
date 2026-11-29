@@ -12,11 +12,12 @@ namespace DVLD.WinForms.Shared.Controls
 {
     public partial class LicenseLookupControl : UserControl
     {
-        private GetLicenseResponse? _selectedLicense;
+        private readonly FormFieldErrorHelper _fieldErrors = new();
+        private GetLicenseDetailResponse? _selectedLicense;
         private bool _searching;
 
-        public event EventHandler<int>? LicenseSearchRequested;
-        public event EventHandler<GetLicenseResponse>? ViewLicenseCardRequested;
+        public event EventHandler<string>? LicenseSearchRequested;
+        public event EventHandler<GetLicenseDetailResponse>? ViewLicenseCardRequested;
 
         public LicenseLookupControl()
         {
@@ -44,6 +45,9 @@ namespace DVLD.WinForms.Shared.Controls
                     TriggerSearch();
                 }
             };
+
+            _fieldErrors.Register("LicenseId", txtLicenseId);
+            Disposed += (_, _) => _fieldErrors.Dispose();
         }
 
         [Browsable(false)]
@@ -56,7 +60,7 @@ namespace DVLD.WinForms.Shared.Controls
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public GetLicenseResponse? SelectedLicense => _selectedLicense;
+        public GetLicenseDetailResponse? SelectedLicense => _selectedLicense;
 
         public void SetSearching(bool isSearching)
         {
@@ -72,10 +76,11 @@ namespace DVLD.WinForms.Shared.Controls
             txtLicenseId.SelectAll();
         }
 
-        public void Bind(GetLicenseResponse license)
+        public void Bind(GetLicenseDetailResponse license)
         {
             ArgumentNullException.ThrowIfNull(license);
 
+            _fieldErrors.ClearAll();
             _selectedLicense = license;
             txtLicenseId.Text = license.LicenseId.ToString();
 
@@ -127,6 +132,7 @@ namespace DVLD.WinForms.Shared.Controls
 
         public void Reset()
         {
+            _fieldErrors.ClearAll();
             _selectedLicense = null;
             lblHolderName.Text = "Awaiting License Search";
             lblLicenseId.Text = "—";
@@ -144,21 +150,26 @@ namespace DVLD.WinForms.Shared.Controls
             btnViewCard.Enabled = false;
         }
 
+        public void ShowSearchError(string message)
+        {
+            _fieldErrors.SetError("LicenseId", message);
+            if (txtLicenseId.CanFocus)
+                txtLicenseId.Focus();
+        }
+
+        public void ClearSearchError()
+        {
+            _fieldErrors.ClearField("LicenseId");
+        }
+
         private void TriggerSearch()
         {
             if (_searching)
                 return;
 
-            if (!int.TryParse(txtLicenseId.Text.Trim(), out int licenseId) || licenseId <= 0)
-            {
-                lblLookupHint.Text = "Enter a valid positive License ID number (e.g., 1024).";
-                lblLookupHint.ForeColor = Color.FromArgb(185, 28, 28);
-                txtLicenseId.Focus();
-                return;
-            }
-
+            ClearSearchError();
             lblLookupHint.ForeColor = Color.FromArgb(100, 116, 139);
-            LicenseSearchRequested?.Invoke(this, licenseId);
+            LicenseSearchRequested?.Invoke(this, txtLicenseId.Text.Trim());
         }
 
         private void ApplyStatusPill(string text, Color fill, Color border, Color fore)

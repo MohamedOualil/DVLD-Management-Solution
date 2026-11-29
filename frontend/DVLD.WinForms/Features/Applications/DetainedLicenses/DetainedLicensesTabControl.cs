@@ -1,6 +1,6 @@
 #nullable enable
-using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,6 +11,14 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
 {
     public partial class DetainedLicensesTabControl : UserControl, IDetainedLicensesTabView
     {
+        private static readonly Image SearchIcon = Properties.Resources.icons8_search_32;
+        private static readonly Image LockIcon = Properties.Resources.icons8_lock_32;
+        private static readonly Image DriverIcon = Properties.Resources.icons8_driver_48;
+        private static readonly Image CardIcon = Properties.Resources.icons8_id_card_30;
+        private static readonly Image HistoryIcon = Properties.Resources.icons8_history_48;
+
+        private readonly SearchDebounceHelper _searchDebounce;
+
         public event EventHandler? SearchOrFilterChanged;
         public event EventHandler<int>? PageRequested;
         public event EventHandler<int>? ViewPersonRequested;
@@ -25,7 +33,7 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int StatusFilterIndex => cbDetainedStatus.SelectedIndex;
+        public int SelectedFilterIndex => cbDetainedStatus.SelectedIndex;
 
         public DetainedLicensesTabControl()
         {
@@ -35,56 +43,80 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
                 detainedPaginationFooter,
                 DetainedActionMenu);
 
-            txtDetainedSearch.IconLeft = Properties.Resources.icons8_search_32;
+            ReleaseDate.DefaultCellStyle.NullValue = "—";
+            ReleaseAppId.DefaultCellStyle.NullValue = "—";
+
+            txtDetainedSearch.IconLeft = SearchIcon;
             txtDetainedSearch.IconLeftSize = new Size(16, 16);
             txtDetainedSearch.TextOffset = new Point(0, 0);
 
-            btnDetainShortcut.Image = Properties.Resources.icons8_lock_32;
+            btnDetainShortcut.Image = LockIcon;
             btnDetainShortcut.ImageSize = new Size(16, 16);
             btnDetainShortcut.ImageOffset = new Point(-2, 0);
 
-            DetainedShowPerson.Image = Properties.Resources.icons8_driver_48;
-            DetainedShowLicense.Image = Properties.Resources.icons8_id_card_30;
-            DetainedShowHistory.Image = Properties.Resources.icons8_history_48;
-            DetainedReleaseAction.Image = Properties.Resources.icons8_lock_32;
+            DetainedShowPerson.Image = DriverIcon;
+            DetainedShowLicense.Image = CardIcon;
+            DetainedShowHistory.Image = HistoryIcon;
+            DetainedReleaseAction.Image = LockIcon;
 
             cbDetainedStatus.SelectedIndex = 0;
 
-            txtDetainedSearch.TextChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
-            cbDetainedStatus.SelectedIndexChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            _searchDebounce = SearchDebounceHelper.Attach(
+                txtDetainedSearch,
+                () => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty));
+            cbDetainedStatus.SelectedIndexChanged += (_, _) =>
+            {
+                _searchDebounce.CancelPending();
+                SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            };
             btnDetainShortcut.Click += (_, _) => OpenDetainReleaseScreenRequested?.Invoke(this, EventArgs.Empty);
             detainedPaginationFooter.PageRequested += (_, page) => PageRequested?.Invoke(this, page);
             DetainedDataGridView.CellMouseDown += OnCellMouseDown;
-            DetainedActionMenu.Opening += (_, _) => UpdateMenuState();
+            DetainedActionMenu.Opening += (_, e) => UpdateMenuState(e);
 
             DetainedShowPerson.Click += (_, _) => RaiseIntCellEvent("DetainedPersonId", ViewPersonRequested, "Person record ID is unavailable for this entry.");
             DetainedShowHistory.Click += (_, _) => RaiseIntCellEvent("DetainedPersonId", ViewHistoryRequested, "Person record ID is unavailable for this entry.");
             DetainedShowLicense.Click += (_, _) => RaiseIntCellEvent("DetainedLicenseId", ViewLicenseRequested, null);
             DetainedReleaseAction.Click += (_, _) => RaiseIntCellEvent("DetainedLicenseId", ReleaseDetainedLicenseRequested, null);
+
+            Disposed += (_, _) =>
+            {
+                _searchDebounce.Dispose();
+                DetainedActionMenu.Dispose();
+            };
         }
 
-        public void DisplayDetainedLicenses(IEnumerable<DetainedLicenseListItemDto> items)
+        public void DisplayItems(IEnumerable<DetainedLicenseRowItem> items)
         {
-            DetainedDataGridView.Rows.Clear();
-            var list = items ?? Array.Empty<DetainedLicenseListItemDto>();
-
-            foreach (var item in list)
+            DetainedDataGridView.SuspendLayout();
+            try
             {
-                int rowIndex = DetainedDataGridView.Rows.Add();
-                var row = DetainedDataGridView.Rows[rowIndex];
-                row.Cells["DetainId"].Value = item.DetainId;
-                row.Cells["DetainedLicenseId"].Value = item.LicenseId;
-                row.Cells["FullName"].Value = item.FullName;
-                row.Cells["NationalNo"].Value = item.NationalNo;
-                row.Cells["DetainDate"].Value = item.DetainDate;
-                row.Cells["FineFees"].Value = item.FineFees;
-                row.Cells["Status"].Value = item.IsReleased ? "Released" : "Detained";
-                row.Cells["ReleaseDate"].Value = item.ReleaseDate.HasValue ? item.ReleaseDate.Value : "—";
-                row.Cells["ReleaseAppId"].Value = item.ReleaseApplicationId.HasValue ? item.ReleaseApplicationId.Value : "—";
-                row.Cells["DetainedPersonId"].Value = item.PersonId;
-            }
+                DetainedDataGridView.Rows.Clear();
+                var list = items ?? Array.Empty<DetainedLicenseRowItem>();
 
-            lblDetainedMessage.Visible = DetainedDataGridView.Rows.Count == 0;
+                foreach (var item in list)
+                {
+                    int rowIndex = DetainedDataGridView.Rows.Add();
+                    var row = DetainedDataGridView.Rows[rowIndex];
+                    row.Tag = item;
+                    row.Cells["DetainId"].Value = item.DetainId;
+                    row.Cells["DetainedLicenseId"].Value = item.LicenseId;
+                    row.Cells["FullName"].Value = item.FullName;
+                    row.Cells["NationalNo"].Value = item.NationalNo;
+                    row.Cells["DetainDate"].Value = item.DetainDate;
+                    row.Cells["FineFees"].Value = item.FineFees;
+                    row.Cells["Status"].Value = item.StatusLabel;
+                    row.Cells["ReleaseDate"].Value = item.ReleaseDate.HasValue ? item.ReleaseDate.Value : null;
+                    row.Cells["ReleaseAppId"].Value = item.ReleaseApplicationId.HasValue ? item.ReleaseApplicationId.Value : null;
+                    row.Cells["DetainedPersonId"].Value = item.PersonId;
+                }
+
+                lblDetainedMessage.Visible = DetainedDataGridView.Rows.Count == 0;
+            }
+            finally
+            {
+                DetainedDataGridView.ResumeLayout();
+            }
         }
 
         public void DisplayPagination(int pageNumber, int totalPages, int totalCount)
@@ -102,9 +134,10 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             detainedPaginationFooter.SetLoading(isLoading);
         }
 
-        public void DisplayMessage(string message)
+        public void ShowError(string message)
         {
-            MessageBox.Show(this, message, "Detained Licenses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, message);
         }
 
         private void OnCellMouseDown(object? sender, DataGridViewCellMouseEventArgs e)
@@ -113,16 +146,17 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
                 DetainedDataGridView.CurrentCell = DetainedDataGridView.Rows[e.RowIndex].Cells["DetainId"];
         }
 
-        private void UpdateMenuState()
+        private void UpdateMenuState(CancelEventArgs e)
         {
-            if (DetainedDataGridView.SelectedRows.Count == 0)
+            if (DetainedDataGridView.SelectedRows.Count == 0 ||
+                DetainedDataGridView.SelectedRows[0].Tag is not DetainedLicenseRowItem item)
             {
+                e.Cancel = true;
                 DetainedReleaseAction.Enabled = false;
                 return;
             }
 
-            string status = DetainedDataGridView.SelectedRows[0].Cells["Status"].Value?.ToString() ?? string.Empty;
-            DetainedReleaseAction.Enabled = status.Equals("Detained", StringComparison.OrdinalIgnoreCase);
+            DetainedReleaseAction.Enabled = item.CanRelease;
         }
 
         private void RaiseIntCellEvent(string columnName, EventHandler<int>? handler, string? missingMessage)
@@ -136,7 +170,7 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             }
             else if (!string.IsNullOrWhiteSpace(missingMessage))
             {
-                DisplayMessage(missingMessage);
+                ShowError(missingMessage);
             }
         }
     }

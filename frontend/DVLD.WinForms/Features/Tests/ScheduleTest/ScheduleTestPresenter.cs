@@ -1,245 +1,244 @@
+#nullable enable
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Tests;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Applications;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Tests.Appointments;
 using DVLD.WinForms.Shared;
-using DVLD.WinForms.Shared.Enums;
-using static System.Net.Mime.MediaTypeNames;
+using DVLD.WinForms.Shared.Validation;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
+using System;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Tests.ScheduleTest
 {
-    public class ScheduleTestPresenter : BasePresenter<IScheduleTestView>
+    public class ScheduleTestPresenter : EditorPresenterBase<IScheduleTestView>
     {
-        private readonly IApplicationsService _applicationsService;
+        private readonly ITestAppointmentsService _testAppointmentsService;
         private readonly ITestService _testService;
+        private readonly IValidationService _validation;
 
         private int _localApplicationId;
         private TestTypeEnum _testType;
         private bool _isReady;
-        private bool _isSaving;
         private bool _saved;
 
         public ScheduleTestPresenter(
-            IApplicationsService applicationsService,
+            ITestAppointmentsService testAppointmentsService,
             ITestService testService,
+            IValidationService validation,
             IScheduleTestView view,
             AppSession session,
             INavigationService navigationService) : base(view, session, navigationService)
         {
-            _applicationsService = applicationsService;
+            _testAppointmentsService = testAppointmentsService;
             _testService = testService;
+            _validation = validation;
 
             View.SaveRequested += OnSaveRequested;
+            View.HasChangesRequested += OnHasChangesRequested;
         }
 
-
+        private void OnHasChangesRequested(object? sender, EventArgs e)
+        {
+            if (_isReady && !_saved)
+                SetDirty(true);
+        }
 
         public async Task LoadTestInfoAsync(int localApplicationId, TestTypeEnum testTypeEnum)
         {
+            if (IsDisposed)
+                return;
+
             _localApplicationId = localApplicationId;
             _testType = testTypeEnum;
             _isReady = false;
             _saved = false;
+            SetDirty(false);
+
+            CancellationToken ct = ResetLoadToken();
+            View.SetLoading(true);
 
             try
             {
-                var applicationDetailTask =
-                     _applicationsService.GetApplicationDetails(localApplicationId);
+                var response = await _testAppointmentsService.GetScheduleTestContextAsync(
+                    localApplicationId,
+                    testTypeEnum,
+                    ct);
+                if (IsDisposed || ct.IsCancellationRequested) return;
 
-                var testInfoTask = _testService.GetTestDetailsAsync(localApplicationId, (int)testTypeEnum);
-
-                await Task.WhenAll(applicationDetailTask, testInfoTask);
-
-                var testInfo = testInfoTask.Result;
-                var applicationDetail = applicationDetailTask.Result;
-
-
-                if (!applicationDetail.IsSuccess)
+                if (!response.IsSuccess || response.Data is null)
                 {
-                    View.DisplayMessage(
-                applicationDetail.Error?.AllMessages
-                ?? "Could not load the application details.");
+                    string err = response.Error.ToDisplayMessage("Could not load the test information.");
+                    View.SetSchedulingAvailability(false, err);
+                    View.ShowError(err);
                     return;
                 }
 
-                if (!testInfo.IsSuccess)
-                {
-                    View.DisplayMessage(
-                testInfo.Error?.AllMessages
-                ?? "Could not load the test information.");
-                    return;
-                }
-
-                var application = applicationDetail.Data;
-                var test = testInfo.Data;
-
-                if (application is null || test is null)
-                {
-                    View.DisplayMessage(
-                        "The server returned incomplete information.");
-                    return;
-                }
-
-                var scheduleTestDto = new SchelduleTestDto
-                {
-                    FullName = application.FullName,
-                    DateOfBirth = application.DateOfBirth,
-                    Age = application.Age,
-                    LocalId = localApplicationId,
-                    NationalNo = application.NationalNo,
-                    ApplicationType = application.ApplicationType,
-                    LicenseClassName = application.LicenseClassName,
-                    PersonImagePath = application.PersonImagePath,
-                    TestFees = test.TestFees,
-                    TestTypeId = test.TestTypeId,
-                    TrialsCount = test.TrialsCount,
-                    TestName = TestName(testTypeEnum)
-                };
-
-                View.DisplayTestInfo(scheduleTestDto);
-
-
-
-                _isReady = true;
+                ScheduleTestScreenResponse screen = response.Data;
+                View.DisplayTestInfo(screen);
+                _isReady = screen.CanSchedule;
+                SetDirty(false);
             }
-
+            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+            {
+                // Superseded or disposed.
+            }
+            catch (TimeoutRejectedException)
+            {
+                if (!IsDisposed)
+                {
+                    const string msg = "Loading timed out. Please try again.";
+                    View.SetSchedulingAvailability(false, msg);
+                    View.ShowError(msg);
+                }
+            }
+            catch (BrokenCircuitException)
+            {
+                if (!IsDisposed)
+                {
+                    const string msg = "The server is temporarily unavailable. Please try again shortly.";
+                    View.SetSchedulingAvailability(false, msg);
+                    View.ShowError(msg);
+                }
+            }
             catch (HttpRequestException)
             {
-                View.DisplayMessage(
-                    "Could not connect to the API. Please try again.");
+                if (!IsDisposed)
+                {
+                    const string msg = "Could not connect to the API. Please try again.";
+                    View.SetSchedulingAvailability(false, msg);
+                    View.ShowError(msg);
+                }
             }
             catch (TaskCanceledException)
             {
-                View.DisplayMessage(
-                    "Loading timed out. Please try again.");
+                if (!IsDisposed)
+                {
+                    const string msg = "Loading timed out. Please try again.";
+                    View.SetSchedulingAvailability(false, msg);
+                    View.ShowError(msg);
+                }
             }
             catch (Exception)
             {
-                View.DisplayMessage(
-                    "An unexpected error occurred while loading test information.");
-            }
-
-
-        }
-
-        private string TestName(TestTypeEnum testTypeEnum)
-        {
-            switch (testTypeEnum)
-            {
-                case TestTypeEnum.VisionTest:
-                    return "Vision Test";
-                case TestTypeEnum.StreetTest:
-                    return "Street Test";
-                case TestTypeEnum.WrittenTest:
-                    return "Written Test";
-                default:
-                    return "Unkonw Test";
+                if (!IsDisposed)
+                {
+                    const string msg = "An unexpected error occurred while loading test information.";
+                    View.SetSchedulingAvailability(false, msg);
+                    View.ShowError(msg);
+                }
             }
         }
 
         private async void OnSaveRequested(object? sender, EventArgs e)
         {
-            if (_isSaving || _saved)
+            if (IsDisposed || IsSaving || _saved)
                 return;
 
             if (!_isReady)
             {
-                View.DisplayMessage("Load the test information before saving.");
+                View.ShowWarning("This test cannot be scheduled right now.");
                 return;
             }
 
             DateTime appointmentDate = View.AppointmentDate;
-
-            if (appointmentDate <= DateTime.UtcNow)
-            {
-                View.DisplayMessage("Select a future appointment date and time.");
+            if (!TryValidate(_validation, new ScheduleTestData(appointmentDate)))
                 return;
-            }
 
             if (!_session.IsLoggedIn || _session.UserId <= 0)
             {
-                View.DisplayMessage("Please log in before scheduling a test.");
+                View.ShowWarning("Please log in before scheduling a test.");
                 return;
             }
 
-            _isSaving = true;
-            View.SetSaving(true);
-
-            try
+            await RunSavingAsync(async () =>
             {
-                var request = new CreateTestRequest
+                try
                 {
-                    LocalApplicationId = _localApplicationId,
-                    AppointmentDate = appointmentDate,
-                    TestType = _testType
-                };
+                    var request = new CreateTestRequest
+                    {
+                        LocalApplicationId = _localApplicationId,
+                        AppointmentDate = appointmentDate,
+                        TestType = _testType
+                    };
 
-                var response = await _testService.CreateAppointmentAsync(request);
+                    var response = await _testService.CreateAppointmentAsync(request);
+                    if (IsDisposed) return;
 
-                if (!response.IsSuccess)
-                {
-                    View.DisplayMessage(
-                        response.Error?.AllMessages
-                        ?? "Could not save the appointment.");
-                    return;
+                    if (!response.IsSuccess)
+                    {
+                        if (response.Error is { Status: <= 0 or 408 or >= 500 })
+                        {
+                            LockIndeterminateSave("The appointment save could not be confirmed. Refresh the appointments list before trying again.");
+                            return;
+                        }
+
+                        ApplyApiError(response.Error, "Could not save the appointment.");
+                        return;
+                    }
+
+                    _saved = true;
+                    _isReady = false;
+                    SetDirty(false);
+                    View.SetSchedulingAvailability(false, "Appointment saved.");
+                    View.ShowSuccess($"Appointment #{response.Data} saved successfully.");
                 }
+                catch (TimeoutRejectedException)
+                {
+                    LockIndeterminateSave("The request timed out. Refresh the appointments list before trying again to check whether it was saved.");
+                }
+                catch (BrokenCircuitException)
+                {
+                    LockIndeterminateSave("The connection was interrupted. Refresh the appointments list before trying again to verify whether the appointment was saved.");
+                }
+                catch (HttpRequestException)
+                {
+                    LockIndeterminateSave("Could not confirm whether the appointment was saved due to a connection error. Refresh the appointments list before trying again.");
+                }
+                catch (TaskCanceledException)
+                {
+                    LockIndeterminateSave("The request timed out. Refresh the appointments list before trying again to check whether it was saved.");
+                }
+                catch (Exception)
+                {
+                    LockIndeterminateSave("An unexpected error occurred. Refresh the appointments list before trying again.");
+                }
+            }, View.SetSaving);
 
-                _saved = true;
-
-                View.DisplayMessage(
-                    $"Appointment #{response.Data} saved successfully.");
-            }
-            catch (HttpRequestException)
-            {
-                View.DisplayMessage("Could not connect to the API.");
-            }
-            catch (TaskCanceledException)
-            {
-                View.DisplayMessage(
-                    "The request timed out. Refresh the appointments list " +
-                    "before trying again to check whether it was saved.");
-            }
-            catch (Exception)
-            {
-                View.DisplayMessage(
-                    "An unexpected error occurred. Refresh the appointments " +
-                    "list before trying again.");
-            }
-            finally
-            {
-                _isSaving = false;
-                View.SetSaving(false);
-            }
-
-            if (_saved)
+            if (!IsDisposed && _saved)
             {
                 ReturnToAppointments();
             }
         }
 
-      
-        public override void Dispose()
+        private void LockIndeterminateSave(string message)
+        {
+            if (IsDisposed)
+                return;
+
+            _isReady = false;
+            SetDirty(false);
+            View.SetSchedulingAvailability(false, message);
+            View.ShowWarning(message);
+        }
+
+        protected override void OnDisposing()
         {
             View.SaveRequested -= OnSaveRequested;
-
+            View.HasChangesRequested -= OnHasChangesRequested;
         }
 
         private void ReturnToAppointments()
         {
-            _navigationService.NavigateTo<
+            _navigationService.HasChanges = false;
+            _navigationService.ReplaceCurrent<
                 ListTestAppointmentsPresenter,
-                IListTestAppointmentsView>(async presenter =>
-                {
-                    await presenter.LoadTestAppointementsAsync(
-                _localApplicationId,
-                _testType);
-                });
+                IListTestAppointmentsView>(presenter =>
+                    presenter.LoadTestAppointmentsAsync(_localApplicationId, _testType));
         }
     }
 }

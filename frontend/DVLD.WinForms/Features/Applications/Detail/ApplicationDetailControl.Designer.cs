@@ -106,7 +106,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             headerIconBadge.Controls.Add(lblHeaderIcon);
             headerIconBadge.CustomizableEdges = customizableEdges1;
             headerIconBadge.FillColor = Color.FromArgb(240, 253, 250);
-            headerIconBadge.Location = new Point(16, 13);
+            headerIconBadge.Location = new Point(16, 8);
             headerIconBadge.Name = "headerIconBadge";
             headerIconBadge.ShadowDecoration.CustomizableEdges = customizableEdges2;
             headerIconBadge.Size = new Size(42, 42);
@@ -140,7 +140,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             statusButton.FillColor = Color.FromArgb(204, 251, 241);
             statusButton.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
             statusButton.ForeColor = Color.FromArgb(15, 118, 110);
-            statusButton.Location = new Point(268, 11);
+            statusButton.Location = new Point(268, 16);
             statusButton.Name = "statusButton";
             statusButton.ShadowDecoration.CustomizableEdges = customizableEdges4;
             statusButton.Size = new Size(122, 26);

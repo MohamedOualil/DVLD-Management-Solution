@@ -1,9 +1,9 @@
 #nullable enable
 using DVLD.Contracts.Enums;
-using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.WinForms.Features.Applications;
 using DVLD.WinForms.Shared.Events;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using Guna.UI2.WinForms;
 using System;
 using System.Collections.Generic;
@@ -16,11 +16,20 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 {
     public partial class ManageTestAppointmentsControl : UserControl, IManageTestAppointmentsView
     {
+        private static readonly Image s_iconSearch = Properties.Resources.icons8_search_32;
+        private static readonly Image s_iconServices = Properties.Resources.icons8_services_32;
+        private static readonly Image s_iconVision = Properties.Resources.icons8_view_30;
+        private static readonly Image s_iconWritten = Properties.Resources.icons8_note_48;
+        private static readonly Image s_iconStreet = Properties.Resources.icons8_car_48;
+        private static readonly Image s_iconTest = Properties.Resources.icons8_test_30;
+        private static readonly Image s_iconHistory = Properties.Resources.icons8_history_48;
+
+        private readonly SearchDebounceHelper _searchDebounce;
         private bool _suppressFilterEvents;
 
         public event EventHandler? LoadRequested;
         public event EventHandler<int>? PageRequested;
-        public event EventHandler? FilterChanged;
+        public event EventHandler? SearchOrFilterChanged;
         public event EventHandler<ScheduleTestEventArgs>? ManageAppointmentsRequested;
         public event EventHandler<int>? ViewApplicationDetailsRequested;
         public event EventHandler<int>? ViewLicenseHistoryRequested;
@@ -40,6 +49,8 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
         public ManageTestAppointmentsControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
+
             ApplicationsUIHelper.Configure(
                 AppointmentsQueueGrid,
                 paginationFooter,
@@ -47,19 +58,34 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 
             ApplyVectorIcons();
 
+            _searchDebounce = SearchDebounceHelper.Attach(
+                txtSearch,
+                RaiseFilterChanged,
+                shouldSuppress: () => _suppressFilterEvents);
+
+            Disposed += (_, _) =>
+            {
+                _searchDebounce.Dispose();
+                QueueActionMenu.Dispose();
+            };
+
             _suppressFilterEvents = true;
             cbStageFilter.SelectedIndex = 0;
             cbStatusFilter.SelectedIndex = 1; // Default to active 'New' exam queue
             _suppressFilterEvents = false;
             ApplyStagePillStyles(0);
 
-            txtSearch.TextChanged += (_, _) => RaiseFilterChanged();
             cbStageFilter.SelectedIndexChanged += (_, _) =>
             {
+                _searchDebounce.CancelPending();
                 ApplyStagePillStyles(cbStageFilter.SelectedIndex);
                 RaiseFilterChanged();
             };
-            cbStatusFilter.SelectedIndexChanged += (_, _) => RaiseFilterChanged();
+            cbStatusFilter.SelectedIndexChanged += (_, _) =>
+            {
+                _searchDebounce.CancelPending();
+                RaiseFilterChanged();
+            };
 
             btnStageAll.Click += (_, _) => SelectStageFromPill(0);
             btnStageVision.Click += (_, _) => SelectStageFromPill(1);
@@ -70,16 +96,28 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             AppointmentsQueueGrid.SelectionChanged += (_, _) => UpdateSelectionButtonState();
             AppointmentsQueueGrid.CellDoubleClick += (_, e) =>
             {
-                if (e.RowIndex >= 0)
+                if (e.RowIndex >= 0 && e.RowIndex < AppointmentsQueueGrid.Rows.Count)
                     OpenCurrentStageForSelectedRow();
             };
             AppointmentsQueueGrid.CellMouseDown += (_, e) =>
             {
                 if (e.Button == MouseButtons.Right && e.RowIndex >= 0 && e.RowIndex < AppointmentsQueueGrid.Rows.Count)
+                {
+                    AppointmentsQueueGrid.Rows[e.RowIndex].Selected = true;
                     AppointmentsQueueGrid.CurrentCell = AppointmentsQueueGrid.Rows[e.RowIndex].Cells["LocalID"];
+                }
             };
 
-            QueueActionMenu.Opening += (_, _) => ConfigureActionMenuForSelectedRow();
+            QueueActionMenu.Opening += (_, e) =>
+            {
+                if (AppointmentsQueueGrid.SelectedRows.Count == 0)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                ConfigureActionMenuForSelectedRow();
+            };
             menuOpenNextTest.Click += (_, _) => OpenCurrentStageForSelectedRow();
             menuVisionAppointments.Click += (_, _) => RaiseForSelectedRow(TestTypeEnum.VisionTest);
             menuWrittenAppointments.Click += (_, _) => RaiseForSelectedRow(TestTypeEnum.WrittenTest);
@@ -88,6 +126,31 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             menuLicenceHistory.Click += (_, _) => RaiseIdEvent(ViewLicenseHistoryRequested);
 
             paginationFooter.PageRequested += (_, page) => PageRequested?.Invoke(this, page);
+
+            pnlToolbar.SizeChanged += (_, _) => ArrangeToolbarLayout();
+            ArrangeToolbarLayout();
+        }
+
+        private void ArrangeToolbarLayout()
+        {
+            const int padding = 16;
+            const int gap = 12;
+            int totalWidth = pnlToolbar.ClientSize.Width;
+            if (totalWidth < 400)
+                return;
+
+            int buttonWidth = Math.Clamp(btnManageSelected.Width, 190, 220);
+            int buttonLeft = totalWidth - padding - buttonWidth;
+            btnManageSelected.SetBounds(buttonLeft, 16, buttonWidth, 40);
+
+            int statusWidth = Math.Clamp(cbStatusFilter.Width, 130, 160);
+            int stageWidth = Math.Clamp(cbStageFilter.Width, 155, 190);
+            int rightControlsWidth = statusWidth + gap + stageWidth + gap;
+            int searchWidth = Math.Max(140, buttonLeft - padding - rightControlsWidth);
+
+            txtSearch.SetBounds(padding, 16, searchWidth, 40);
+            cbStageFilter.SetBounds(txtSearch.Right + gap, 16, stageWidth, 40);
+            cbStatusFilter.SetBounds(cbStageFilter.Right + gap, 16, statusWidth, 40);
         }
 
         private void ManageTestAppointmentsControl_Load(object? sender, EventArgs e)
@@ -95,24 +158,33 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             LoadRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        public void DisplayApplications(IEnumerable<GetAllLocalApplicationsResponse> items)
+        public void DisplayItems(IEnumerable<TestAppointmentQueueRowItem> items)
         {
-            AppointmentsQueueGrid.Rows.Clear();
             var list = items?.ToList() ?? [];
-
-            foreach (var app in list)
+            AppointmentsQueueGrid.SuspendLayout();
+            try
             {
-                int rowIndex = AppointmentsQueueGrid.Rows.Add();
-                var row = AppointmentsQueueGrid.Rows[rowIndex];
-                row.Cells["LocalID"].Value = app.LocalApplicationId;
-                row.Cells["FullName"].Value = app.FullName;
-                row.Cells["NationalNo"].Value = app.NationalNo;
-                row.Cells["DrivingClass"].Value = app.DrivingClass;
-                row.Cells["ApplicationDate"].Value = app.ApplicationDate;
-                row.Cells["ExamStage"].Value = ResolveStageLabel(app.StatusId, app.PassedTest);
-                row.Cells["PassedTest"].Value = $"{app.PassedTest}/3";
-                row.Cells["PassedTestId"].Value = app.PassedTest;
-                row.Cells["StatusId"].Value = app.StatusId;
+                AppointmentsQueueGrid.Rows.Clear();
+
+                foreach (var app in list)
+                {
+                    int rowIndex = AppointmentsQueueGrid.Rows.Add();
+                    var row = AppointmentsQueueGrid.Rows[rowIndex];
+                    row.Tag = app;
+                    row.Cells["LocalID"].Value = app.LocalApplicationId;
+                    row.Cells["FullName"].Value = app.FullName;
+                    row.Cells["NationalNo"].Value = app.NationalNo;
+                    row.Cells["DrivingClass"].Value = app.DrivingClass;
+                    row.Cells["ApplicationDate"].Value = app.ApplicationDate;
+                    row.Cells["ExamStage"].Value = app.StageLabel;
+                    row.Cells["PassedTest"].Value = $"{app.PassedTests}/3";
+                    row.Cells["PassedTestId"].Value = app.PassedTests;
+                    row.Cells["StatusId"].Value = 0;
+                }
+            }
+            finally
+            {
+                AppointmentsQueueGrid.ResumeLayout();
             }
 
             lblEmptyState.Visible = AppointmentsQueueGrid.Rows.Count == 0;
@@ -143,17 +215,28 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnStageStreet.Text = $"Street Test Queue ({streetQueue})";
         }
 
-        public void DisplayMessage(string message)
+        public void ShowError(string message)
         {
             if (AppointmentsQueueGrid.Rows.Count == 0)
             {
                 lblEmptyState.Text = message;
                 lblEmptyState.Visible = true;
             }
-            else
+
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, message);
+        }
+
+        public void ShowWarning(string message)
+        {
+            if (AppointmentsQueueGrid.Rows.Count == 0)
             {
-                MessageBox.Show(this, message, "Test Appointments", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblEmptyState.Text = message;
+                lblEmptyState.Visible = true;
             }
+
+            if (FindForm() is { } form)
+                Notifier.ShowWarning(form, message);
         }
 
         private void SelectStageFromPill(int index)
@@ -171,13 +254,13 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             }
 
             ApplyStagePillStyles(index);
-            FilterChanged?.Invoke(this, EventArgs.Empty);
+            SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void RaiseFilterChanged()
         {
             if (!_suppressFilterEvents)
-                FilterChanged?.Invoke(this, EventArgs.Empty);
+                SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void ApplyStagePillStyles(int activeIndex)
@@ -190,21 +273,21 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 
         private void ApplyVectorIcons()
         {
-            txtSearch.IconLeft = Properties.Resources.icons8_search_32;
+            txtSearch.IconLeft = s_iconSearch;
             txtSearch.IconLeftSize = new Size(16, 16);
             txtSearch.TextOffset = new Point(0, 0);
 
-            btnStageAll.Image = Properties.Resources.icons8_services_32;
-            btnStageVision.Image = Properties.Resources.icons8_view_30;
-            btnStageWritten.Image = Properties.Resources.icons8_note_48;
-            btnStageStreet.Image = Properties.Resources.icons8_car_48;
+            btnStageAll.Image = s_iconServices;
+            btnStageVision.Image = s_iconVision;
+            btnStageWritten.Image = s_iconWritten;
+            btnStageStreet.Image = s_iconStreet;
 
-            menuOpenNextTest.Image = Properties.Resources.icons8_test_30;
-            menuVisionAppointments.Image = Properties.Resources.icons8_view_30;
-            menuWrittenAppointments.Image = Properties.Resources.icons8_note_48;
-            menuStreetAppointments.Image = Properties.Resources.icons8_car_48;
-            menuShowApplication.Image = Properties.Resources.icons8_view_30;
-            menuLicenceHistory.Image = Properties.Resources.icons8_history_48;
+            menuOpenNextTest.Image = s_iconTest;
+            menuVisionAppointments.Image = s_iconVision;
+            menuWrittenAppointments.Image = s_iconWritten;
+            menuStreetAppointments.Image = s_iconStreet;
+            menuShowApplication.Image = s_iconVision;
+            menuLicenceHistory.Image = s_iconHistory;
         }
 
         private static void StylePillButton(Guna2Button button, bool active)
@@ -228,37 +311,22 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 
         private void UpdateSelectionButtonState()
         {
-            if (AppointmentsQueueGrid.SelectedRows.Count == 0)
+            if (AppointmentsQueueGrid.SelectedRows.Count == 0 ||
+                AppointmentsQueueGrid.SelectedRows[0].Tag is not TestAppointmentQueueRowItem app)
             {
                 btnManageSelected.Enabled = false;
                 btnManageSelected.Text = "Schedule / Manage Test ↗";
                 return;
             }
 
-            var row = AppointmentsQueueGrid.SelectedRows[0];
-            _ = int.TryParse(row.Cells["PassedTestId"].Value?.ToString(), out int passed);
-            _ = int.TryParse(row.Cells["StatusId"].Value?.ToString(), out int statusId);
-
-            if (statusId == (int)ApplicationStatusEnum.Cancelled)
-            {
-                btnManageSelected.Enabled = false;
-                btnManageSelected.Text = "Application Cancelled";
-                return;
-            }
-
-            btnManageSelected.Enabled = true;
-            btnManageSelected.Text = passed switch
-            {
-                0 => "Open Vision Appointments ↗",
-                1 => "Open Written Appointments ↗",
-                2 => "Open Street Appointments ↗",
-                _ => "Inspect Street Appointments ↗"
-            };
+            btnManageSelected.Enabled = app.CanManageTests;
+            btnManageSelected.Text = app.PrimaryActionText;
         }
 
         private void ConfigureActionMenuForSelectedRow()
         {
-            if (AppointmentsQueueGrid.SelectedRows.Count == 0)
+            if (AppointmentsQueueGrid.SelectedRows.Count == 0 ||
+                AppointmentsQueueGrid.SelectedRows[0].Tag is not TestAppointmentQueueRowItem app)
             {
                 menuOpenNextTest.Enabled = false;
                 menuVisionAppointments.Enabled = false;
@@ -267,69 +335,44 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
                 return;
             }
 
-            var row = AppointmentsQueueGrid.SelectedRows[0];
-            _ = int.TryParse(row.Cells["PassedTestId"].Value?.ToString(), out int passed);
-            _ = int.TryParse(row.Cells["StatusId"].Value?.ToString(), out int statusId);
-            bool notCancelled = statusId != (int)ApplicationStatusEnum.Cancelled;
-
-            menuOpenNextTest.Enabled = notCancelled;
-            menuVisionAppointments.Enabled = notCancelled;
-            menuWrittenAppointments.Enabled = notCancelled && passed >= 1;
-            menuStreetAppointments.Enabled = notCancelled && passed >= 2;
+            menuOpenNextTest.Enabled = app.CanManageTests;
+            menuVisionAppointments.Enabled = app.CanOpenVision;
+            menuWrittenAppointments.Enabled = app.CanOpenWritten;
+            menuStreetAppointments.Enabled = app.CanOpenStreet;
         }
 
         private void OpenCurrentStageForSelectedRow()
         {
-            if (AppointmentsQueueGrid.SelectedRows.Count == 0)
-                return;
-
-            var row = AppointmentsQueueGrid.SelectedRows[0];
-            if (!int.TryParse(row.Cells["LocalID"].Value?.ToString(), out int localId) || localId <= 0)
-                return;
-
-            _ = int.TryParse(row.Cells["PassedTestId"].Value?.ToString(), out int passed);
-            var testType = passed switch
+            if (AppointmentsQueueGrid.SelectedRows.Count == 0 ||
+                AppointmentsQueueGrid.SelectedRows[0].Tag is not TestAppointmentQueueRowItem app ||
+                !app.CanManageTests)
             {
-                0 => TestTypeEnum.VisionTest,
-                1 => TestTypeEnum.WrittenTest,
-                _ => TestTypeEnum.StreetTest
-            };
+                return;
+            }
 
-            ManageAppointmentsRequested?.Invoke(this, new ScheduleTestEventArgs(localId, testType));
+            ManageAppointmentsRequested?.Invoke(this, new ScheduleTestEventArgs(app.LocalApplicationId, app.NextTestType));
         }
 
         private void RaiseForSelectedRow(TestTypeEnum testType)
         {
-            if (AppointmentsQueueGrid.SelectedRows.Count == 0)
+            if (AppointmentsQueueGrid.SelectedRows.Count == 0 ||
+                AppointmentsQueueGrid.SelectedRows[0].Tag is not TestAppointmentQueueRowItem app)
+            {
                 return;
+            }
 
-            if (int.TryParse(AppointmentsQueueGrid.SelectedRows[0].Cells["LocalID"].Value?.ToString(), out int localId) && localId > 0)
-                ManageAppointmentsRequested?.Invoke(this, new ScheduleTestEventArgs(localId, testType));
+            ManageAppointmentsRequested?.Invoke(this, new ScheduleTestEventArgs(app.LocalApplicationId, testType));
         }
 
         private void RaiseIdEvent(EventHandler<int>? handler)
         {
-            if (AppointmentsQueueGrid.SelectedRows.Count == 0)
-                return;
-
-            if (int.TryParse(AppointmentsQueueGrid.SelectedRows[0].Cells["LocalID"].Value?.ToString(), out int localId) && localId > 0)
-                handler?.Invoke(this, localId);
-        }
-
-        private static string ResolveStageLabel(int statusId, int passedTests)
-        {
-            if (statusId == (int)ApplicationStatusEnum.Cancelled)
-                return "Cancelled";
-            if (statusId == (int)ApplicationStatusEnum.Completed || passedTests >= 3)
-                return "Ready to Issue";
-
-            return passedTests switch
+            if (AppointmentsQueueGrid.SelectedRows.Count == 0 ||
+                AppointmentsQueueGrid.SelectedRows[0].Tag is not TestAppointmentQueueRowItem app)
             {
-                0 => "Vision Test",
-                1 => "Written Test",
-                2 => "Street Test",
-                _ => "Ready to Issue"
-            };
+                return;
+            }
+
+            handler?.Invoke(this, app.LocalApplicationId);
         }
     }
 }

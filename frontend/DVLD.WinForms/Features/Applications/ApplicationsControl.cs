@@ -12,7 +12,7 @@ namespace DVLD.WinForms.Features.Applications
 {
     public partial class ApplicationsControl : UserControl, IApplicationsView
     {
-        public event EventHandler? OnLoadDataRequested;
+        public event EventHandler? LoadRequested;
         public event EventHandler<int>? TabSelectionChanged;
         public event EventHandler? IssueLicenseRequested;
         public event EventHandler? InternationalLicenseRequested;
@@ -31,13 +31,16 @@ namespace DVLD.WinForms.Features.Applications
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public IDetainedLicensesTabView DetainedLicensesView => detainedLicensesTabControl;
 
+        private static readonly Image InternationalLicenseIcon = Properties.Resources.icons8_international_48;
+
         public ApplicationsControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
 
-            InterLicenseButton.Image = Properties.Resources.icons8_international_48;
+            InterLicenseButton.Image = InternationalLicenseIcon;
 
-            Load += (_, _) => OnLoadDataRequested?.Invoke(this, EventArgs.Empty);
+            Load += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
             guna2TabControl1.SelectedIndexChanged += (_, _) => TabSelectionChanged?.Invoke(this, guna2TabControl1.SelectedIndex);
             IssueLicenseButton.Click += (_, _) => IssueLicenseRequested?.Invoke(this, EventArgs.Empty);
             InterLicenseButton.Click += (_, _) => InternationalLicenseRequested?.Invoke(this, EventArgs.Empty);

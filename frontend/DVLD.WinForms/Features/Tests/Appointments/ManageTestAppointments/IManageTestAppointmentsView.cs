@@ -1,28 +1,38 @@
 #nullable enable
-using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.Contracts.Enums;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Events;
 using System;
-using System.Collections.Generic;
 
 namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 {
-    public interface IManageTestAppointmentsView
+    public sealed record TestAppointmentQueueRowItem(
+        int LocalApplicationId,
+        int PersonId,
+        string FullName,
+        string NationalNo,
+        string DrivingClass,
+        DateTime ApplicationDate,
+        string StageLabel,
+        int PassedTests,
+        bool CanManageTests,
+        string PrimaryActionText,
+        TestTypeEnum NextTestType,
+        bool CanOpenVision,
+        bool CanOpenWritten,
+        bool CanOpenStreet);
+
+    public interface IManageTestAppointmentsView : ILoadablePagedListView<TestAppointmentQueueRowItem>
     {
-        event EventHandler? LoadRequested;
-        event EventHandler<int>? PageRequested;
-        event EventHandler? FilterChanged;
         event EventHandler<ScheduleTestEventArgs>? ManageAppointmentsRequested;
         event EventHandler<int>? ViewApplicationDetailsRequested;
         event EventHandler<int>? ViewLicenseHistoryRequested;
 
-        string SearchTerm { get; }
         int StageFilterIndex { get; }
         int StatusFilterIndex { get; }
 
-        void DisplayApplications(IEnumerable<GetAllLocalApplicationsResponse> items);
-        void DisplayPagination(int pageNumber, int totalPages, int totalCount);
-        void SetLoading(bool isLoading);
         void SetKpiSummary(int totalActiveExams, int visionQueue, int writtenQueue, int streetQueue);
-        void DisplayMessage(string message);
+        void ShowWarning(string message);
     }
 }

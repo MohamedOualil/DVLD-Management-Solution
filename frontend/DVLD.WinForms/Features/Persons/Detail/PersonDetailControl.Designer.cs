@@ -87,7 +87,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             //
             pbPhoto.BackColor = Color.Transparent;
             pbPhoto.Dock = DockStyle.Fill;
-            pbPhoto.Image = Properties.Resources.DefaultAvatar;
             pbPhoto.Location = new Point(4, 4);
             pbPhoto.Name = "pbPhoto";
             pbPhoto.Size = new Size(104, 126);
@@ -126,9 +125,9 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblPersonId.ForeColor = Color.FromArgb(15, 23, 42);
             lblPersonId.Location = new Point(10, 21);
             lblPersonId.Name = "lblPersonId";
-            lblPersonId.Size = new Size(92, 18);
+            lblPersonId.Size = new Size(94, 20);
             lblPersonId.TabIndex = 1;
-            lblPersonId.Text = "#1042";
+            lblPersonId.Text = "—";
             lblPersonId.UseMnemonic = false;
 
             //
@@ -162,9 +161,9 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblNationalNo.ForeColor = Color.FromArgb(15, 118, 110);
             lblNationalNo.Location = new Point(10, 22);
             lblNationalNo.Name = "lblNationalNo";
-            lblNationalNo.Size = new Size(92, 18);
+            lblNationalNo.Size = new Size(94, 20);
             lblNationalNo.TabIndex = 1;
-            lblNationalNo.Text = "9921045231";
+            lblNationalNo.Text = "—";
             lblNationalNo.UseMnemonic = false;
 
             //
@@ -207,7 +206,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblFullName.Name = "lblFullName";
             lblFullName.Size = new Size(379, 24);
             lblFullName.TabIndex = 5;
-            lblFullName.Text = "Tariq Al-Mansoor";
+            lblFullName.Text = "—";
             lblFullName.UseMnemonic = false;
 
             //
@@ -237,7 +236,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblGenderCaption.UseMnemonic = false;
 
             GenderIcon.BackColor = Color.Transparent;
-            GenderIcon.Image = Properties.Resources.MaleIcon;
             GenderIcon.Location = new Point(10, 23);
             GenderIcon.Name = "GenderIcon";
             GenderIcon.Size = new Size(16, 16);
@@ -253,7 +251,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblGender.Name = "lblGender";
             lblGender.Size = new Size(140, 20);
             lblGender.TabIndex = 2;
-            lblGender.Text = "Male";
+            lblGender.Text = "—";
             lblGender.UseMnemonic = false;
 
             //
@@ -284,7 +282,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblDobCaption.UseMnemonic = false;
 
             pictureBox4.BackColor = Color.Transparent;
-            pictureBox4.Image = Properties.Resources.icons8_date_16;
             pictureBox4.Location = new Point(10, 23);
             pictureBox4.Name = "pictureBox4";
             pictureBox4.Size = new Size(16, 16);
@@ -301,7 +298,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblDateOfBirth.Name = "lblDateOfBirth";
             lblDateOfBirth.Size = new Size(145, 20);
             lblDateOfBirth.TabIndex = 2;
-            lblDateOfBirth.Text = "15/03/1992";
+            lblDateOfBirth.Text = "—";
             lblDateOfBirth.UseMnemonic = false;
 
             //
@@ -350,7 +347,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblPhone.Name = "lblPhone";
             lblPhone.Size = new Size(178, 20);
             lblPhone.TabIndex = 11;
-            lblPhone.Text = "+962 79 123 4567";
+            lblPhone.Text = "—";
             lblPhone.UseMnemonic = false;
 
             //
@@ -376,7 +373,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(190, 20);
             lblEmail.TabIndex = 13;
-            lblEmail.Text = "tariq.mansoor@example.com";
+            lblEmail.Text = "—";
             lblEmail.UseMnemonic = false;
 
             //
@@ -414,7 +411,7 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblAddress.Name = "lblAddress";
             lblAddress.Size = new Size(354, 22);
             lblAddress.TabIndex = 1;
-            lblAddress.Text = "42 Al-Rashid St, District 4, Amman, Jordan";
+            lblAddress.Text = "—";
             lblAddress.UseMnemonic = false;
 
             //

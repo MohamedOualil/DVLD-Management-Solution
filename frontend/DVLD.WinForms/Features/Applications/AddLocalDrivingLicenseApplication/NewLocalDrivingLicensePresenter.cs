@@ -1,15 +1,18 @@
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Persons.SelectPerson;
-using DVLD.WinForms.Shared;
 using DVLD.WinForms.Shared.Enums;
-using Microsoft.Extensions.DependencyInjection;
+using DVLD.WinForms.Shared.Validation;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
 {
-    public enum enButtonStatus
+    public enum ApplicationWizardStep
     {
         PersonInfoStep = 1,
         ApplicantInfoStep = 2,
@@ -17,47 +20,56 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
     }
     public class NewLocalDrivingLicensePresenter : BasePresenter<INewLocalDrivingLicenseView>
     {
-        private IServiceScope? _currentPageScope;
-        private readonly IServiceProvider _serviceProvider;
         private readonly IApplicationsService _applicationsService;
+        private readonly SelectPersonPresenter _selectPersonPresenter;
+        private readonly IValidationService _validation;
 
         private int? _selectedPersonId = null;
         private int? _selectedLicenseClassId = null;
-        private readonly string _CreatedBy;
-        private Action? _cleanupOldEvents;
+        private ApplicantSummaryRespond? _selectedApplicant;
+        private string _selectedLicenseClassName = string.Empty;
+        private readonly string _createdBy;
 
-        private enButtonStatus _step = enButtonStatus.PersonInfoStep;
+        private ApplicationWizardStep _step = ApplicationWizardStep.PersonInfoStep;
 
-        public event Action<int> SetApplicationId;
-
-        private bool _busy;
-        private bool _disposed;
+        private bool _isLoading;
         private bool _saveUncertain;
 
         public NewLocalDrivingLicensePresenter(
             IApplicationsService applicationsService,
-            IServiceProvider serviceProvider,
+            SelectPersonPresenter selectPersonPresenter,
+            IValidationService validation,
             INewLocalDrivingLicenseView view,
             AppSession session,
             INavigationService navigationService) : base(view, session, navigationService)
         {
-            _serviceProvider = serviceProvider;
             _applicationsService = applicationsService;
-            _CreatedBy = session.Username;
+            _selectPersonPresenter = selectPersonPresenter;
+            _validation = validation;
+            _createdBy = session.Username;
 
-            View.OnNextStepRequsted += View_OnNextStepRequsted;
-            View.OnGoBackRequested += View_OnGoBackRequested;
+            View.NextStepRequested += OnNextStepRequested;
+            View.GoBackRequested += OnGoBackRequested;
+            View.LicenseClassSelected += OnLicenseClassSelected;
+            _selectPersonPresenter.PersonSelected += Presenter_PersonSelected;
+            _selectPersonPresenter.NoPersonSelected += Presenter_NoPersonSelected;
         }
 
-        private void View_OnGoBackRequested(object? sender, EventArgs e)
+        private void OnGoBackRequested(object? sender, EventArgs e)
         {
-            if (_disposed || _busy)
+            if (IsDisposed || _isLoading)
                 return;
 
             try
             {
+                if (_step == ApplicationWizardStep.CreateApplication)
+                {
+                    LoadPersonInfoStep();
+                    return;
+                }
+
                 if (_saveUncertain ||
-                    _step != enButtonStatus.ApplicantInfoStep)
+                    _step != ApplicationWizardStep.ApplicantInfoStep)
                 {
                     _navigationService.GoBack();
                     return;
@@ -67,23 +79,24 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             }
             catch (Exception)
             {
-                if (!_disposed)
-                    View.DisplayMessage(
+                if (!IsDisposed)
+                    View.ShowError(
                         "Unable to return to the previous page.");
             }
 
         }
 
-        private async void View_OnNextStepRequsted(object? sender, EventArgs e)
+        private async void OnNextStepRequested(object? sender, EventArgs e)
         {
-            if (_disposed || _busy)
+            if (IsDisposed || _isLoading)
                 return;
 
-            bool saving = _step == enButtonStatus.ApplicantInfoStep;
+            bool saving = _step == ApplicationWizardStep.ApplicantInfoStep;
+            CancellationToken ct = ResetLoadToken();
 
             try
             {
-                if (_step == enButtonStatus.CreateApplication)
+                if (_step == ApplicationWizardStep.CreateApplication)
                 {
                     _navigationService.GoBack();
                     return;
@@ -92,40 +105,44 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 if (_saveUncertain)
                     return;
 
-                _busy = true;
+                _isLoading = true;
 
-                View.SetBusy(true);
-                View.MessageLabel = false;
+                View.SetLoading(true);
+                View.ClearErrors();
 
                 switch (_step)
                 {
-                    case enButtonStatus.PersonInfoStep:
-                        await LoadApplicantInfoStepAsync();
+                    case ApplicationWizardStep.PersonInfoStep:
+                        await LoadApplicantInfoStepAsync(ct);
                         break;
 
-                    case enButtonStatus.ApplicantInfoStep:
+                    case ApplicationWizardStep.ApplicantInfoStep:
                         await CreateApplicationAsync();
                         break;
                 }
             }
+            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+            {
+                // Disposed or navigated away.
+            }
             catch (Exception)
             {
-                if (_disposed)
+                if (IsDisposed)
                     return;
 
                 if (saving)
                     ShowUncertainSave();
                 else
-                    View.DisplayMessage(
+                    View.ShowError(
                         "Unable to load applicant information. Please try again.");
             }
             finally
             {
-                _busy = false;
+                _isLoading = false;
 
-                if (!_disposed)
+                if (!IsDisposed)
                 {
-                    View.SetBusy(false);
+                    View.SetLoading(false);
                     RefreshNextButton();
                 }
             }
@@ -137,15 +154,9 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             int personId = _selectedPersonId.GetValueOrDefault();
             int classId = _selectedLicenseClassId.GetValueOrDefault();
 
-            if (personId <= 0)
+            if (!TryValidateMessage(_validation, new NewLocalDrivingLicenseData(personId, classId), out string errorMessage))
             {
-                View.DisplayMessage("Select a valid applicant.");
-                return;
-            }
-
-            if (!Enum.IsDefined(typeof(LicenseClassEnum), classId))
-            {
-                View.DisplayMessage("Select a valid licence class.");
+                View.ShowError(errorMessage);
                 return;
             }
 
@@ -158,7 +169,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             var response =
                 await _applicationsService.CreateApplication(request);
 
-            if (_disposed)
+            if (IsDisposed)
                 return;
 
             if (!response.IsSuccess)
@@ -172,8 +183,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                     return;
                 }
 
-                View.DisplayMessage(GetErrorMessage(
-                    response,
+                View.ShowError(response.GetErrorMessage(
                     "Unable to create the application."));
 
                 return;
@@ -186,85 +196,72 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             }
 
             // Update both presenter state and UI.
-            SetStep(enButtonStatus.CreateApplication);
-            View.ShowCreatedApplication(response.Data);
+            _navigationService.HasChanges = false;
+            SetStep(ApplicationWizardStep.CreateApplication);
+            View.ShowCreatedApplication(
+                response.Data,
+                _selectedApplicant?.FullName ?? string.Empty,
+                _selectedApplicant?.NationalNo ?? string.Empty,
+                _selectedLicenseClassName,
+                _selectedApplicant?.PaidFees ?? 0m,
+                _createdBy);
         }
 
 
 
         public void LoadPersonInfoStep()
         {
-
-            if (_disposed || _busy)
+            if (IsDisposed || _isLoading)
                 return;
-
-            ClearOldScope();
 
             _selectedPersonId = null;
             _selectedLicenseClassId = null;
+            _selectedApplicant = null;
+            _selectedLicenseClassName = string.Empty;
             _saveUncertain = false;
+            _navigationService.HasChanges = false;
 
-            _currentPageScope = _serviceProvider.CreateScope();
-
-            try
-            {
-                var presenter = _currentPageScope.ServiceProvider
-                    .GetRequiredService<SelectPersonPresenter>();
-
-                presenter.PersonSelected += Presenter_PersonSelected;
-                presenter.NoPersonSelected += Presenter_NoPersonSelected;
-
-                _cleanupOldEvents = () =>
-                {
-                    presenter.PersonSelected -= Presenter_PersonSelected;
-                    presenter.NoPersonSelected -= Presenter_NoPersonSelected;
-                };
-
-                View.ShowChildView(presenter.ViewInstance);
-                SetStep(enButtonStatus.PersonInfoStep);
-            }
-            catch
-            {
-                ClearOldScope();
-                throw;
-            }
-
-
+            _selectPersonPresenter.Reset();
+            View.ShowPersonSelector(_selectPersonPresenter.ViewInstance);
+            SetStep(ApplicationWizardStep.PersonInfoStep);
         }
 
         private void Presenter_NoPersonSelected()
         {
-            if (_disposed || _busy)
+            if (IsDisposed || _isLoading)
                 return;
 
             _selectedPersonId = null;
             _selectedLicenseClassId = null;
+            _selectedApplicant = null;
+            _selectedLicenseClassName = string.Empty;
+            _navigationService.HasChanges = false;
 
             RefreshNextButton();
 
         }
 
-        private async Task LoadApplicantInfoStepAsync()
+        private async Task LoadApplicantInfoStepAsync(CancellationToken ct)
         {
             int personId = _selectedPersonId.GetValueOrDefault();
 
             if (personId <= 0)
             {
-                View.DisplayMessage("Select an applicant first.");
+                View.ShowError("Select an applicant first.");
                 return;
             }
 
             var response = await _applicationsService.GetApplicantSummary(
                 personId,
-                (int)ApplicationTypeEnum.NewLocalDrivingLicenseService);
+                (int)ApplicationTypeEnum.NewLocalDrivingLicenseService,
+                ct);
 
-            if (_disposed)
+            if (IsDisposed || ct.IsCancellationRequested)
                 return;
 
             if (!response.IsSuccess || response.Data is null)
             {
-                View.DisplayMessage(GetErrorMessage(
-                    response,
+                View.ShowError(response.GetErrorMessage(
                     "Unable to load applicant information."));
 
                 return;
@@ -272,51 +269,28 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
 
             if (response.Data.PersonId != personId)
             {
-                View.DisplayMessage(
+                View.ShowError(
                     "The returned information does not match the applicant.");
                 return;
             }
 
-            var applicationInfo = new ApplicationInfoControl();
+            View.ShowApplicantInfo(response.Data, _session.Username);
 
-            try
-            {
-                applicationInfo.LoadApplicantData(
-                    response.Data,
-                    _session.Username);
-
-                View.ShowChildView(applicationInfo);
-            }
-            catch
-            {
-                applicationInfo.Dispose();
-                throw;
-            }
-
-            ClearOldScope();
-
-            applicationInfo.OnLicenseClassSelected +=
-                ApplicationInfo_OnLicenseClassSelected;
-
-            _cleanupOldEvents = () =>
-            {
-                applicationInfo.OnLicenseClassSelected -=
-                    ApplicationInfo_OnLicenseClassSelected;
-            };
-
+            _selectedApplicant = response.Data;
             _selectedLicenseClassId = null;
+            _selectedLicenseClassName = string.Empty;
 
             // Move to step 2 only after loading and displaying succeeded.
-            SetStep(enButtonStatus.ApplicantInfoStep);
+            SetStep(ApplicationWizardStep.ApplicantInfoStep);
         }
 
 
 
-        private void ApplicationInfo_OnLicenseClassSelected(int classId)
+        private void OnLicenseClassSelected(object? sender, int classId)
         {
 
-            if (_disposed || _busy ||
-               _step != enButtonStatus.ApplicantInfoStep)
+            if (IsDisposed || _isLoading ||
+               _step != ApplicationWizardStep.ApplicantInfoStep)
             {
                 return;
             }
@@ -325,16 +299,20 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 Enum.IsDefined(typeof(LicenseClassEnum), classId)
                     ? classId
                     : null;
+            _selectedLicenseClassName = _selectedLicenseClassId.HasValue
+                ? View.SelectedLicenseClassName
+                : string.Empty;
 
-            View.MessageLabel = false;
+            _navigationService.HasChanges = _selectedLicenseClassId.HasValue;
+            View.ClearErrors();
             RefreshNextButton();
         }
 
         private void Presenter_PersonSelected(int personId)
         {
 
-            if (_disposed || _busy ||
-                _step != enButtonStatus.PersonInfoStep)
+            if (IsDisposed || _isLoading ||
+                _step != ApplicationWizardStep.PersonInfoStep)
             {
                 return;
             }
@@ -342,59 +320,48 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             _selectedPersonId = personId > 0 ? personId : null;
             _selectedLicenseClassId = null;
 
-            View.MessageLabel = false;
+            View.ClearErrors();
             RefreshNextButton();
 
 
         }
 
-        private void ClearOldScope()
+        protected override void OnDisposing()
         {
-            _cleanupOldEvents?.Invoke();
-            _cleanupOldEvents = null;
+            _navigationService.HasChanges = false;
 
-            _currentPageScope?.Dispose();
-            _currentPageScope = null;
-        }
-
-        public override void Dispose()
-        {
-
-            if (_disposed)
-                return;
-
-            _disposed = true;
-
-            View.OnNextStepRequsted -= View_OnNextStepRequsted;
-            View.OnGoBackRequested -= View_OnGoBackRequested;
-
-            ClearOldScope();
+            View.NextStepRequested -= OnNextStepRequested;
+            View.GoBackRequested -= OnGoBackRequested;
+            View.LicenseClassSelected -= OnLicenseClassSelected;
+            _selectPersonPresenter.PersonSelected -= Presenter_PersonSelected;
+            _selectPersonPresenter.NoPersonSelected -= Presenter_NoPersonSelected;
+            _selectPersonPresenter.Dispose();
         }
 
 
-        private void SetStep(enButtonStatus step)
+        private void SetStep(ApplicationWizardStep step)
         {
             _step = step;
 
-            View.MessageLabel = false;
-            View.UpdateButtonsForState(step);
+            View.ClearErrors();
+            View.UpdateStepState(step);
 
             RefreshNextButton();
         }
 
         private void RefreshNextButton()
         {
-            View.IsEnableNextStepButton = _step switch
+            View.IsNextStepEnabled = _step switch
             {
-                enButtonStatus.PersonInfoStep =>
+                ApplicationWizardStep.PersonInfoStep =>
                     _selectedPersonId is > 0,
 
-                enButtonStatus.ApplicantInfoStep =>
+                ApplicationWizardStep.ApplicantInfoStep =>
                     _selectedPersonId is > 0 &&
                     _selectedLicenseClassId is > 0 &&
                     !_saveUncertain,
 
-                enButtonStatus.CreateApplication => true,
+                ApplicationWizardStep.CreateApplication => true,
 
                 _ => false
             };
@@ -404,20 +371,9 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
         {
             _saveUncertain = true;
 
-            View.DisplayMessage(
+            View.ShowError(
                 "Unable to confirm whether the application was saved. " +
                 "Use Back to return to the list and check before trying again.");
-        }
-
-        private static string GetErrorMessage(
-            ApiResponse response,
-            string fallback)
-        {
-            string? message = response.Error?.AllMessages;
-
-            return string.IsNullOrWhiteSpace(message)
-                ? fallback
-                : message;
         }
 
     }

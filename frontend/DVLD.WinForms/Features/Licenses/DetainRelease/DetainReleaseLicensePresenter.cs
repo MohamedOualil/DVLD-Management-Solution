@@ -1,215 +1,159 @@
 #nullable enable
 using DVLD.Contracts.Licenses;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Licenses.LicenseDetails;
-using DVLD.WinForms.Shared;
+using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Validation;
 using System;
-using System.Globalization;
+using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Licenses.DetainRelease
 {
-    public class DetainReleaseLicensePresenter : BasePresenter<IDetainReleaseLicenseView>
+    public class DetainReleaseLicensePresenter : LicenseLookupPresenterBase<IDetainReleaseLicenseView>
     {
-        private const decimal ReleaseApplicationFee = 15.00m;
+        private const decimal DefaultReleaseApplicationFee = 15.00m;
 
-        private readonly ILicensesService _licensesService;
-        private GetLicenseResponse? _currentLicense;
-        private bool _canSubmit;
         private bool _isReleaseMode;
-        private bool _disposed;
 
         public DetainReleaseLicensePresenter(
             IDetainReleaseLicenseView view,
             ILicensesService licensesService,
+            IValidationService validation,
             AppSession session,
             INavigationService navigationService)
-            : base(view, session, navigationService)
+            : base(view, licensesService, validation, session, navigationService)
         {
-            _licensesService = licensesService;
-
-            View.FindLicenseRequested += OnFindLicenseRequested;
-            View.ViewLicenseCardRequested += OnViewLicenseCardRequested;
-            View.SubmitRequested += OnSubmitRequested;
-            View.ResetRequested += OnResetRequested;
-
             View.ResetView();
         }
 
-        public async Task LoadLicenseAsync(int licenseId)
+        protected override void OnBeforeLicenseSearch()
         {
-            if (_disposed || licenseId <= 0) return;
-
-            _currentLicense = null;
-            _canSubmit = false;
             _isReleaseMode = false;
-            View.SetSearching(true);
+        }
 
-            try
+        protected override void OnLicenseNotFound(int licenseId, string message)
+        {
+            View.SetEligibility(false, "Detain License", "License Not Found", message, HeaderBadgeTone.Danger);
+        }
+
+        protected override void OnLicenseLookupFailed()
+        {
+            View.SetEligibility(false, "Detain License", "Connection Error", "Unable to retrieve license details.", HeaderBadgeTone.Danger);
+        }
+
+        protected override void OnLicenseLoaded(GetLicenseDetailResponse license)
+        {
+            if (license.IsDetained)
             {
-                var response = await _licensesService.GetLicenseAsync(licenseId);
-                if (_disposed) return;
+                _isReleaseMode = true;
+                CanSubmit = true;
+                decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
+                    ? license.ReleaseDetainedApplicationFee
+                    : DefaultReleaseApplicationFee;
 
-                if (!response.IsSuccess || response.Data is null)
-                {
-                    View.SetEligibility(
-                        false,
-                        "Detain License",
-                        "License Not Found",
-                        response.Error?.AllMessages ?? $"No local driving license found with ID #{licenseId}.",
-                        HeaderBadgeTone.Danger);
-                    return;
-                }
+                View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, fineFees: license.FineFees);
 
-                var license = response.Data;
-                _currentLicense = license;
-                View.DisplayLicense(license);
+                string detainSummary = license.ActiveDetainId is > 0
+                    ? $"Detain #{license.ActiveDetainId}" +
+                      (license.DetainDate.HasValue ? $" on {license.DetainDate.Value:dd MMM yyyy}" : string.Empty) +
+                      (license.FineFees.HasValue ? $" · Fine: {license.FineFees.Value:C2}" : string.Empty) +
+                      $" · Total due: {((license.FineFees ?? 0m) + releaseFee):C2}."
+                    : $"License #{license.LicenseId} is detained. Click Release License to lift the hold.";
 
-                if (license.IsDetained)
-                {
-                    _isReleaseMode = true;
-                    _canSubmit = true;
-                    View.ConfigureReleaseMode(DateTime.Today, ReleaseApplicationFee, _session.Username);
-                    View.SetEligibility(
-                        true,
-                        "Release License",
-                        "License Currently Detained",
-                        $"License #{license.LicenseId} is detained. Click Release License to lift the hold.",
-                        HeaderBadgeTone.Warning);
-                }
-                else if (!license.IsActive)
-                {
-                    View.ConfigureDetainMode(DateTime.Today, _session.Username);
-                    View.SetEligibility(
-                        false,
-                        "Detain License",
-                        "License Inactive",
-                        "Inactive licences cannot be placed into detention.",
-                        HeaderBadgeTone.Danger);
-                }
-                else
-                {
-                    _isReleaseMode = false;
-                    _canSubmit = true;
-                    View.ConfigureDetainMode(DateTime.Today, _session.Username);
-                    View.SetEligibility(
-                        true,
-                        "Detain License",
-                        "License Active & Clear",
-                        "Enter a fine amount and optional notes, then click Detain License.",
-                        HeaderBadgeTone.Success);
-                }
+                View.SetEligibility(
+                    true,
+                    "Release License",
+                    "License Currently Detained",
+                    detainSummary,
+                    HeaderBadgeTone.Warning);
             }
-            catch
+            else if (!license.IsActive)
             {
-                if (!_disposed)
-                    View.SetEligibility(false, "Detain License", "Connection Error", "Unable to retrieve license details.", HeaderBadgeTone.Danger);
+                View.ConfigureDetainMode(DateTime.Today, _session.Username);
+                View.SetEligibility(
+                    false,
+                    "Detain License",
+                    "License Inactive",
+                    "Inactive licences cannot be placed into detention.",
+                    HeaderBadgeTone.Danger);
             }
-            finally
+            else
             {
-                if (!_disposed)
-                    View.SetSearching(false);
+                _isReleaseMode = false;
+                CanSubmit = true;
+                View.ConfigureDetainMode(DateTime.Today, _session.Username);
+                View.SetEligibility(
+                    true,
+                    "Detain License",
+                    "License Active & Clear",
+                    "Enter a fine amount and optional notes, then click Detain License.",
+                    HeaderBadgeTone.Success);
             }
         }
 
-        private async void OnFindLicenseRequested(object? sender, int licenseId)
+        protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            await LoadLicenseAsync(licenseId);
-        }
-
-        private void OnViewLicenseCardRequested(object? sender, GetLicenseResponse license)
-        {
-            if (!_disposed)
-                _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(license));
-        }
-
-        private async void OnSubmitRequested(object? sender, EventArgs e)
-        {
-            if (_disposed || !_canSubmit || _currentLicense is null)
-                return;
-
             decimal fineAmount = 0m;
-            if (!_isReleaseMode)
+            if (_isReleaseMode)
             {
-                if (!decimal.TryParse(View.FineAmountText, NumberStyles.Number, CultureInfo.InvariantCulture, out fineAmount) &&
-                    !decimal.TryParse(View.FineAmountText, out fineAmount))
-                {
-                    View.DisplayMessage("Enter a valid numeric fine amount before detaining this licence.");
+                View.Errors.ClearErrors();
+            }
+            else
+            {
+                if (!TryValidate(Validation, new DetainLicenseData(View.FineAmountText, View.Notes), actionVerb: "detaining"))
                     return;
-                }
 
-                if (fineAmount < 0)
-                {
-                    View.DisplayMessage("Fine amount cannot be negative.");
-                    return;
-                }
+                FluentValidationExtensions.TryParseStrictNonNegativeDecimal(View.FineAmountText, out fineAmount);
             }
 
-            View.SetSubmitting(true);
-            try
+            if (_isReleaseMode)
             {
-                if (_isReleaseMode)
-                {
-                    var response = await _licensesService.ReleaseDetainedLicenseAsync(_currentLicense.LicenseId, View.Notes);
-                    if (_disposed) return;
+                await RunSubmitAsync(
+                    () => LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes),
+                    response =>
+                    {
+                        if (response.IsSuccess && response.Data > 0)
+                        {
+                            CanSubmit = false;
+                            decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
+                                ? license.ReleaseDetainedApplicationFee
+                                : DefaultReleaseApplicationFee;
 
-                    if (response.IsSuccess && response.Data > 0)
-                    {
-                        _canSubmit = false;
-                        View.ConfigureReleaseMode(DateTime.Today, ReleaseApplicationFee, _session.Username, response.Data);
-                        View.SetEligibility(false, "Release License", "Detention Released", $"License #{_currentLicense.LicenseId} has been released (Application #{response.Data}).", HeaderBadgeTone.Success);
-                        View.DisplayMessage($"License #{_currentLicense.LicenseId} released successfully.");
-                    }
-                    else
-                    {
-                        View.SetEligibility(true, "Release License", "Release Failed", response.Error?.AllMessages ?? "Unable to release detained license.", HeaderBadgeTone.Danger);
-                    }
-                }
-                else
-                {
-                    var response = await _licensesService.DetainLicenseAsync(_currentLicense.LicenseId, fineAmount, View.Notes);
-                    if (_disposed) return;
-
-                    if (response.IsSuccess && response.Data > 0)
-                    {
-                        _canSubmit = false;
-                        View.ConfigureDetainMode(DateTime.Today, _session.Username, response.Data);
-                        View.SetEligibility(false, "Detain License", "License Detained", $"License #{_currentLicense.LicenseId} has been detained (Detain ID #{response.Data}).", HeaderBadgeTone.Warning);
-                        View.DisplayMessage($"License #{_currentLicense.LicenseId} detained successfully (Detain ID #{response.Data}).");
-                    }
-                    else
-                    {
-                        View.SetEligibility(true, "Detain License", "Detention Failed", response.Error?.AllMessages ?? "Unable to detain license.", HeaderBadgeTone.Danger);
-                    }
-                }
+                            View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, response.Data, license.FineFees);
+                            View.SetEligibility(false, "Release License", "Detention Released", $"License #{license.LicenseId} has been released (Application #{response.Data}).", HeaderBadgeTone.Success);
+                            View.ShowSuccess($"License #{license.LicenseId} released successfully.");
+                        }
+                        else
+                        {
+                            ApplyApiError(response.Error, "Unable to release detained license.", actionVerb: "releasing");
+                        }
+                    },
+                    () => View.SetEligibility(true, "Release License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger));
             }
-            catch
+            else
             {
-                if (!_disposed)
-                    View.SetEligibility(true, _isReleaseMode ? "Release License" : "Detain License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger);
-            }
-            finally
-            {
-                if (!_disposed)
-                    View.SetSubmitting(false);
+                await RunSubmitAsync(
+                    () => LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, View.Notes),
+                    response =>
+                    {
+                        if (response.IsSuccess && response.Data > 0)
+                        {
+                            CanSubmit = false;
+                            View.ConfigureDetainMode(DateTime.Today, _session.Username, response.Data);
+                            View.SetEligibility(false, "Detain License", "License Detained", $"License #{license.LicenseId} has been detained (Detain ID #{response.Data}).", HeaderBadgeTone.Warning);
+                            View.ShowSuccess($"License #{license.LicenseId} detained successfully (Detain ID #{response.Data}).");
+                        }
+                        else
+                        {
+                            ApplyApiError(response.Error, "Unable to detain license.", actionVerb: "detaining");
+                        }
+                    },
+                    () => View.SetEligibility(true, "Detain License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger));
             }
         }
 
-        private void OnResetRequested(object? sender, EventArgs e)
+        protected override void OnBeforeReset()
         {
-            _currentLicense = null;
-            _canSubmit = false;
             _isReleaseMode = false;
-            View.ResetView();
-        }
-
-        public override void Dispose()
-        {
-            _disposed = true;
-            View.FindLicenseRequested -= OnFindLicenseRequested;
-            View.ViewLicenseCardRequested -= OnViewLicenseCardRequested;
-            View.SubmitRequested -= OnSubmitRequested;
-            View.ResetRequested -= OnResetRequested;
         }
     }
 }

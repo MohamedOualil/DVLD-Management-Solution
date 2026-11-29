@@ -24,6 +24,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyleRole = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
             pageLayout = new TableLayoutPanel();
             pageHeader = new DVLD.WinForms.Shared.Controls.PageHeaderControl();
@@ -37,6 +38,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colPersonId = new DataGridViewTextBoxColumn();
             colFullName = new DataGridViewTextBoxColumn();
             colUserName = new DataGridViewTextBoxColumn();
+            colRole = new DataGridViewTextBoxColumn();
             colStatus = new DataGridViewTextBoxColumn();
             colViewPerson = new DataGridViewLinkColumn();
             colEditUser = new DataGridViewLinkColumn();
@@ -64,7 +66,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             pageLayout.RowCount = 7;
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
@@ -113,7 +115,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             filterBar.Margin = new Padding(0);
             filterBar.MinimumSize = new Size(560, 60);
             filterBar.Name = "filterBar";
-            filterBar.PrimaryButtonText = "+ Add Employee User";
+            filterBar.PrimaryButtonText = "Add Employee User";
             filterBar.SearchPlaceholder = "Search full name, username, or user ID...";
             filterBar.Size = new Size(971, 60);
             filterBar.TabIndex = 2;
@@ -150,13 +152,11 @@ namespace DVLD.WinForms.Features.Administration.Users
             // 
             // lblEmptyState
             // 
-            lblEmptyState.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEmptyState.BackColor = Color.Transparent;
+            lblEmptyState.Dock = DockStyle.Fill;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
             lblEmptyState.ForeColor = Color.FromArgb(100, 116, 139);
-            lblEmptyState.Location = new Point(24, 120);
             lblEmptyState.Name = "lblEmptyState";
-            lblEmptyState.Size = new Size(921, 60);
             lblEmptyState.TabIndex = 1;
             lblEmptyState.Text = "No user accounts found.";
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
@@ -180,7 +180,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             usersGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             usersGrid.ColumnHeadersHeight = 40;
-            usersGrid.Columns.AddRange(new DataGridViewColumn[] { colUserId, colPersonId, colFullName, colUserName, colStatus, colViewPerson, colEditUser, colChangePassword });
+            usersGrid.Columns.AddRange(new DataGridViewColumn[] { colUserId, colPersonId, colFullName, colUserName, colRole, colStatus, colViewPerson, colEditUser, colChangePassword });
             dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle8.BackColor = Color.White;
             dataGridViewCellStyle8.Font = new Font("Segoe UI", 9.25F);
@@ -229,7 +229,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colUserId.DefaultCellStyle = dataGridViewCellStyle3;
             colUserId.FillWeight = 72F;
             colUserId.HeaderText = "USER ID";
-            colUserId.Name = "UserId";
+            colUserId.Name = "colUserId";
             colUserId.ReadOnly = true;
             // 
             // colPersonId
@@ -238,7 +238,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colPersonId.DefaultCellStyle = dataGridViewCellStyle4;
             colPersonId.FillWeight = 78F;
             colPersonId.HeaderText = "PERSON ID";
-            colPersonId.Name = "PersonId";
+            colPersonId.Name = "colPersonId";
             colPersonId.ReadOnly = true;
             // 
             // colFullName
@@ -248,7 +248,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colFullName.DefaultCellStyle = dataGridViewCellStyle5;
             colFullName.FillWeight = 185F;
             colFullName.HeaderText = "EMPLOYEE FULL NAME";
-            colFullName.Name = "FullName";
+            colFullName.Name = "colFullName";
             colFullName.ReadOnly = true;
             // 
             // colUserName
@@ -258,8 +258,17 @@ namespace DVLD.WinForms.Features.Administration.Users
             colUserName.DefaultCellStyle = dataGridViewCellStyle6;
             colUserName.FillWeight = 120F;
             colUserName.HeaderText = "USERNAME";
-            colUserName.Name = "UserName";
+            colUserName.Name = "colUserName";
             colUserName.ReadOnly = true;
+            // 
+            // colRole
+            // 
+            dataGridViewCellStyleRole.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
+            colRole.DefaultCellStyle = dataGridViewCellStyleRole;
+            colRole.FillWeight = 86F;
+            colRole.HeaderText = "ROLE";
+            colRole.Name = "colRole";
+            colRole.ReadOnly = true;
             // 
             // colStatus
             // 
@@ -267,7 +276,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colStatus.DefaultCellStyle = dataGridViewCellStyle7;
             colStatus.FillWeight = 82F;
             colStatus.HeaderText = "STATUS";
-            colStatus.Name = "Status";
+            colStatus.Name = "colStatus";
             colStatus.ReadOnly = true;
             // 
             // colViewPerson
@@ -277,7 +286,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colViewPerson.HeaderText = "CITIZEN";
             colViewPerson.LinkBehavior = LinkBehavior.HoverUnderline;
             colViewPerson.LinkColor = Color.FromArgb(13, 148, 136);
-            colViewPerson.Name = "ViewPerson";
+            colViewPerson.Name = "colViewPerson";
             colViewPerson.ReadOnly = true;
             colViewPerson.Text = "Person Card";
             colViewPerson.TrackVisitedState = false;
@@ -290,7 +299,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colEditUser.HeaderText = "ROLE / STATUS";
             colEditUser.LinkBehavior = LinkBehavior.HoverUnderline;
             colEditUser.LinkColor = Color.FromArgb(13, 148, 136);
-            colEditUser.Name = "EditUser";
+            colEditUser.Name = "colEditUser";
             colEditUser.ReadOnly = true;
             colEditUser.Text = "Edit User";
             colEditUser.TrackVisitedState = false;
@@ -303,7 +312,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             colChangePassword.HeaderText = "SECURITY";
             colChangePassword.LinkBehavior = LinkBehavior.HoverUnderline;
             colChangePassword.LinkColor = Color.FromArgb(180, 83, 9);
-            colChangePassword.Name = "ChangePassword";
+            colChangePassword.Name = "colChangePassword";
             colChangePassword.ReadOnly = true;
             colChangePassword.Text = "Password";
             colChangePassword.TrackVisitedState = false;
@@ -351,6 +360,7 @@ namespace DVLD.WinForms.Features.Administration.Users
         private DataGridViewTextBoxColumn colPersonId;
         private DataGridViewTextBoxColumn colFullName;
         private DataGridViewTextBoxColumn colUserName;
+        private DataGridViewTextBoxColumn colRole;
         private DataGridViewTextBoxColumn colStatus;
         private DataGridViewLinkColumn colViewPerson;
         private DataGridViewLinkColumn colEditUser;

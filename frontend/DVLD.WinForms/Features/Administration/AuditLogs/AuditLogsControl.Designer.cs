@@ -69,9 +69,9 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             pageLayout.RowCount = 7;
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             pageLayout.Size = new Size(1003, 637);
@@ -120,7 +120,8 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             filterBar.Name = "filterBar";
             filterBar.PrimaryButtonText = "Refresh Logs";
             filterBar.SearchPlaceholder = "Search by user, operation, target entity, or ID...";
-            filterBar.Size = new Size(971, 60);
+            filterBar.ShowDateRange = true;
+            filterBar.Size = new Size(971, 106);
             filterBar.TabIndex = 2;
             // 
             // gridCard
@@ -135,12 +136,12 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             gridCard.CustomizableEdges = customizableEdges1;
             gridCard.Dock = DockStyle.Fill;
             gridCard.FillColor = Color.White;
-            gridCard.Location = new Point(16, 232);
+            gridCard.Location = new Point(16, 278);
             gridCard.Margin = new Padding(0);
             gridCard.Name = "gridCard";
             gridCard.Padding = new Padding(1);
             gridCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            gridCard.Size = new Size(971, 389);
+            gridCard.Size = new Size(971, 343);
             gridCard.TabIndex = 3;
             // 
             // gridHost
@@ -151,18 +152,16 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             gridHost.Dock = DockStyle.Fill;
             gridHost.Location = new Point(1, 1);
             gridHost.Name = "gridHost";
-            gridHost.Size = new Size(969, 303);
+            gridHost.Size = new Size(969, 257);
             gridHost.TabIndex = 0;
             // 
             // lblEmptyState
             // 
-            lblEmptyState.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEmptyState.BackColor = Color.Transparent;
+            lblEmptyState.Dock = DockStyle.Fill;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
             lblEmptyState.ForeColor = Color.FromArgb(100, 116, 139);
-            lblEmptyState.Location = new Point(24, 110);
             lblEmptyState.Name = "lblEmptyState";
-            lblEmptyState.Size = new Size(921, 60);
             lblEmptyState.TabIndex = 1;
             lblEmptyState.Text = "No audit log entries match the current filter.";
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
@@ -204,7 +203,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             auditGrid.ReadOnly = true;
             auditGrid.RowHeadersVisible = false;
             auditGrid.RowTemplate.Height = 42;
-            auditGrid.Size = new Size(969, 303);
+            auditGrid.Size = new Size(969, 257);
             auditGrid.TabIndex = 0;
             auditGrid.ThemeStyle.AlternatingRowsStyle.BackColor = Color.FromArgb(250, 252, 255);
             auditGrid.ThemeStyle.AlternatingRowsStyle.Font = null;
@@ -232,16 +231,18 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             // 
             dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(71, 85, 105);
+            dataGridViewCellStyle3.Format = "\\#0";
             colLogId.DefaultCellStyle = dataGridViewCellStyle3;
             colLogId.FillWeight = 66F;
             colLogId.HeaderText = "LOG ID";
             colLogId.Name = "colLogId";
             colLogId.ReadOnly = true;
+            colLogId.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // colTimestamp
             // 
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(100, 116, 139);
-            dataGridViewCellStyle4.Format = "dd MMM HH:mm:ss";
+            dataGridViewCellStyle4.Format = "dd MMM yyyy, HH:mm:ss";
             colTimestamp.DefaultCellStyle = dataGridViewCellStyle4;
             colTimestamp.FillWeight = 112F;
             colTimestamp.HeaderText = "TIMESTAMP";
@@ -301,7 +302,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             detailStrip.Controls.Add(lblDetailValue);
             detailStrip.Controls.Add(lblDetailCaption);
             detailStrip.Dock = DockStyle.Bottom;
-            detailStrip.Location = new Point(1, 304);
+            detailStrip.Location = new Point(1, 258);
             detailStrip.Name = "detailStrip";
             detailStrip.Size = new Size(969, 38);
             detailStrip.TabIndex = 2;
@@ -337,7 +338,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             paginationBar.Dock = DockStyle.Bottom;
             paginationBar.Font = new Font("Segoe UI", 9F);
             paginationBar.ItemLabel = "events";
-            paginationBar.Location = new Point(1, 342);
+            paginationBar.Location = new Point(1, 296);
             paginationBar.MinimumSize = new Size(340, 46);
             paginationBar.Name = "paginationBar";
             paginationBar.Size = new Size(969, 46);

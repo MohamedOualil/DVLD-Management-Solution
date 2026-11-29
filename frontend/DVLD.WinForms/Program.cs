@@ -1,4 +1,4 @@
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Features.Auth;
 using DVLD.WinForms.Features.Dashboard;
 using DVLD.WinForms.Properties;
@@ -32,8 +32,9 @@ namespace DVLD.WinForms
             }
 
             var serviceProvider = DependencyContainer.ConfigureServices();
-            var startForm = serviceProvider.GetRequiredService<LoginForm>();
-            Application.Run(startForm);
+            using var startupScope = serviceProvider.CreateScope();
+            using var loginPresenter = startupScope.ServiceProvider.GetRequiredService<LoginPresenter>();
+            Application.Run((Form)loginPresenter.ViewInstance);
         }
     }
 }

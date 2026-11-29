@@ -63,6 +63,8 @@ namespace DVLD.WinForms.Features.Applications
             // 
             // pnlActionBar
             // 
+            pnlActionBar.AutoSize = true;
+            pnlActionBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pnlActionBar.BackColor = Color.Transparent;
             pnlActionBar.Controls.Add(IssueLicenseButton);
             pnlActionBar.Controls.Add(InterLicenseButton);
@@ -74,7 +76,7 @@ namespace DVLD.WinForms.Features.Applications
             pnlActionBar.Name = "pnlActionBar";
             pnlActionBar.Size = new Size(955, 58);
             pnlActionBar.TabIndex = 1;
-            pnlActionBar.WrapContents = false;
+            pnlActionBar.WrapContents = true;
 
             // 
             // IssueLicenseButton

@@ -1,6 +1,6 @@
 #nullable enable
-using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,6 +11,13 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
 {
     public partial class InternationalLicensesTabControl : UserControl, IInternationalLicensesTabView
     {
+        private static readonly Image SearchIcon = Properties.Resources.icons8_search_32;
+        private static readonly Image DriverIcon = Properties.Resources.icons8_driver_48;
+        private static readonly Image CardIcon = Properties.Resources.icons8_id_card_30;
+        private static readonly Image HistoryIcon = Properties.Resources.icons8_history_48;
+
+        private readonly SearchDebounceHelper _searchDebounce;
+
         public event EventHandler? SearchOrFilterChanged;
         public event EventHandler<int>? PageRequested;
         public event EventHandler<int>? ViewPersonRequested;
@@ -23,7 +30,7 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int StatusFilterIndex => cbIntlStatus.SelectedIndex;
+        public int SelectedFilterIndex => cbIntlStatus.SelectedIndex;
 
         public InternationalLicensesTabControl()
         {
@@ -33,47 +40,68 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
                 intlPaginationFooter,
                 IntlActionMenu);
 
-            txtIntlSearch.IconLeft = Properties.Resources.icons8_search_32;
+            txtIntlSearch.IconLeft = SearchIcon;
             txtIntlSearch.IconLeftSize = new Size(16, 16);
             txtIntlSearch.TextOffset = new Point(0, 0);
 
-            IntlShowPerson.Image = Properties.Resources.icons8_driver_48;
-            IntlShowLicense.Image = Properties.Resources.icons8_id_card_30;
-            IntlShowHistory.Image = Properties.Resources.icons8_history_48;
+            IntlShowPerson.Image = DriverIcon;
+            IntlShowLicense.Image = CardIcon;
+            IntlShowHistory.Image = HistoryIcon;
 
             cbIntlStatus.SelectedIndex = 0;
 
-            txtIntlSearch.TextChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
-            cbIntlStatus.SelectedIndexChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            _searchDebounce = SearchDebounceHelper.Attach(
+                txtIntlSearch,
+                () => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty));
+            cbIntlStatus.SelectedIndexChanged += (_, _) =>
+            {
+                _searchDebounce.CancelPending();
+                SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            };
             intlPaginationFooter.PageRequested += (_, page) => PageRequested?.Invoke(this, page);
             IntlDataGridView.CellMouseDown += OnCellMouseDown;
+            IntlActionMenu.Opening += (_, e) => e.Cancel = IntlDataGridView.SelectedRows.Count == 0;
 
             IntlShowPerson.Click += (_, _) => RaiseIntCellEvent("IntlPersonId", ViewPersonRequested, "Person record ID is unavailable for this entry.");
             IntlShowHistory.Click += (_, _) => RaiseIntCellEvent("IntlPersonId", ViewHistoryRequested, "Person record ID is unavailable for this entry.");
             IntlShowLicense.Click += (_, _) => RaiseIntCellEvent("IntlLocalLicenseId", ViewLicenseRequested, null);
+
+            Disposed += (_, _) =>
+            {
+                _searchDebounce.Dispose();
+                IntlActionMenu.Dispose();
+            };
         }
 
-        public void DisplayInternationalLicenses(IEnumerable<InternationalLicenseListItemDto> items)
+        public void DisplayItems(IEnumerable<InternationalLicenseRowItem> items)
         {
-            IntlDataGridView.Rows.Clear();
-            var list = items ?? Array.Empty<InternationalLicenseListItemDto>();
-
-            foreach (var item in list)
+            IntlDataGridView.SuspendLayout();
+            try
             {
-                int rowIndex = IntlDataGridView.Rows.Add();
-                var row = IntlDataGridView.Rows[rowIndex];
-                row.Cells["IntlLicenseId"].Value = item.InternationalLicenseId;
-                row.Cells["FullName"].Value = item.FullName;
-                row.Cells["NationalNo"].Value = item.NationalNo;
-                row.Cells["IntlLocalLicenseId"].Value = item.LocalLicenseId;
-                row.Cells["IntlApplicationId"].Value = item.ApplicationId;
-                row.Cells["IntlIssueDate"].Value = item.IssueDate;
-                row.Cells["IntlExpirationDate"].Value = item.ExpirationDate;
-                row.Cells["Status"].Value = item.IsActive && item.ExpirationDate.Date >= DateTime.Today ? "Active" : "Expired";
-                row.Cells["IntlPersonId"].Value = item.PersonId;
-            }
+                IntlDataGridView.Rows.Clear();
+                var list = items ?? Array.Empty<InternationalLicenseRowItem>();
 
-            lblIntlMessage.Visible = IntlDataGridView.Rows.Count == 0;
+                foreach (var item in list)
+                {
+                    int rowIndex = IntlDataGridView.Rows.Add();
+                    var row = IntlDataGridView.Rows[rowIndex];
+                    row.Cells["IntlLicenseId"].Value = item.InternationalLicenseId;
+                    row.Cells["FullName"].Value = item.FullName;
+                    row.Cells["NationalNo"].Value = item.NationalNo;
+                    row.Cells["IntlLocalLicenseId"].Value = item.LocalLicenseId;
+                    row.Cells["IntlApplicationId"].Value = item.ApplicationId;
+                    row.Cells["IntlIssueDate"].Value = item.IssueDate;
+                    row.Cells["IntlExpirationDate"].Value = item.ExpirationDate;
+                    row.Cells["Status"].Value = item.StatusLabel;
+                    row.Cells["IntlPersonId"].Value = item.PersonId;
+                }
+
+                lblIntlMessage.Visible = IntlDataGridView.Rows.Count == 0;
+            }
+            finally
+            {
+                IntlDataGridView.ResumeLayout();
+            }
         }
 
         public void DisplayPagination(int pageNumber, int totalPages, int totalCount)
@@ -91,9 +119,10 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             intlPaginationFooter.SetLoading(isLoading);
         }
 
-        public void DisplayMessage(string message)
+        public void ShowError(string message)
         {
-            MessageBox.Show(this, message, "International Licenses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, message);
         }
 
         private void OnCellMouseDown(object? sender, DataGridViewCellMouseEventArgs e)
@@ -113,7 +142,7 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             }
             else if (!string.IsNullOrWhiteSpace(missingMessage))
             {
-                DisplayMessage(missingMessage);
+                ShowError(missingMessage);
             }
         }
     }

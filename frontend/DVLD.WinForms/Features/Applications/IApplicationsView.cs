@@ -8,7 +8,7 @@ namespace DVLD.WinForms.Features.Applications
 {
     public interface IApplicationsView
     {
-        event EventHandler? OnLoadDataRequested;
+        event EventHandler? LoadRequested;
         event EventHandler<int>? TabSelectionChanged;
         event EventHandler? IssueLicenseRequested;
         event EventHandler? InternationalLicenseRequested;

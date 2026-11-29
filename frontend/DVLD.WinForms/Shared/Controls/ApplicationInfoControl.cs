@@ -12,7 +12,7 @@ namespace DVLD.WinForms.Shared.Controls
 {
     public partial class ApplicationInfoControl : UserControl
     {
-        public event Action<int>? OnLicenseClassSelected;
+        public event EventHandler<int>? LicenseClassSelected;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -38,6 +38,22 @@ namespace DVLD.WinForms.Shared.Controls
 
                 return TryGetLicenseClassId(selectedRadio, out int classId)
                     ? classId
+                    : null;
+            }
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string? SelectedLicenseClassName
+        {
+            get
+            {
+                var selectedRadio = gbContainer.Controls
+                    .OfType<Guna2RadioButton>()
+                    .FirstOrDefault(radio => radio.Checked);
+
+                return selectedRadio is not null && TryGetLicenseClassId(selectedRadio, out _)
+                    ? selectedRadio.Text.Trim()
                     : null;
             }
         }
@@ -75,7 +91,7 @@ namespace DVLD.WinForms.Shared.Controls
             categoryFooter.Text = $"✓ Selected: {classLabel}";
             applicantBanner.LicenseClassName = classLabel;
 
-            OnLicenseClassSelected?.Invoke(classId);
+            LicenseClassSelected?.Invoke(this, classId);
         }
 
         private static bool TryGetLicenseClassId(Guna2RadioButton? radio, out int classId)

@@ -3,8 +3,10 @@ using DVLD.Contracts.Enums;
 using DVLD.Contracts.Persons;
 using DVLD.Contracts.Tests;
 using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Dialogs;
 using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -14,18 +16,24 @@ namespace DVLD.WinForms.Features.Applications.Detail
 {
     public partial class ApplicationDetailControl : UserControl, IApplicationDetailView
     {
+        private static readonly Image EditWhiteIcon = Properties.Resources.icons8_edit_white_32;
+
         private ApplicationStatusEnum _applicationStatus = ApplicationStatusEnum.New;
         private StatusMode _mode = StatusMode.ViewMode;
+        private bool _isLoaded;
 
-        public event EventHandler? CanacleApplicationRequest;
-        public event EventHandler? ShowLicenses;
-        public event EventHandler? SaveEditApplicationRequest;
+        public event EventHandler? EditRequested;
+        public event EventHandler? CancelEditRequested;
+        public event EventHandler? CancelApplicationRequested;
+        public event EventHandler? ShowLicenseRequested;
+        public event EventHandler? SaveRequested;
 
         public ApplicationDetailControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
 
-            EditButton.Image = Properties.Resources.icons8_edit_white_32;
+            EditButton.Image = EditWhiteIcon;
 
             WireFooterEvents();
             ApplyModeAndStatus();
@@ -36,12 +44,13 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageActionFooter.PrimaryActionRequested += (_, _) =>
             {
                 if (_mode == StatusMode.EditMode)
-                    SaveEditApplicationRequest?.Invoke(this, EventArgs.Empty);
+                    SaveRequested?.Invoke(this, EventArgs.Empty);
                 else
-                    ShowLicenses?.Invoke(this, EventArgs.Empty);
+                    ShowLicenseRequested?.Invoke(this, EventArgs.Empty);
             };
 
-            pageActionFooter.SecondaryActionRequested += (_, _) => ControlMode(StatusMode.ViewMode);
+            pageActionFooter.SecondaryActionRequested += (_, _) =>
+                CancelEditRequested?.Invoke(this, EventArgs.Empty);
         }
 
         [Browsable(false)]
@@ -66,7 +75,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string CreateBy { set => applicationMetadataCard.CreatedBy = value; }
+        public string CreatedBy { set => applicationMetadataCard.CreatedBy = value; }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -113,23 +122,38 @@ namespace DVLD.WinForms.Features.Applications.Detail
             }
         }
 
-        public void DisplayMessage(string message)
+        public void ShowSuccess(string message)
         {
-            MessageBox.Show(
-                this,
-                message,
-                "Application details",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            if (FindForm() is { } form)
+                Notifier.ShowSuccess(form, message);
         }
 
-        public void SetBusy(bool busy)
+        public void ShowError(string message)
         {
-            pageLayout.Enabled = !busy;
-            UseWaitCursor = busy;
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, message);
+        }
 
-            if (_mode == StatusMode.EditMode)
-                pageActionFooter.SetBusy(busy, "Saving…");
+        public void ShowWarning(string message)
+        {
+            if (FindForm() is { } form)
+                Notifier.ShowWarning(form, message);
+        }
+
+        public void SetLoading(bool isLoading)
+        {
+            pageLayout.Enabled = !isLoading;
+            UseWaitCursor = isLoading;
+
+            pageActionFooter.SetBusy(isLoading, _mode == StatusMode.EditMode ? "Saving…" : "Loading…");
+            if (!isLoading)
+                ApplyModeAndStatus();
+        }
+
+        public void SetLoadedState(bool isLoaded)
+        {
+            _isLoaded = isLoaded;
+            ApplyModeAndStatus();
         }
 
         public void LoadPersonInfo(PersonResponse personDto)
@@ -142,7 +166,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             testRoadmapControl.Bind(testResultsRoadmapDto);
         }
 
-        public void ControlMode(StatusMode mode)
+        public void SetMode(StatusMode mode)
         {
             _mode = mode;
             ApplyModeAndStatus();
@@ -151,14 +175,14 @@ namespace DVLD.WinForms.Features.Applications.Detail
         private void ApplyModeAndStatus()
         {
             bool isEdit = _mode == StatusMode.EditMode;
-            bool isNew = _applicationStatus == ApplicationStatusEnum.New;
-            bool isCompleted = _applicationStatus == ApplicationStatusEnum.Completed;
+            bool canModify = _isLoaded && _applicationStatus == ApplicationStatusEnum.New;
+            bool isCompleted = _isLoaded && _applicationStatus == ApplicationStatusEnum.Completed;
 
             applicationMetadataCard.IsLicenseClassEditable = isEdit;
             EditButton.Visible = !isEdit;
             CancelButton.Visible = !isEdit;
-            EditButton.Enabled = isNew;
-            CancelButton.Enabled = isNew;
+            EditButton.Enabled = canModify;
+            CancelButton.Enabled = canModify;
 
             if (isEdit)
             {
@@ -179,14 +203,26 @@ namespace DVLD.WinForms.Features.Applications.Detail
             }
         }
 
+        public bool ConfirmCancel(int localApplicationId)
+        {
+            return ConfirmDialog.Confirm(
+                FindForm(),
+                "Cancel Application",
+                "Cancelling this application marks it as permanently cancelled and prevents further test scheduling.",
+                confirmText: "Cancel Application",
+                cancelText: "Keep Active",
+                tone: ConfirmDialogTone.Warning,
+                detailBadge: $"Local Application #{localApplicationId}");
+        }
+
         private void CancelButton_Click(object? sender, EventArgs e)
         {
-            CanacleApplicationRequest?.Invoke(this, EventArgs.Empty);
+            CancelApplicationRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void EditButton_Click(object? sender, EventArgs e)
         {
-            ControlMode(StatusMode.EditMode);
+            EditRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

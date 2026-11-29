@@ -1,19 +1,19 @@
 #nullable enable
 using DVLD.Contracts.Users;
 using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Dialogs;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Administration.Users
 {
     public partial class UsersControl : UserControl, IUsersView
     {
-        private readonly List<UsersListResponse> _allRows = [];
         private bool _isAdmin;
 
         public event EventHandler? LoadRequested;
@@ -30,21 +30,35 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int StatusFilterIndex => filterBar.SelectedFilterIndex;
+        public int SelectedFilterIndex => filterBar.SelectedFilterIndex;
 
         public UsersControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
+            DataGridViewUIHelper.AttachSmoothRowHover(usersGrid, UITheme.HoverRowBg, Color.White, Color.FromArgb(250, 252, 255));
+
             filterBar.SetFilterItems("Active Users", "Inactive Users", "All Users");
 
-            filterBar.SearchChanged += (_, _) => ApplyFilter();
+            filterBar.SearchChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
             filterBar.FilterChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
             filterBar.PrimaryActionClicked += (_, _) => AddUserRequested?.Invoke(this, EventArgs.Empty);
             paginationBar.PageRequested += (_, page) => PageRequested?.Invoke(this, page);
             usersGrid.CellContentClick += OnGridCellContentClick;
             usersGrid.CellDoubleClick += OnGridCellDoubleClick;
-            usersGrid.CellFormatting += OnCellFormatting;
             usersGrid.CellPainting += OnCellPainting;
+        }
+
+        public void NotifyPasswordUpdatedAndReturnToSignIn()
+        {
+            ConfirmDialog.Alert(
+                FindForm(),
+                "Password Updated",
+                "Your password has been updated and active sessions were revoked for security. Please sign in again with your new password.",
+                okText: "Return to Sign In",
+                tone: ConfirmDialogTone.Info);
+
+            FindForm()?.Close();
         }
 
         private void UsersControl_Load(object? sender, EventArgs e)
@@ -62,20 +76,46 @@ namespace DVLD.WinForms.Features.Administration.Users
 
             if (!isAdmin)
             {
-                _allRows.Clear();
                 usersGrid.Rows.Clear();
                 lblEmptyState.Text = description;
                 lblEmptyState.Visible = true;
             }
         }
 
-        public void DisplayUsers(IEnumerable<UsersListResponse> users)
+        public void DisplayItems(IEnumerable<UsersListResponse> users)
         {
-            _allRows.Clear();
-            if (users is not null)
-                _allRows.AddRange(users);
+            usersGrid.SuspendLayout();
+            try
+            {
+                usersGrid.Rows.Clear();
+                if (users is not null)
+                {
+                    foreach (var user in users)
+                    {
+                        int rowIndex = usersGrid.Rows.Add();
+                        var row = usersGrid.Rows[rowIndex];
+                        row.Tag = user;
+                        row.Cells[colUserId.Name].Value = user.UserId;
+                        row.Cells[colPersonId.Name].Value = user.PersonId;
+                        row.Cells[colFullName.Name].Value = user.FullName ?? "—";
+                        row.Cells[colUserName.Name].Value = user.UserName ?? "—";
+                        row.Cells[colRole.Name].Value = user.Role.ToString();
+                        row.Cells[colStatus.Name].Value = user.IsActive ? "Active" : "Inactive";
+                    }
+                }
+            }
+            finally
+            {
+                usersGrid.ResumeLayout();
+            }
 
-            ApplyFilter();
+            bool hasRows = usersGrid.Rows.Count > 0;
+            lblEmptyState.Text = !hasRows
+                ? (string.IsNullOrWhiteSpace(filterBar.SearchText)
+                    ? "No user accounts found for this filter."
+                    : "No user accounts match your search.")
+                : string.Empty;
+            lblEmptyState.Visible = !hasRows;
         }
 
         public void DisplayPagination(int pageNumber, int totalPages, int totalCount)
@@ -90,77 +130,43 @@ namespace DVLD.WinForms.Features.Administration.Users
             UseWaitCursor = isLoading;
         }
 
-        public void DisplayMessage(string message)
+        public void ShowSuccess(string message) => Notifier.ShowSuccess(this, message);
+
+        public void ShowError(string message)
         {
-            if (_allRows.Count == 0)
+            if (usersGrid.Rows.Count == 0)
             {
                 lblEmptyState.Text = message;
                 lblEmptyState.Visible = true;
             }
-            else
-            {
-                MessageBox.Show(this, message, "Users & Employee Management", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
 
-        private void ApplyFilter()
-        {
-            string term = filterBar.SearchText;
-
-            var filtered = _allRows.Where(u =>
-            {
-                if (string.IsNullOrWhiteSpace(term))
-                    return true;
-
-                return (u.FullName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
-                    || (u.UserName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
-                    || u.UserId.ToString().Contains(term, StringComparison.OrdinalIgnoreCase)
-                    || u.PersonId.ToString().Contains(term, StringComparison.OrdinalIgnoreCase);
-            }).ToList();
-
-            usersGrid.Rows.Clear();
-            foreach (var user in filtered)
-            {
-                int rowIndex = usersGrid.Rows.Add();
-                var row = usersGrid.Rows[rowIndex];
-                row.Tag = user;
-                row.Cells["UserId"].Value = user.UserId;
-                row.Cells["PersonId"].Value = user.PersonId;
-                row.Cells["FullName"].Value = user.FullName ?? "—";
-                row.Cells["UserName"].Value = user.UserName ?? "—";
-                row.Cells["Status"].Value = user.IsActive ? "Active" : "Inactive";
-            }
-
-            lblEmptyState.Text = filtered.Count == 0
-                ? (_allRows.Count == 0 ? "No user accounts found for this filter." : "No user accounts match your search.")
-                : string.Empty;
-            lblEmptyState.Visible = filtered.Count == 0;
+            Notifier.ShowError(this, message);
         }
 
         private void OnGridCellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0 || e.RowIndex >= usersGrid.Rows.Count)
+            if (e.RowIndex < 0 || e.RowIndex >= usersGrid.Rows.Count || e.ColumnIndex < 0)
                 return;
 
             string colName = usersGrid.Columns[e.ColumnIndex].Name;
             var row = usersGrid.Rows[e.RowIndex];
 
-            if (colName == "ViewPerson" &&
-                int.TryParse(row.Cells["PersonId"].Value?.ToString(), out int personId) &&
+            if (colName == colViewPerson.Name &&
+                int.TryParse(row.Cells[colPersonId.Name].Value?.ToString(), out int personId) &&
                 personId > 0)
             {
                 ViewPersonRequested?.Invoke(this, personId);
             }
             else if (_isAdmin &&
-                     colName == "EditUser" &&
-                     int.TryParse(row.Cells["UserId"].Value?.ToString(), out int editUserId) &&
+                     colName == colEditUser.Name &&
+                     int.TryParse(row.Cells[colUserId.Name].Value?.ToString(), out int editUserId) &&
                      editUserId > 0)
             {
                 EditUserRequested?.Invoke(this, editUserId);
             }
             else if (_isAdmin &&
-                     colName == "ChangePassword" &&
-                     int.TryParse(row.Cells["UserId"].Value?.ToString(), out int pwdUserId) &&
+                     colName == colChangePassword.Name &&
+                     int.TryParse(row.Cells[colUserId.Name].Value?.ToString(), out int pwdUserId) &&
                      pwdUserId > 0)
             {
                 ChangePasswordRequested?.Invoke(this, pwdUserId);
@@ -169,22 +175,15 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         private void OnGridCellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (!_isAdmin || e.RowIndex < 0 || e.RowIndex >= usersGrid.Rows.Count)
+            if (!_isAdmin || e.RowIndex < 0 || e.RowIndex >= usersGrid.Rows.Count || e.ColumnIndex < 0)
                 return;
 
-            if (int.TryParse(usersGrid.Rows[e.RowIndex].Cells["UserId"].Value?.ToString(), out int userId) && userId > 0)
+            string colName = usersGrid.Columns[e.ColumnIndex].Name;
+            if (colName == colViewPerson.Name || colName == colEditUser.Name || colName == colChangePassword.Name)
+                return;
+
+            if (int.TryParse(usersGrid.Rows[e.RowIndex].Cells[colUserId.Name].Value?.ToString(), out int userId) && userId > 0)
                 EditUserRequested?.Invoke(this, userId);
-        }
-
-        private void OnCellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-        {
-            if (e.RowIndex < 0 || usersGrid.Columns[e.ColumnIndex].Name != "Status")
-                return;
-
-            bool isActive = string.Equals(e.Value?.ToString(), "Active", StringComparison.OrdinalIgnoreCase);
-            e.CellStyle!.ForeColor = isActive
-                ? Color.FromArgb(21, 128, 61)
-                : Color.FromArgb(185, 28, 28);
         }
 
         private void OnCellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
@@ -193,10 +192,28 @@ namespace DVLD.WinForms.Features.Administration.Users
                 return;
 
             string columnName = usersGrid.Columns[e.ColumnIndex].Name;
-            if (columnName == "FullName")
+            if (columnName == colFullName.Name)
+            {
                 DataGridViewUIHelper.DrawAvatarAndName(e);
-            else if (columnName == "Status")
-                DataGridViewUIHelper.DrawStatusBadge(e);
+            }
+            else if (columnName == colRole.Name)
+            {
+                string role = e.Value?.ToString() ?? "Employee";
+                bool isAdminRole = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+                DataGridViewUIHelper.DrawStatusBadge(
+                    e,
+                    isAdminRole ? UITheme.ExamBadgeBg : UITheme.NeutralBg,
+                    isAdminRole ? UITheme.ExamBadgeText : UITheme.NeutralText,
+                    role);
+            }
+            else if (columnName == colStatus.Name)
+            {
+                bool isInactive = string.Equals(e.Value?.ToString(), "Inactive", StringComparison.OrdinalIgnoreCase);
+                if (isInactive)
+                    DataGridViewUIHelper.DrawStatusBadge(e, UITheme.DangerBg, UITheme.DangerText, "Inactive");
+                else
+                    DataGridViewUIHelper.DrawStatusBadge(e);
+            }
         }
     }
 }

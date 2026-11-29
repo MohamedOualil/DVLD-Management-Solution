@@ -1,94 +1,127 @@
+#nullable enable
 using DVLD.Contracts.Auth;
 using DVLD.Contracts.Enums;
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Dashboard;
 using System;
 using System.Threading.Tasks;
 
+using DVLD.WinForms.Shared.Validation;
+
 namespace DVLD.WinForms.Features.Auth
 {
-    public class LoginPresenter
+    public class LoginPresenter : BasePresenter<ILoginView>
     {
-        private ILoginView? _view;
         private readonly IAuthService _authService;
-        private readonly AppSession _session;
-        private readonly INavigationService _navigationService;
+        private readonly IValidationService _validation;
         private readonly IRememberMeService _rememberMeService;
 
         public LoginPresenter(
+            ILoginView view,
             IAuthService authService,
+            IValidationService validation,
             AppSession session,
             INavigationService navigationService,
             IRememberMeService? rememberMeService = null)
+            : base(view, session, navigationService)
         {
             _authService = authService;
-            _session = session;
-            _navigationService = navigationService;
+            _validation = validation;
             _rememberMeService = rememberMeService ?? new RememberMeService();
+
+            View.LoginRequested += OnLoginRequested;
+            View.LoadRequested += OnLoadRequested;
         }
 
-        public void SetView(ILoginView view)
+        private void OnLoadRequested(object? sender, EventArgs e)
         {
-            _view = view;
-
-            _view.OnLogin += async (s, e) => await LoginAsync();
-            _view.OnViewLoaded += (s, e) => LoadRememberedCredentials();
+            if (IsDisposed)
+                return;
 
             LoadRememberedCredentials();
         }
 
+        private async void OnLoginRequested(object? sender, EventArgs e)
+        {
+            if (IsDisposed)
+                return;
+
+            await LoginAsync();
+        }
+
         public void LoadRememberedCredentials()
         {
-            if (_view == null)
-            {
+            if (IsDisposed)
                 return;
-            }
 
             var credentials = _rememberMeService.GetStoredCredentials();
             if (credentials.HasValue && !string.IsNullOrWhiteSpace(credentials.Value.Username))
             {
-                _view.Username = credentials.Value.Username;
-                _view.Password = credentials.Value.Password;
-                _view.RememberMe = true;
+                View.Username = credentials.Value.Username;
+                View.Password = credentials.Value.Password;
+                View.RememberMe = true;
             }
             else
             {
-                _view.Username = string.Empty;
-                _view.Password = string.Empty;
-                _view.RememberMe = false;
+                View.Username = string.Empty;
+                View.Password = string.Empty;
+                View.RememberMe = false;
             }
         }
 
         public async Task LoginAsync()
         {
-            if (_view == null)
+            if (IsDisposed)
+                return;
+
+            var request = new LoginRequest
+            {
+                Username = View.Username,
+                Password = View.Password
+            };
+
+            if (!TryValidate(_validation, request, actionVerb: "signing in"))
+                return;
+
+            View.SetLoading(true);
+
+            ApiResponse<LoginResponse> result;
+            try
+            {
+                result = await _authService.LoginAsync(View.Username, View.Password);
+            }
+            catch
+            {
+                if (!IsDisposed)
+                {
+                    View.Errors.ShowGlobalError("Unable to reach the authentication server. Please check your connection and try again.");
+                }
+
+                return;
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    View.SetLoading(false);
+                }
+            }
+
+            if (IsDisposed)
             {
                 return;
             }
-
-            if (string.IsNullOrWhiteSpace(_view.Username) ||
-                string.IsNullOrWhiteSpace(_view.Password))
-            {
-                _view.ShowError("Please enter both username and password.");
-                return;
-            }
-
-            _view.ShowLoading(true);
-
-            ApiResponse<LoginResponse> result = await _authService.LoginAsync(
-                _view.Username, _view.Password);
-
-            _view.ShowLoading(false);
 
             if (!result.IsSuccess || result.Data is null)
             {
-                _view.ShowError(result.Error?.AllMessages ?? "Login failed.");
+                ApplyApiError(result.Error, "Login failed.", actionVerb: "signing in");
                 return;
             }
 
-            if (_view.RememberMe)
+            if (View.RememberMe)
             {
-                _rememberMeService.SaveCredentials(_view.Username, _view.Password);
+                _rememberMeService.SaveCredentials(View.Username, View.Password);
             }
             else
             {
@@ -101,19 +134,24 @@ namespace DVLD.WinForms.Features.Auth
             _session.UserId = result.Data.UserId;
             _session.Username = result.Data.Username;
 
-            var loginForm = (System.Windows.Forms.Form)_view;
-            _navigationService.HideCurrentForm(loginForm);
-            _navigationService.ShowForm<AdminDashboardForm>();
+            View.HideView();
+            _navigationService.ShowForm<AdminDashboardPresenter, IAdminDashboardView>();
 
-            if (!_session.IsLoggedIn && !loginForm.IsDisposed)
+            if (!_session.IsLoggedIn && !IsDisposed)
             {
                 LoadRememberedCredentials();
-                loginForm.Show();
+                View.ShowView();
             }
-            else if (!loginForm.IsDisposed)
+            else if (!IsDisposed)
             {
-                _navigationService.CloseCurrentForm(loginForm);
+                View.CloseView();
             }
+        }
+
+        protected override void OnDisposing()
+        {
+            View.LoginRequested -= OnLoginRequested;
+            View.LoadRequested -= OnLoadRequested;
         }
     }
 }

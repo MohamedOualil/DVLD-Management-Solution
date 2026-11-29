@@ -1,5 +1,7 @@
 #nullable enable
 using DVLD.Contracts.Persons;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Helpers;
 using System;
@@ -12,7 +14,14 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 {
     public partial class SelectPersonControl : UserControl, ISelectPersonView
     {
-        private bool _busy;
+        private static readonly Image SearchIcon = Properties.Resources.icons8_search_32;
+
+        private readonly FormErrorComponent _errors;
+        private bool _isLoading;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public IFormErrorDisplay Errors => _errors;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -20,17 +29,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool MessageLabel
-        {
-            set
-            {
-                SetMessageVisible(value);
-            }
-        }
-
-        [Browsable(false)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int cbSearchById => cbSearchBy.SelectedValue is int id ? id : -1;
+        public int SelectedFilterIndex => cbSearchBy.SelectedValue is int id ? id : -1;
 
         public event EventHandler? SearchRequested;
         public event EventHandler? SearchCriteriaChanged;
@@ -38,9 +37,12 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
         public SelectPersonControl()
         {
             InitializeComponent();
-            txtSearch.IconLeft = Properties.Resources.icons8_search_32;
+            txtSearch.IconLeft = SearchIcon;
             txtSearch.IconLeftSize = new Size(16, 16);
             txtSearch.TextOffset = new Point(0, 0);
+            _errors = new FormErrorComponent(this, actionVerb: "searching")
+                .UseStatusBanner(statusBanner, "Search error", hideOnClear: true)
+                .RegisterField("SearchTerm", txtSearch);
             LoadSearchByComboBox();
             UpdateSearchHint();
         }
@@ -61,13 +63,14 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 
         private void SearchButton_Click(object sender, EventArgs e)
         {
-            if (!_busy)
+            if (!_isLoading)
                 SearchRequested?.Invoke(this, EventArgs.Empty);
         }
 
         public void LoadPersonInfo(PersonResponse person)
         {
             ArgumentNullException.ThrowIfNull(person);
+            _errors.ClearErrors();
             personDetailControl1.PersonInitialized(person);
             personDetailControl1.Visible = true;
 
@@ -77,7 +80,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             selectionHint.Text =
                 "Check the applicant's details before continuing.";
         }
-        public void DisplayMessage(string message)
+        public void ShowError(string message)
         {
             DisplayMessage(message, MessageType.Error);
         }
@@ -86,19 +89,21 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
         {
             if (string.IsNullOrWhiteSpace(message))
             {
-                SetMessageVisible(false);
+                _errors.ClearErrors();
                 return;
             }
 
-            var (tone, heading) = type switch
+            if (type is MessageType.Error or MessageType.Warning)
             {
-                MessageType.Warning => (HeaderBadgeTone.Warning, "Check your search"),
-                MessageType.Info => (HeaderBadgeTone.Info, "Search information"),
-                _ => (HeaderBadgeTone.Danger, "Search unsuccessful")
-            };
+                _errors.ShowFieldError("SearchTerm", message);
+                _errors.ClearGlobalError();
+                return;
+            }
 
-            statusBanner.SetBanner(heading, message, tone);
-            statusBanner.AccessibleName = $"{heading}. {message}";
+            _errors.ClearFieldErrors();
+
+            statusBanner.SetBanner("Search information", message, HeaderBadgeTone.Info);
+            statusBanner.AccessibleName = $"Search information. {message}";
             SetMessageVisible(true);
         }
 
@@ -109,6 +114,8 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 
         public void ClearPersonInfo()
         {
+            _errors.ClearErrors();
+            personDetailControl1.ClearPhoto();
             personDetailControl1.Visible = false;
             SetMessageVisible(false);
 
@@ -118,18 +125,34 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
                 "to load the applicant's details.";
         }
 
-        public void SetBusy(bool busy)
+        public void ResetSearch()
         {
-            _busy = busy;
+            _isLoading = true;
+            try
+            {
+                txtSearch.Clear();
+                cbSearchBy.SelectedValue = 0;
+                UpdateSearchHint();
+                ClearPersonInfo();
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+        }
 
-            searchPanel.Enabled = !busy;
-            SearchButton.Text = busy ? "Searching…" : "Search";
-            UseWaitCursor = busy;
+        public void SetLoading(bool isLoading)
+        {
+            _isLoading = isLoading;
+
+            searchPanel.Enabled = !isLoading;
+            SearchButton.Text = isLoading ? "Searching…" : "Search";
+            UseWaitCursor = isLoading;
         }
 
         private void cbSearchBy_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (_busy)
+            if (_isLoading)
                 return;
 
             UpdateSearchHint();
@@ -138,16 +161,15 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
-            if (_busy)
+            if (_isLoading)
                 return;
 
-            UpdateSearchHint();
             SearchCriteriaChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void UpdateSearchHint()
         {
-            bool byPersonId = cbSearchById == 0;
+            bool byPersonId = SelectedFilterIndex == 0;
 
             searchCaption.Text = byPersonId
                 ? "PERSON ID"
@@ -166,7 +188,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             e.Handled = true;
             e.SuppressKeyPress = true;
 
-            if (!_busy)
+            if (!_isLoading)
                 SearchRequested?.Invoke(this, EventArgs.Empty);
         }
     }

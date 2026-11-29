@@ -152,8 +152,8 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
             contentLayout.Controls.Add(outcomeCard, 0, 0);
             contentLayout.Controls.Add(detailsCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -358,6 +358,7 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             NotesTextBox.ForeColor = Color.FromArgb(15, 23, 42);
             NotesTextBox.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
             NotesTextBox.Location = new Point(18, 156);
+            NotesTextBox.MaxLength = 500;
             NotesTextBox.Multiline = true;
             NotesTextBox.Name = "NotesTextBox";
             NotesTextBox.PlaceholderForeColor = Color.FromArgb(148, 163, 184);

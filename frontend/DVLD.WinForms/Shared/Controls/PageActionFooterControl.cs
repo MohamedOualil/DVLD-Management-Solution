@@ -9,8 +9,11 @@ namespace DVLD.WinForms.Shared.Controls
     public partial class PageActionFooterControl : UserControl
     {
         private string _idlePrimaryText = "Save Changes";
+        private string _busyPrimaryText = "Processing…";
         private bool _isBusy;
+        private bool _desiredPrimaryEnabled = true;
         private bool _showSecondaryButton = true;
+        private bool _updatingLayout;
 
         public event EventHandler? PrimaryActionRequested;
         public event EventHandler? SecondaryActionRequested;
@@ -22,7 +25,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnSecondary.Click += (_, _) => SecondaryActionRequested?.Invoke(this, EventArgs.Empty);
             footerCard.SizeChanged += (_, _) => UpdateButtonLayout();
             SizeChanged += (_, _) => UpdateButtonLayout();
-            Layout += (_, _) => UpdateButtonLayout();
             UpdateButtonLayout();
         }
 
@@ -63,7 +65,12 @@ namespace DVLD.WinForms.Shared.Controls
         public bool PrimaryButtonEnabled
         {
             get => btnPrimary.Enabled;
-            set => btnPrimary.Enabled = value;
+            set
+            {
+                _desiredPrimaryEnabled = value;
+                if (!_isBusy)
+                    btnPrimary.Enabled = value;
+            }
         }
 
         [Category("Behavior")]
@@ -73,6 +80,10 @@ namespace DVLD.WinForms.Shared.Controls
             get => btnSecondary.Enabled;
             set => btnSecondary.Enabled = value;
         }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool IsBusy => _isBusy;
 
         [Category("Appearance")]
         [DefaultValue(true)]
@@ -89,6 +100,7 @@ namespace DVLD.WinForms.Shared.Controls
 
         public void SetState(bool primaryEnabled, string hintMessage, bool isWarningOrError = false)
         {
+            _desiredPrimaryEnabled = primaryEnabled;
             if (!_isBusy)
                 btnPrimary.Enabled = primaryEnabled;
 
@@ -113,16 +125,23 @@ namespace DVLD.WinForms.Shared.Controls
 
         public void SetBusy(bool isBusy, string? busyButtonText = null)
         {
+            string resolvedBusyText = string.IsNullOrWhiteSpace(busyButtonText) ? "Processing…" : busyButtonText;
+            if (_isBusy == isBusy && (!isBusy || string.Equals(_busyPrimaryText, resolvedBusyText, StringComparison.Ordinal)))
+                return;
+
             _isBusy = isBusy;
+            _busyPrimaryText = resolvedBusyText;
+
             if (isBusy)
             {
                 btnPrimary.Enabled = false;
                 btnSecondary.Enabled = false;
-                btnPrimary.Text = string.IsNullOrWhiteSpace(busyButtonText) ? "Processing…" : busyButtonText;
+                btnPrimary.Text = resolvedBusyText;
             }
             else
             {
                 btnPrimary.Text = _idlePrimaryText;
+                btnPrimary.Enabled = _desiredPrimaryEnabled;
                 btnSecondary.Enabled = true;
             }
 
@@ -131,12 +150,23 @@ namespace DVLD.WinForms.Shared.Controls
 
         private void UpdateButtonLayout()
         {
-            int measured = TextRenderer.MeasureText(btnPrimary.Text, btnPrimary.Font).Width + 36;
-            int primaryWidth = Math.Max(148, measured);
-            int primaryLeft = footerCard.ClientSize.Width - 16 - primaryWidth;
-            btnPrimary.SetBounds(primaryLeft, 10, primaryWidth, 36);
-            btnSecondary.Location = new Point(primaryLeft - 10 - btnSecondary.Width, 10);
-            UpdateHintWidth();
+            if (_updatingLayout)
+                return;
+
+            _updatingLayout = true;
+            try
+            {
+                int measured = TextRenderer.MeasureText(btnPrimary.Text, btnPrimary.Font).Width + 36;
+                int primaryWidth = Math.Max(148, measured);
+                int primaryLeft = footerCard.ClientSize.Width - 16 - primaryWidth;
+                btnPrimary.SetBounds(primaryLeft, 10, primaryWidth, 36);
+                btnSecondary.Location = new Point(primaryLeft - 10 - btnSecondary.Width, 10);
+                UpdateHintWidth();
+            }
+            finally
+            {
+                _updatingLayout = false;
+            }
         }
 
         private void UpdateHintWidth()

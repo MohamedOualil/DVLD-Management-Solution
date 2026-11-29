@@ -227,13 +227,15 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             // 
             // lblClassDesc
             // 
+            lblClassDesc.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblClassDesc.AutoEllipsis = true;
             lblClassDesc.AutoSize = false;
             lblClassDesc.BackColor = Color.Transparent;
             lblClassDesc.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblClassDesc.ForeColor = Color.White;
             lblClassDesc.Location = new Point(66, 29);
             lblClassDesc.Name = "lblClassDesc";
-            lblClassDesc.Size = new Size(370, 22);
+            lblClassDesc.Size = new Size(375, 22);
             lblClassDesc.TabIndex = 2;
             lblClassDesc.Text = "Official Driving License Credential";
             lblClassDesc.TextAlign = ContentAlignment.MiddleLeft;

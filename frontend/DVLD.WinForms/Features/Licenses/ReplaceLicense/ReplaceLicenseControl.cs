@@ -3,6 +3,7 @@ using DVLD.Contracts.Enums;
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -13,10 +14,12 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 {
     public partial class ReplaceLicenseControl : UserControl, IReplaceLicenseView
     {
-        public event EventHandler<int>? FindLicenseRequested;
-        public event EventHandler<GetLicenseResponse>? ViewLicenseCardRequested;
+        private bool _canEditInputs;
+
+        public event EventHandler<string>? FindLicenseRequested;
+        public event EventHandler<GetLicenseDetailResponse>? ViewLicenseCardRequested;
         public event EventHandler? ReplacementTypeChanged;
-        public event EventHandler? ReplaceRequested;
+        public event EventHandler? SaveRequested;
         public event EventHandler? ResetRequested;
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -29,21 +32,48 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
         public ReplaceLicenseControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
+            txtNotes.MaxLength = 500;
 
-            licenseLookup.LicenseSearchRequested += (_, id) => FindLicenseRequested?.Invoke(this, id);
+            licenseLookup.LicenseSearchRequested += (_, licenseIdText) => FindLicenseRequested?.Invoke(this, licenseIdText);
             licenseLookup.ViewLicenseCardRequested += (_, license) => ViewLicenseCardRequested?.Invoke(this, license);
-            pageActionFooter.PrimaryActionRequested += (_, _) => ReplaceRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.PrimaryActionRequested += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
             pageActionFooter.SecondaryActionRequested += (_, _) => ResetRequested?.Invoke(this, EventArgs.Empty);
+            replaceCard.SizeChanged += (_, _) => LayoutSummaryTiles();
 
             rbDamaged.CheckedChanged += OnReasonRadioChanged;
             rbLost.CheckedChanged += OnReasonRadioChanged;
+            LayoutSummaryTiles();
+        }
+
+        private void LayoutSummaryTiles()
+        {
+            if (replaceCard is null || damagedBox is null || lostBox is null || feeBox is null || appDateBox is null)
+                return;
+
+            int innerWidth = Math.Max(180, replaceCard.ClientSize.Width - 36);
+            const int gap = 10;
+            int halfWidth = (innerWidth - gap) / 2;
+
+            damagedBox.Left = 18;
+            damagedBox.Width = halfWidth;
+            lostBox.Left = damagedBox.Right + gap;
+            lostBox.Width = innerWidth - halfWidth - gap;
+
+            feeBox.Left = 18;
+            feeBox.Width = halfWidth;
+            appDateBox.Left = feeBox.Right + gap;
+            appDateBox.Width = innerWidth - halfWidth - gap;
         }
 
         private void OnReasonRadioChanged(object? sender, EventArgs e)
         {
-            if (sender == rbDamaged && rbDamaged.Checked)
+            if (sender is not RadioButton rb || !rb.Checked)
+                return;
+
+            if (rb == rbDamaged && rbLost.Checked)
                 rbLost.Checked = false;
-            else if (sender == rbLost && rbLost.Checked)
+            else if (rb == rbLost && rbDamaged.Checked)
                 rbDamaged.Checked = false;
 
             ApplyReasonOptionVisuals();
@@ -67,19 +97,23 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 
         public void SetSearching(bool isSearching) => licenseLookup.SetSearching(isSearching);
 
-        public void SetSubmitting(bool isSubmitting)
+        public void SetSaving(bool isSaving)
         {
-            rbDamaged.Enabled = !isSubmitting;
-            rbLost.Enabled = !isSubmitting;
-            txtNotes.Enabled = !isSubmitting;
-            pageActionFooter.SetBusy(isSubmitting, "Issuing…");
+            licenseLookup.Enabled = !isSaving;
+            rbDamaged.Enabled = !isSaving && _canEditInputs;
+            rbLost.Enabled = !isSaving && _canEditInputs;
+            txtNotes.Enabled = !isSaving && _canEditInputs;
+            pageActionFooter.SetBusy(isSaving, "Issuing…");
         }
 
-        public void DisplayLicense(GetLicenseResponse license) => licenseLookup.Bind(license);
+        public void DisplayLicense(GetLicenseDetailResponse license) => licenseLookup.Bind(license);
 
         public void SetEligibility(bool eligible, string title, string description, HeaderBadgeTone tone)
         {
+            _canEditInputs = eligible;
             statusBanner.SetBanner(title, description, tone);
+            rbDamaged.Enabled = eligible;
+            rbLost.Enabled = eligible;
             txtNotes.Enabled = eligible;
             pageActionFooter.SetState(
                 eligible,
@@ -88,16 +122,25 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
         }
 
         public void DisplayReplacementSummary(
-            DateTime applicationDate,
+            DateTime? applicationDate,
             int? oldLicenseId,
-            decimal fee,
+            decimal? fee,
             string createdBy,
-            int? newLicenseId = null)
+            int? newLicenseId = null,
+            decimal? damagedFee = null,
+            decimal? lostFee = null)
         {
             var culture = CultureInfo.CurrentCulture;
-            lblApplicationDate.Text = applicationDate.ToString("dd MMM yyyy", culture);
-            lblReplacementFee.Text = fee.ToString("C2", culture);
+            lblApplicationDate.Text = applicationDate.HasValue ? applicationDate.Value.ToString("dd MMM yyyy", culture) : "—";
+            lblReplacementFee.Text = fee.HasValue ? fee.Value.ToString("C2", culture) : "—";
             lblCreatedBy.Text = string.IsNullOrWhiteSpace(createdBy) ? "—" : createdBy;
+
+            rbDamaged.Text = damagedFee.HasValue
+                ? $"Damaged ({damagedFee.Value.ToString("C2", culture)})"
+                : "Damaged";
+            rbLost.Text = lostFee.HasValue
+                ? $"Lost ({lostFee.Value.ToString("C2", culture)})"
+                : "Lost";
 
             if (newLicenseId is > 0)
             {
@@ -105,6 +148,9 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
                 lblNewLicensePill.FillColor = UITheme.SuccessBg;
                 lblNewLicensePill.BorderColor = UITheme.SuccessBorder;
                 lblNewLicensePill.ForeColor = UITheme.SuccessText;
+                lblNewLicensePill.DisabledState.FillColor = UITheme.SuccessBg;
+                lblNewLicensePill.DisabledState.BorderColor = UITheme.SuccessBorder;
+                lblNewLicensePill.DisabledState.ForeColor = UITheme.SuccessText;
             }
             else if (oldLicenseId is > 0)
             {
@@ -112,6 +158,9 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
                 lblNewLicensePill.FillColor = UITheme.InfoBg;
                 lblNewLicensePill.BorderColor = UITheme.InfoBorder;
                 lblNewLicensePill.ForeColor = UITheme.InfoText;
+                lblNewLicensePill.DisabledState.FillColor = UITheme.InfoBg;
+                lblNewLicensePill.DisabledState.BorderColor = UITheme.InfoBorder;
+                lblNewLicensePill.DisabledState.ForeColor = UITheme.InfoText;
             }
             else
             {
@@ -119,17 +168,28 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
                 lblNewLicensePill.FillColor = UITheme.InputSurface;
                 lblNewLicensePill.BorderColor = UITheme.SubtleBorder;
                 lblNewLicensePill.ForeColor = UITheme.NeutralText;
+                lblNewLicensePill.DisabledState.FillColor = UITheme.InputSurface;
+                lblNewLicensePill.DisabledState.BorderColor = UITheme.SubtleBorder;
+                lblNewLicensePill.DisabledState.ForeColor = UITheme.NeutralText;
             }
+        }
+
+        public void ResetLicenseSelection()
+        {
+            _canEditInputs = false;
+            licenseLookup.Reset();
+            rbDamaged.Enabled = false;
+            rbLost.Enabled = false;
+            txtNotes.Clear();
+            txtNotes.Enabled = false;
+            DisplayReplacementSummary(null, null, null, "—");
         }
 
         public void ResetView()
         {
-            licenseLookup.Reset();
+            ResetLicenseSelection();
             rbDamaged.Checked = true;
             ApplyReasonOptionVisuals();
-            txtNotes.Clear();
-            txtNotes.Enabled = false;
-            DisplayReplacementSummary(DateTime.Today, null, 5.00m, "—");
             statusBanner.SetBanner(
                 "Awaiting License Selection",
                 "Search for an active, non-detained local driving licence to process replacement.",
@@ -138,7 +198,10 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             licenseLookup.FocusSearchInput();
         }
 
-        public void DisplayMessage(string message) =>
-            MessageBox.Show(this, message, "Replace Driving Licence", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        public void ShowSearchError(string message) => licenseLookup.ShowSearchError(message);
+
+        public void ClearSearchError() => licenseLookup.ClearSearchError();
+
+        public void ShowSuccess(string message) => Notifier.ShowSuccess(this, message);
     }
 }

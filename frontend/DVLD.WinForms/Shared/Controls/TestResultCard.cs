@@ -1,6 +1,5 @@
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Tests;
-using DVLD.WinForms.Features.Persons;
 using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Helpers;
 using System;

@@ -1,12 +1,14 @@
 #nullable enable
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.Contracts.ReferenceData;
 using DVLD.WinForms.Shared.Helpers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Controls
@@ -132,6 +134,36 @@ namespace DVLD.WinForms.Shared.Controls
             }
         }
 
+        public void Bind(IssueDrivingLicenseScreenResponse application)
+        {
+            ArgumentNullException.ThrowIfNull(application);
+
+            var culture = CultureInfo.CurrentCulture;
+
+            LocalApplicationId = application.LocalId.ToString();
+            ApplicationId = application.ApplicationId.ToString();
+            ApplicationType = application.ApplicationType;
+            PaidFeesText = application.PaidFees.ToString("C2", culture);
+            ApplicationDateText = application.ApplicationDate == default
+                ? "—"
+                : application.ApplicationDate.ToString("dd MMM yyyy", culture);
+            StatusDateText = application.LastStatusDate?.ToString("dd MMM yyyy", culture) ?? "—";
+            CreatedBy = application.CreatedBy;
+            SelectedLicenseClassId = application.LicenseClassId;
+
+            if (Enum.TryParse<ApplicationStatusEnum>(application.Status, ignoreCase: true, out var status) &&
+                Enum.IsDefined(typeof(ApplicationStatusEnum), status))
+            {
+                ApplicationStatus = status;
+            }
+            else
+            {
+                ApplicationStatus = ApplicationStatusEnum.New;
+                if (!string.IsNullOrWhiteSpace(application.Status))
+                    statusPill.Text = $"● {application.Status.Trim()}";
+            }
+        }
+
         public void Bind(LocalApplicationResponse application)
         {
             ArgumentNullException.ThrowIfNull(application);
@@ -168,7 +200,7 @@ namespace DVLD.WinForms.Shared.Controls
                 return;
 
             string trimmed = className.Trim();
-            if (cmbLicenseClass.DataSource is not List<LicenceClass> items)
+            if (cmbLicenseClass.DataSource is not List<LicenseClassItem> items)
                 return;
 
             var match = items.Find(c =>
@@ -177,7 +209,7 @@ namespace DVLD.WinForms.Shared.Controls
                 trimmed.Contains(c.Name, StringComparison.OrdinalIgnoreCase));
 
             if (match is not null)
-                SelectedLicenseClassId = (int)match.id;
+                SelectedLicenseClassId = (int)match.Id;
         }
 
         public void Reset()
@@ -195,24 +227,49 @@ namespace DVLD.WinForms.Shared.Controls
 
         private void LoadLicenseClasses()
         {
+            var classes = new List<LicenseClassItem>
+            {
+                new("Class 1 - Small Motorcycle", LicenseClassEnum.SmallMotorcycle),
+                new("Class 2 - Heavy Motorcycle License", LicenseClassEnum.HeavyMotorcycleLicense),
+                new("Class 3 - Ordinary Driving License", LicenseClassEnum.OrdinaryDrivingLicense),
+                new("Class 4 - Commercial", LicenseClassEnum.Commercial),
+                new("Class 5 - Agricultural", LicenseClassEnum.Agricultural),
+                new("Class 6 - Small & Medium Bus", LicenseClassEnum.SmallandMediumBus),
+                new("Class 7 - Truck & Heavy Vehicle", LicenseClassEnum.TruckandHeavyVehicle),
+            };
+
+            BindLicenseClasses(classes, LicenseClassEnum.OrdinaryDrivingLicense);
+        }
+
+        public void SetLicenseClasses(IEnumerable<LicenseClassDto> classes)
+        {
+            ArgumentNullException.ThrowIfNull(classes);
+
+            var items = classes
+                .Where(c => Enum.IsDefined(typeof(LicenseClassEnum), c.LicenseClassId))
+                .Select(c => new LicenseClassItem(c.ClassName, (LicenseClassEnum)c.LicenseClassId))
+                .ToList();
+
+            if (items.Count == 0)
+                return;
+
+            int currentId = SelectedLicenseClassId;
+            LicenseClassEnum selected = Enum.IsDefined(typeof(LicenseClassEnum), currentId)
+                ? (LicenseClassEnum)currentId
+                : items[0].Id;
+
+            BindLicenseClasses(items, selected);
+        }
+
+        private void BindLicenseClasses(List<LicenseClassItem> classes, LicenseClassEnum selectedValue)
+        {
             _suppressClassChange = true;
             try
             {
-                var classes = new List<LicenceClass>
-                {
-                    new("Class 1 - Small Motorcycle", LicenseClassEnum.SmallMotorcycle),
-                    new("Class 2 - Heavy Motorcycle License", LicenseClassEnum.HeavyMotorcycleLicense),
-                    new("Class 3 - Ordinary Driving License", LicenseClassEnum.OrdinaryDrivingLicense),
-                    new("Class 4 - Commercial", LicenseClassEnum.Commercial),
-                    new("Class 5 - Agricultural", LicenseClassEnum.Agricultural),
-                    new("Class 6 - Small & Medium Bus", LicenseClassEnum.SmallandMediumBus),
-                    new("Class 7 - Truck & Heavy Vehicle", LicenseClassEnum.TruckandHeavyVehicle),
-                };
-
                 cmbLicenseClass.DataSource = classes;
-                cmbLicenseClass.DisplayMember = nameof(LicenceClass.Name);
-                cmbLicenseClass.ValueMember = nameof(LicenceClass.id);
-                cmbLicenseClass.SelectedValue = LicenseClassEnum.OrdinaryDrivingLicense;
+                cmbLicenseClass.DisplayMember = nameof(LicenseClassItem.Name);
+                cmbLicenseClass.ValueMember = nameof(LicenseClassItem.Id);
+                cmbLicenseClass.SelectedValue = selectedValue;
             }
             finally
             {

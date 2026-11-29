@@ -1,5 +1,6 @@
 #nullable enable
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication;
 using DVLD.WinForms.Features.Applications.DetainedLicenses;
 using DVLD.WinForms.Features.Applications.InternationalLicenses;
@@ -17,7 +18,6 @@ namespace DVLD.WinForms.Features.Applications
         private readonly LocalApplicationsPresenter _localPresenter;
         private readonly InternationalLicensesPresenter _internationalPresenter;
         private readonly DetainedLicensesPresenter _detainedPresenter;
-        private bool _disposed;
 
         public ApplicationsPresenter(
             IApplicationsView view,
@@ -32,7 +32,7 @@ namespace DVLD.WinForms.Features.Applications
             _internationalPresenter = internationalPresenter;
             _detainedPresenter = detainedPresenter;
 
-            View.OnLoadDataRequested += OnLoadDataRequested;
+            View.LoadRequested += OnLoadRequested;
             View.TabSelectionChanged += OnTabSelectionChanged;
             View.IssueLicenseRequested += OnIssueLicenseRequested;
             View.InternationalLicenseRequested += OnInternationalLicenseRequested;
@@ -40,32 +40,48 @@ namespace DVLD.WinForms.Features.Applications
             View.ReplaceLicenseRequested += OnReplaceLicenseRequested;
         }
 
-        private async void OnLoadDataRequested(object? sender, EventArgs e)
+        private async void OnLoadRequested(object? sender, EventArgs e)
         {
-            await _localPresenter.LoadAsync(1);
+            if (IsDisposed) return;
+
+            try
+            {
+                await _localPresenter.EnsureLoadedAsync();
+            }
+            catch
+            {
+                // Presenter handles load errors safely.
+            }
         }
 
         private async void OnTabSelectionChanged(object? sender, int tabIndex)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
 
-            switch (tabIndex)
+            try
             {
-                case 0:
-                    await _localPresenter.LoadAsync();
-                    break;
-                case 1:
-                    await _internationalPresenter.EnsureLoadedAsync();
-                    break;
-                case 2:
-                    await _detainedPresenter.EnsureLoadedAsync();
-                    break;
+                switch (tabIndex)
+                {
+                    case 0:
+                        await _localPresenter.LoadPageAsync();
+                        break;
+                    case 1:
+                        await _internationalPresenter.EnsureLoadedAsync();
+                        break;
+                    case 2:
+                        await _detainedPresenter.EnsureLoadedAsync();
+                        break;
+                }
+            }
+            catch
+            {
+                // Individual tab presenters surface errors via their own views.
             }
         }
 
         private void OnIssueLicenseRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
             _navigationService.NavigateTo<NewLocalDrivingLicensePresenter, INewLocalDrivingLicenseView>(presenter =>
             {
                 presenter.LoadPersonInfoStep();
@@ -74,28 +90,25 @@ namespace DVLD.WinForms.Features.Applications
 
         private void OnInternationalLicenseRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
             _navigationService.NavigateTo<InternationalPermitPresenter, IInternationalPermitView>();
         }
 
         private void OnRenewLicenseRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
             _navigationService.NavigateTo<RenewLicensePresenter, IRenewLicenseView>();
         }
 
         private void OnReplaceLicenseRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
             _navigationService.NavigateTo<ReplaceLicensePresenter, IReplaceLicenseView>();
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            if (_disposed) return;
-            _disposed = true;
-
-            View.OnLoadDataRequested -= OnLoadDataRequested;
+            View.LoadRequested -= OnLoadRequested;
             View.TabSelectionChanged -= OnTabSelectionChanged;
             View.IssueLicenseRequested -= OnIssueLicenseRequested;
             View.InternationalLicenseRequested -= OnInternationalLicenseRequested;

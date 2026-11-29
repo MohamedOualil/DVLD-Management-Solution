@@ -25,8 +25,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges14 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -43,19 +41,54 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             guna2Button3 = new Guna.UI2.WinForms.Guna2Button();
             createdStepLabel = new Label();
             ApplicationPanel = new Guna.UI2.WinForms.Guna2Panel();
-            successPanel = new Guna.UI2.WinForms.Guna2Panel();
-            successMark = new Label();
+            successPanel = new Panel();
+            successCard = new Guna.UI2.WinForms.Guna2Panel();
+            successIconBadge = new Panel();
             successHeading = new Label();
             successDescription = new Label();
+            receiptSummaryBox = new Guna.UI2.WinForms.Guna2Panel();
+            receiptSummaryGrid = new TableLayoutPanel();
+            lblReceiptAppIdCaption = new Label();
+            lblReceiptAppId = new Label();
+            lblReceiptStatusCaption = new Label();
+            lblReceiptStatus = new Label();
+            lblReceiptApplicantCaption = new Label();
+            lblReceiptApplicant = new Label();
+            lblReceiptNationalNoCaption = new Label();
+            lblReceiptNationalNo = new Label();
+            lblReceiptClassCaption = new Label();
+            lblReceiptClass = new Label();
+            lblReceiptMetaCaption = new Label();
+            lblReceiptMeta = new Label();
+            cellAppId = new Panel();
+            cellStatus = new Panel();
+            cellApplicant = new Panel();
+            cellNationalNo = new Panel();
+            cellClass = new Panel();
+            cellMeta = new Panel();
+            nextStepBanner = new Guna.UI2.WinForms.Guna2Panel();
+            lblNextStep = new Label();
             footerPanel = new Guna.UI2.WinForms.Guna2Panel();
             BackButton = new Guna.UI2.WinForms.Guna2Button();
             lblMessage = new Label();
             NextStepButton = new Guna.UI2.WinForms.Guna2Button();
+
             headerPanel.SuspendLayout();
             stepsPanel.SuspendLayout();
             successPanel.SuspendLayout();
+            successCard.SuspendLayout();
+            receiptSummaryBox.SuspendLayout();
+            receiptSummaryGrid.SuspendLayout();
+            cellAppId.SuspendLayout();
+            cellStatus.SuspendLayout();
+            cellApplicant.SuspendLayout();
+            cellNationalNo.SuspendLayout();
+            cellClass.SuspendLayout();
+            cellMeta.SuspendLayout();
+            nextStepBanner.SuspendLayout();
             footerPanel.SuspendLayout();
             SuspendLayout();
+
             // 
             // headerPanel
             // 
@@ -225,57 +258,138 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             // successPanel
             // 
             successPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            successPanel.BorderColor = Color.FromArgb(187, 247, 208);
-            successPanel.BorderRadius = 12;
-            successPanel.BorderThickness = 1;
-            successPanel.Controls.Add(successMark);
-            successPanel.Controls.Add(successHeading);
-            successPanel.Controls.Add(successDescription);
-            successPanel.CustomizableEdges = customizableEdges11;
-            successPanel.FillColor = Color.FromArgb(240, 253, 244);
+            successPanel.AutoScroll = true;
+            successPanel.BackColor = Color.Transparent;
+            successPanel.Controls.Add(successCard);
             successPanel.Location = new Point(16, 106);
             successPanel.Name = "successPanel";
-            successPanel.ShadowDecoration.CustomizableEdges = customizableEdges12;
             successPanel.Size = new Size(971, 449);
             successPanel.TabIndex = 1;
             successPanel.Visible = false;
             // 
-            // successMark
+            // successCard
             // 
-            successMark.BackColor = Color.Transparent;
-            successMark.Font = new Font("Segoe UI", 42F, FontStyle.Bold);
-            successMark.ForeColor = Color.FromArgb(22, 101, 52);
-            successMark.Location = new Point(32, 126);
-            successMark.Name = "successMark";
-            successMark.Size = new Size(80, 90);
-            successMark.TabIndex = 0;
-            successMark.Text = "✓";
-            successMark.TextAlign = ContentAlignment.MiddleCenter;
-            successMark.UseMnemonic = false;
+            successCard.BackColor = Color.Transparent;
+            successCard.BorderColor = Color.FromArgb(220, 230, 238);
+            successCard.BorderRadius = 14;
+            successCard.BorderThickness = 1;
+            successCard.Controls.Add(successIconBadge);
+            successCard.Controls.Add(successHeading);
+            successCard.Controls.Add(successDescription);
+            successCard.Controls.Add(receiptSummaryBox);
+            successCard.Controls.Add(nextStepBanner);
+            successCard.FillColor = Color.White;
+            successCard.Location = new Point(155, 28);
+            successCard.Name = "successCard";
+            successCard.Size = new Size(660, 392);
+            successCard.TabIndex = 0;
+            // 
+            // successIconBadge
+            // 
+            successIconBadge.BackColor = Color.Transparent;
+            successIconBadge.Location = new Point(302, 24);
+            successIconBadge.Name = "successIconBadge";
+            successIconBadge.Size = new Size(56, 56);
+            successIconBadge.TabIndex = 0;
             // 
             // successHeading
             // 
             successHeading.BackColor = Color.Transparent;
-            successHeading.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
-            successHeading.ForeColor = Color.FromArgb(22, 101, 52);
-            successHeading.Location = new Point(136, 142);
+            successHeading.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            successHeading.ForeColor = Color.FromArgb(15, 23, 42);
+            successHeading.Location = new Point(28, 90);
             successHeading.Name = "successHeading";
-            successHeading.Size = new Size(650, 36);
+            successHeading.Size = new Size(604, 30);
             successHeading.TabIndex = 1;
-            successHeading.Text = "Application created";
+            successHeading.Text = "Application Created Successfully";
+            successHeading.TextAlign = ContentAlignment.MiddleCenter;
             successHeading.UseMnemonic = false;
             // 
             // successDescription
             // 
             successDescription.BackColor = Color.Transparent;
-            successDescription.Font = new Font("Segoe UI", 11F);
-            successDescription.ForeColor = Color.FromArgb(71, 85, 105);
-            successDescription.Location = new Point(140, 194);
+            successDescription.Font = new Font("Segoe UI", 9.5F);
+            successDescription.ForeColor = Color.FromArgb(100, 116, 139);
+            successDescription.Location = new Point(28, 122);
             successDescription.Name = "successDescription";
-            successDescription.Size = new Size(700, 28);
+            successDescription.Size = new Size(604, 22);
             successDescription.TabIndex = 2;
-            successDescription.Text = "Your local driving licence application has been saved.";
+            successDescription.Text = "Local driving licence application has been saved and queued for Vision Test.";
+            successDescription.TextAlign = ContentAlignment.MiddleCenter;
             successDescription.UseMnemonic = false;
+            // 
+            // receiptSummaryBox
+            // 
+            receiptSummaryBox.BackColor = Color.Transparent;
+            receiptSummaryBox.BorderColor = Color.FromArgb(226, 232, 240);
+            receiptSummaryBox.BorderRadius = 10;
+            receiptSummaryBox.BorderThickness = 1;
+            receiptSummaryBox.Controls.Add(receiptSummaryGrid);
+            receiptSummaryBox.FillColor = Color.FromArgb(248, 250, 252);
+            receiptSummaryBox.Location = new Point(28, 158);
+            receiptSummaryBox.Name = "receiptSummaryBox";
+            receiptSummaryBox.Padding = new Padding(16, 12, 16, 12);
+            receiptSummaryBox.Size = new Size(604, 156);
+            receiptSummaryBox.TabIndex = 3;
+            // 
+            // receiptSummaryGrid
+            // 
+            receiptSummaryGrid.BackColor = Color.Transparent;
+            receiptSummaryGrid.ColumnCount = 2;
+            receiptSummaryGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            receiptSummaryGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            receiptSummaryGrid.Controls.Add(cellAppId, 0, 0);
+            receiptSummaryGrid.Controls.Add(cellStatus, 1, 0);
+            receiptSummaryGrid.Controls.Add(cellApplicant, 0, 1);
+            receiptSummaryGrid.Controls.Add(cellNationalNo, 1, 1);
+            receiptSummaryGrid.Controls.Add(cellClass, 0, 2);
+            receiptSummaryGrid.Controls.Add(cellMeta, 1, 2);
+            receiptSummaryGrid.Dock = DockStyle.Fill;
+            receiptSummaryGrid.Location = new Point(16, 12);
+            receiptSummaryGrid.Margin = new Padding(0);
+            receiptSummaryGrid.Name = "receiptSummaryGrid";
+            receiptSummaryGrid.RowCount = 3;
+            receiptSummaryGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
+            receiptSummaryGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
+            receiptSummaryGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 33.34F));
+            receiptSummaryGrid.Size = new Size(572, 132);
+            receiptSummaryGrid.TabIndex = 0;
+
+            ConfigureReceiptCell(cellAppId, lblReceiptAppIdCaption, "APPLICATION ID", lblReceiptAppId, Color.FromArgb(15, 118, 110), FontStyle.Bold);
+            ConfigureReceiptCell(cellStatus, lblReceiptStatusCaption, "STATUS", lblReceiptStatus, Color.FromArgb(22, 101, 52), FontStyle.Bold);
+            ConfigureReceiptCell(cellApplicant, lblReceiptApplicantCaption, "APPLICANT", lblReceiptApplicant, Color.FromArgb(15, 23, 42), FontStyle.Bold);
+            ConfigureReceiptCell(cellNationalNo, lblReceiptNationalNoCaption, "NATIONAL NO", lblReceiptNationalNo, Color.FromArgb(15, 23, 42), FontStyle.Bold);
+            ConfigureReceiptCell(cellClass, lblReceiptClassCaption, "LICENCE CLASS", lblReceiptClass, Color.FromArgb(15, 23, 42), FontStyle.Bold);
+            ConfigureReceiptCell(cellMeta, lblReceiptMetaCaption, "FEE & FILED BY", lblReceiptMeta, Color.FromArgb(51, 65, 85), FontStyle.Bold);
+
+            // 
+            // nextStepBanner
+            // 
+            nextStepBanner.BackColor = Color.Transparent;
+            nextStepBanner.BorderColor = Color.FromArgb(153, 246, 228);
+            nextStepBanner.BorderRadius = 8;
+            nextStepBanner.BorderThickness = 1;
+            nextStepBanner.Controls.Add(lblNextStep);
+            nextStepBanner.FillColor = Color.FromArgb(240, 253, 250);
+            nextStepBanner.Location = new Point(28, 326);
+            nextStepBanner.Name = "nextStepBanner";
+            nextStepBanner.Size = new Size(604, 44);
+            nextStepBanner.TabIndex = 4;
+            // 
+            // lblNextStep
+            // 
+            lblNextStep.BackColor = Color.Transparent;
+            lblNextStep.Dock = DockStyle.Fill;
+            lblNextStep.Font = new Font("Segoe UI", 8.5F);
+            lblNextStep.ForeColor = Color.FromArgb(15, 118, 110);
+            lblNextStep.Location = new Point(0, 0);
+            lblNextStep.Name = "lblNextStep";
+            lblNextStep.Padding = new Padding(14, 0, 14, 0);
+            lblNextStep.Size = new Size(604, 44);
+            lblNextStep.TabIndex = 0;
+            lblNextStep.Text = "Next step: Open Test Appointments from the Applications list to schedule the applicant's Vision Test.";
+            lblNextStep.TextAlign = ContentAlignment.MiddleLeft;
+            lblNextStep.UseMnemonic = false;
             // 
             // footerPanel
             // 
@@ -317,6 +431,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             BackButton.Size = new Size(116, 38);
             BackButton.TabIndex = 1;
             BackButton.Text = "Cancel";
+            BackButton.TextFormatNoPrefix = true;
             BackButton.Click += BackButton_Click;
             // 
             // lblMessage
@@ -356,7 +471,8 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             NextStepButton.ShadowDecoration.CustomizableEdges = customizableEdges16;
             NextStepButton.Size = new Size(142, 38);
             NextStepButton.TabIndex = 2;
-            NextStepButton.Text = "Next step";
+            NextStepButton.Text = "Next Step";
+            NextStepButton.TextFormatNoPrefix = true;
             NextStepButton.Click += NextStepButton_Click;
             // 
             // NewLocalDrivingLicenseControl
@@ -374,8 +490,52 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             headerPanel.ResumeLayout(false);
             stepsPanel.ResumeLayout(false);
             successPanel.ResumeLayout(false);
+            successCard.ResumeLayout(false);
+            receiptSummaryBox.ResumeLayout(false);
+            receiptSummaryGrid.ResumeLayout(false);
+            cellAppId.ResumeLayout(false);
+            cellStatus.ResumeLayout(false);
+            cellApplicant.ResumeLayout(false);
+            cellNationalNo.ResumeLayout(false);
+            cellClass.ResumeLayout(false);
+            cellMeta.ResumeLayout(false);
+            nextStepBanner.ResumeLayout(false);
             footerPanel.ResumeLayout(false);
             ResumeLayout(false);
+        }
+
+        private static void ConfigureReceiptCell(
+            Panel container,
+            Label captionLabel,
+            string captionText,
+            Label valueLabel,
+            Color valueColor,
+            FontStyle valueStyle)
+        {
+            container.BackColor = Color.Transparent;
+            container.Dock = DockStyle.Fill;
+            container.Margin = new Padding(0, 0, 12, 0);
+
+            captionLabel.AutoSize = true;
+            captionLabel.BackColor = Color.Transparent;
+            captionLabel.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
+            captionLabel.ForeColor = Color.FromArgb(100, 116, 139);
+            captionLabel.Location = new Point(0, 2);
+            captionLabel.Text = captionText;
+            captionLabel.UseMnemonic = false;
+
+            valueLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            valueLabel.AutoEllipsis = true;
+            valueLabel.BackColor = Color.Transparent;
+            valueLabel.Font = new Font("Segoe UI Semibold", 9.5F, valueStyle);
+            valueLabel.ForeColor = valueColor;
+            valueLabel.Location = new Point(0, 17);
+            valueLabel.Size = new Size(Math.Max(60, container.ClientSize.Width), 20);
+            valueLabel.Text = "—";
+            valueLabel.UseMnemonic = false;
+
+            container.Controls.Add(valueLabel);
+            container.Controls.Add(captionLabel);
         }
 
         #endregion
@@ -392,10 +552,33 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
         private Guna.UI2.WinForms.Guna2Button guna2Button3;
         private Label createdStepLabel;
         private Guna.UI2.WinForms.Guna2Panel ApplicationPanel;
-        private Guna.UI2.WinForms.Guna2Panel successPanel;
-        private Label successMark;
+        private Panel successPanel;
+        private Guna.UI2.WinForms.Guna2Panel successCard;
+        private Panel successIconBadge;
         private Label successHeading;
         private Label successDescription;
+        private Guna.UI2.WinForms.Guna2Panel receiptSummaryBox;
+        private TableLayoutPanel receiptSummaryGrid;
+        private Panel cellAppId;
+        private Label lblReceiptAppIdCaption;
+        private Label lblReceiptAppId;
+        private Panel cellStatus;
+        private Label lblReceiptStatusCaption;
+        private Label lblReceiptStatus;
+        private Panel cellApplicant;
+        private Label lblReceiptApplicantCaption;
+        private Label lblReceiptApplicant;
+        private Panel cellNationalNo;
+        private Label lblReceiptNationalNoCaption;
+        private Label lblReceiptNationalNo;
+        private Panel cellClass;
+        private Label lblReceiptClassCaption;
+        private Label lblReceiptClass;
+        private Panel cellMeta;
+        private Label lblReceiptMetaCaption;
+        private Label lblReceiptMeta;
+        private Guna.UI2.WinForms.Guna2Panel nextStepBanner;
+        private Label lblNextStep;
         private Guna.UI2.WinForms.Guna2Panel footerPanel;
         private Guna.UI2.WinForms.Guna2Button BackButton;
         private Label lblMessage;

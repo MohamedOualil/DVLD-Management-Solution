@@ -1,31 +1,32 @@
 #nullable enable
-using DVLD.WinForms.Common;
+using DVLD.Contracts.Common;
+using DVLD.Contracts.Licenses;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Features.Licenses.DetainRelease;
 using DVLD.WinForms.Features.Licenses.LicenseDetails;
 using DVLD.WinForms.Features.Licenses.LicenseHistory;
 using DVLD.WinForms.Features.Persons;
+using DVLD.WinForms.Features.Persons.Detail;
 using DVLD.WinForms.Shared;
 using System;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Applications.DetainedLicenses
 {
-    public class DetainedLicensesPresenter : BasePresenter<IDetainedLicensesTabView>
+    public class DetainedLicensesPresenter
+        : PagedListPresenterBase<IDetainedLicensesTabView, DetainedLicenseRowItem, PagedList<DetainedLicenseListItemDto>>
     {
-        private const int PageSize = 10;
-
         private readonly ILicensesService _licensesService;
-        private readonly IPesronService _personService;
-        private int _currentPage = 1;
-        private bool _hasLoaded;
-        private bool _loadingModal;
-        private bool _disposed;
+        private readonly IPersonService _personService;
 
         public DetainedLicensesPresenter(
             IDetainedLicensesTabView view,
             ILicensesService licensesService,
-            IPesronService personService,
+            IPersonService personService,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
@@ -33,8 +34,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             _licensesService = licensesService;
             _personService = personService;
 
-            View.SearchOrFilterChanged += OnSearchOrFilterChanged;
-            View.PageRequested += OnPageRequested;
             View.ViewPersonRequested += OnViewPersonRequested;
             View.ViewLicenseRequested += OnViewLicenseRequested;
             View.ViewHistoryRequested += OnViewHistoryRequested;
@@ -42,146 +41,93 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             View.OpenDetainReleaseScreenRequested += OnOpenDetainReleaseScreenRequested;
         }
 
-        public async Task EnsureLoadedAsync()
+        protected override int PageSize => 10;
+        protected override string LoadFailedFallbackMessage => "Unable to load detained licenses.";
+        protected override string EndpointErrorMessage => "Unable to load detained licenses. Please try again.";
+
+        protected override object CaptureFilters() => (View.SearchTerm, View.SelectedFilterIndex);
+
+        protected override Task<ApiResponse<PagedList<DetainedLicenseListItemDto>>> FetchPageAsync(
+            int pageNumber,
+            int pageSize,
+            object? filterSnapshot,
+            CancellationToken cancellationToken)
         {
-            if (!_hasLoaded)
-                await LoadAsync(1);
+            var (searchTerm, statusFilter) = ((string SearchTerm, int SelectedFilterIndex))filterSnapshot!;
+            return _licensesService.GetAllDetainedLicensesAsync(
+                pageNumber,
+                pageSize,
+                searchTerm,
+                statusFilter,
+                cancellationToken);
         }
 
-        public async Task LoadAsync(int pageNumber = 1)
+        protected override PagedList<DetainedLicenseRowItem> ExtractPage(PagedList<DetainedLicenseListItemDto> data)
         {
-            if (_disposed) return;
+            var rows = data.Items.Select(item => new DetainedLicenseRowItem(
+                item.DetainId,
+                item.LicenseId,
+                item.FullName,
+                item.NationalNo,
+                item.DetainDate,
+                item.FineFees,
+                item.IsReleased ? "Released" : "Detained",
+                item.ReleaseDate,
+                item.ReleaseApplicationId,
+                item.PersonId,
+                !item.IsReleased)).ToList();
 
-            _hasLoaded = true;
-            _currentPage = pageNumber;
-            View.SetLoading(true);
-            try
-            {
-                var response = await _licensesService.GetAllDetainedLicensesAsync(
-                    _currentPage, PageSize, View.SearchTerm, View.StatusFilterIndex);
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                {
-                    View.DisplayDetainedLicenses(response.Data.Items);
-                    View.DisplayPagination(response.Data.PageNumber, Math.Max(1, response.Data.TotalPages), response.Data.TotalCount);
-                }
-                else
-                {
-                    View.DisplayDetainedLicenses(Array.Empty<DetainedLicenseListItemDto>());
-                    View.DisplayPagination(1, 1, 0);
-                }
-            }
-            catch
-            {
-                if (!_disposed)
-                {
-                    View.DisplayDetainedLicenses(Array.Empty<DetainedLicenseListItemDto>());
-                    View.DisplayPagination(1, 1, 0);
-                }
-            }
-            finally
-            {
-                if (!_disposed)
-                    View.SetLoading(false);
-            }
-        }
-
-        private async void OnSearchOrFilterChanged(object? sender, EventArgs e)
-        {
-            await LoadAsync(1);
-        }
-
-        private async void OnPageRequested(object? sender, int pageNumber)
-        {
-            await LoadAsync(Math.Max(1, pageNumber));
+            return new PagedList<DetainedLicenseRowItem>(rows, data.TotalCount, data.PageNumber, data.PageSize);
         }
 
         private async void OnViewPersonRequested(object? sender, int personId)
         {
-            if (_disposed || _loadingModal || personId <= 0) return;
+            if (personId <= 0) return;
 
-            _loadingModal = true;
-            try
-            {
-                var response = await _personService.GetPerson(personId);
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                    _navigationService.ShowDialog<PersonCardForm>(form => form.DisplayPerson(response.Data));
-                else
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Unable to load driver profile.");
-            }
-            catch
-            {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to load driver profile.");
-            }
-            finally
-            {
-                _loadingModal = false;
-            }
+            await ShowModalFromApiAsync(
+                () => _personService.GetPerson(personId),
+                person => _navigationService.ShowDialog<PersonCardForm>(form => form.DisplayPerson(person)),
+                View.ShowError,
+                "Unable to load driver profile.",
+                networkError: "Unable to load driver profile.");
         }
 
         private async void OnViewLicenseRequested(object? sender, int licenseId)
         {
-            if (_disposed || _loadingModal || licenseId <= 0) return;
+            if (licenseId <= 0) return;
 
-            _loadingModal = true;
-            try
-            {
-                var response = await _licensesService.GetLicenseAsync(licenseId);
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                    _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(response.Data));
-                else
-                    View.DisplayMessage(response.Error?.AllMessages ?? $"License #{licenseId} details are unavailable.");
-            }
-            catch
-            {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to load license card.");
-            }
-            finally
-            {
-                _loadingModal = false;
-            }
+            await ShowModalFromApiAsync(
+                () => _licensesService.GetLicenseDetailAsync(licenseId),
+                license => _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(license)),
+                View.ShowError,
+                $"License #{licenseId} details are unavailable.",
+                networkError: "Unable to load license card.");
         }
 
         private void OnViewHistoryRequested(object? sender, int personId)
         {
-            if (_disposed || personId <= 0) return;
+            if (IsDisposed || personId <= 0) return;
 
-            _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(async presenter =>
-            {
-                await presenter.LoadAsync(personId);
-            });
+            _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(
+                presenter => presenter.LoadAsync(personId));
         }
 
         private void OnReleaseDetainedLicenseRequested(object? sender, int licenseId)
         {
-            if (_disposed || licenseId <= 0) return;
+            if (IsDisposed || licenseId <= 0) return;
 
-            _navigationService.NavigateTo<DetainReleaseLicensePresenter, IDetainReleaseLicenseView>(async presenter =>
-            {
-                await presenter.LoadLicenseAsync(licenseId);
-            });
+            _navigationService.NavigateTo<DetainReleaseLicensePresenter, IDetainReleaseLicenseView>(
+                presenter => presenter.LoadLicenseAsync(licenseId));
         }
 
         private void OnOpenDetainReleaseScreenRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
             _navigationService.NavigateTo<DetainReleaseLicensePresenter, IDetainReleaseLicenseView>();
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            if (_disposed) return;
-            _disposed = true;
-
-            View.SearchOrFilterChanged -= OnSearchOrFilterChanged;
-            View.PageRequested -= OnPageRequested;
             View.ViewPersonRequested -= OnViewPersonRequested;
             View.ViewLicenseRequested -= OnViewLicenseRequested;
             View.ViewHistoryRequested -= OnViewHistoryRequested;

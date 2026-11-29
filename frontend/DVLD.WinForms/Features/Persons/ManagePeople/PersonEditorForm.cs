@@ -1,47 +1,134 @@
 #nullable enable
 using DVLD.Contracts.Enums;
-using DVLD.Contracts.Persons;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Helpers;
 using System;
-using System.Drawing;
-using System.IO;
+using System.ComponentModel;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Persons.ManagePeople
 {
-    public partial class PersonEditorForm : Form
+    public partial class PersonEditorForm : Form, IPersonEditorView
     {
-        private string _imagePath = string.Empty;
+        private const string DefaultFooterHint = "Fields marked with * are required to save a citizen record.";
+
+        private readonly FormErrorComponent _errors;
+
+        public event EventHandler? LoadRequested;
+        public event EventHandler? SaveRequested;
+        public event EventHandler? CancelRequested;
+        public event EventHandler? SelectPhotoRequested;
+        public event EventHandler? RemovePhotoRequested;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public IFormErrorDisplay Errors => _errors;
 
         public PersonEditorForm()
         {
             InitializeComponent();
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
-            cmbGender.Items.AddRange(new object[] { "Male", "Female" });
+
             cmbGender.SelectedIndex = 0;
+            dtpDateOfBirth.MaxDate = DateTime.Today;
 
-            dtpDateOfBirth.MaxDate = DateTime.Today.AddYears(-18);
+            _errors = new FormErrorComponent(this)
+                .UseGlobalErrorPanel(pnlGlobalError, lblGlobalErrorText, globalErrorToolTip)
+                .UseFooter(pageActionFooter, () => DefaultFooterHint)
+                .RegisterFields(
+                    (nameof(PersonEditorData.FirstName), txtFirstName),
+                    (nameof(PersonEditorData.SecondName), txtSecondName),
+                    (nameof(PersonEditorData.ThirdName), txtThirdName),
+                    (nameof(PersonEditorData.LastName), txtLastName),
+                    (nameof(PersonEditorData.NationalNo), txtNationalNo),
+                    (nameof(PersonEditorData.DateOfBirth), dtpDateOfBirth),
+                    (nameof(PersonEditorData.Gender), cmbGender),
+                    (nameof(PersonEditorData.Phone), txtPhone),
+                    (nameof(PersonEditorData.Email), txtEmail),
+                    (nameof(PersonEditorData.City), txtCity),
+                    (nameof(PersonEditorData.Street), txtStreet))
+                .RegisterField("Photo", photoFrame, lblPhotoError);
 
-            pageHeader.BackRequested += (_, _) => CancelAndClose();
-            pageActionFooter.SecondaryActionRequested += (_, _) => CancelAndClose();
-            pageActionFooter.PrimaryActionRequested += (_, _) => SaveAndClose();
-            btnSelectPhoto.Click += (_, _) => PickPhoto();
-            btnSelectPhoto.Image = Properties.Resources.icons8_plus_teal_32;
-            btnSelectPhoto.ImageSize = new Size(14, 14);
+            Load += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
+            Shown += (_, _) =>
+            {
+                if (txtFirstName.CanFocus)
+                    txtFirstName.Focus();
+            };
+            FormClosed += (_, _) => PersonPhotoHelper.Clear(pbPhoto, fallbackImage: null);
+
+            pageHeader.BackRequested += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.SecondaryActionRequested += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.PrimaryActionRequested += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
+            btnSelectPhoto.Click += (_, _) => SelectPhotoRequested?.Invoke(this, EventArgs.Empty);
+            btnRemovePhoto.Click += (_, _) => RemovePhotoRequested?.Invoke(this, EventArgs.Empty);
 
             ModalDialogShellHelper.Attach(
                 this,
                 borderRadius: 13f,
-                onEscape: CancelAndClose,
+                onEscape: () => CancelRequested?.Invoke(this, EventArgs.Empty),
                 topAccentBar,
                 pageHeader,
                 formCard,
                 pageActionFooter);
         }
 
-        public void ConfigureForCreate()
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData == (Keys.Control | Keys.S))
+            {
+                SaveRequested?.Invoke(this, EventArgs.Empty);
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        public void Populate(PersonEditorData data)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+
+            using (_errors.SuppressUpdates())
+            {
+                txtFirstName.Text = data.FirstName ?? string.Empty;
+                txtSecondName.Text = data.SecondName ?? string.Empty;
+                txtThirdName.Text = data.ThirdName ?? string.Empty;
+                txtLastName.Text = data.LastName ?? string.Empty;
+                txtNationalNo.Text = data.NationalNo ?? string.Empty;
+                txtPhone.Text = data.Phone ?? string.Empty;
+                txtEmail.Text = data.Email ?? string.Empty;
+                txtCity.Text = data.City ?? string.Empty;
+                txtStreet.Text = data.Street ?? string.Empty;
+                cmbGender.SelectedIndex = data.Gender == Gender.Female ? 1 : 0;
+
+                if (data.DateOfBirth != default)
+                {
+                    if (data.DateOfBirth < dtpDateOfBirth.MinDate)
+                        dtpDateOfBirth.MinDate = data.DateOfBirth.Date;
+                    if (data.DateOfBirth > dtpDateOfBirth.MaxDate)
+                        dtpDateOfBirth.MaxDate = data.DateOfBirth.Date;
+                    dtpDateOfBirth.Value = data.DateOfBirth;
+                }
+            }
+        }
+
+        public PersonEditorData ReadFormData() => new(
+            txtFirstName.Text,
+            txtSecondName.Text,
+            txtThirdName.Text,
+            txtLastName.Text,
+            txtNationalNo.Text,
+            dtpDateOfBirth.Value.Date,
+            cmbGender.SelectedIndex == 1 ? Gender.Female : Gender.Male,
+            txtPhone.Text,
+            txtEmail.Text,
+            txtCity.Text,
+            txtStreet.Text);
+
+        public void SetCreateMode()
+        {
+            formCard.Enabled = true;
             pageHeader.Configure(
                 "Register New Person",
                 "Enter citizen identity, contact, and address details",
@@ -51,126 +138,89 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
                 iconText: "PR");
 
             txtNationalNo.Enabled = true;
+            pageActionFooter.SetState(true, DefaultFooterHint);
         }
 
-        public void ConfigureForEdit(PersonResponse person)
+        public void SetEditMode(int personId, string? nationalNo = null)
         {
-            ArgumentNullException.ThrowIfNull(person);
+            string subtitle = string.IsNullOrWhiteSpace(nationalNo)
+                ? "Loading citizen profile..."
+                : $"Editing profile for {nationalNo}";
 
             pageHeader.Configure(
-                $"Update Person #{person.PersonId}",
-                $"Editing profile for {person.NationalNo}",
+                $"Update Person #{personId}",
+                subtitle,
                 "● Edit Mode",
                 HeaderBadgeTone.Warning,
                 showBackButton: true,
                 iconText: "PR");
 
-            txtFirstName.Text = person.FirstName;
-            txtSecondName.Text = person.SecondName ?? string.Empty;
-            txtThirdName.Text = person.ThirdName ?? string.Empty;
-            txtLastName.Text = person.LastName;
-            txtNationalNo.Text = person.NationalNo;
-            txtPhone.Text = person.Phone;
-            txtEmail.Text = person.Email ?? string.Empty;
-            txtCity.Text = person.City;
-            txtStreet.Text = person.Street;
-
-            if (person.DateOfBirth >= dtpDateOfBirth.MinDate && person.DateOfBirth <= dtpDateOfBirth.MaxDate)
-                dtpDateOfBirth.Value = person.DateOfBirth;
-
-            cmbGender.SelectedIndex = (Gender)person.Gender == Gender.Female ? 1 : 0;
-            SetPhoto(person.ImagePath);
+            txtNationalNo.Enabled = false;
+            if (!string.IsNullOrWhiteSpace(nationalNo))
+                pageActionFooter.SetState(true, DefaultFooterHint);
         }
 
-        public CreatePersonRequest BuildCreateRequest() => new()
-        {
-            FirstName = txtFirstName.Text.Trim(),
-            SecondName = NullIfBlank(txtSecondName.Text),
-            ThirdName = NullIfBlank(txtThirdName.Text),
-            LastName = txtLastName.Text.Trim(),
-            NationalNo = txtNationalNo.Text.Trim(),
-            DateOfBirth = dtpDateOfBirth.Value.Date,
-            Gender = (short)(cmbGender.SelectedIndex == 1 ? Gender.Female : Gender.Male),
-            Phone = txtPhone.Text.Trim(),
-            Email = NullIfBlank(txtEmail.Text),
-            City = string.IsNullOrWhiteSpace(txtCity.Text) ? "Amman" : txtCity.Text.Trim(),
-            Street = string.IsNullOrWhiteSpace(txtStreet.Text) ? "Main St" : txtStreet.Text.Trim(),
-            State = "Central",
-            ZipCode = "11118",
-            CountryId = 1,
-            AddressCountryId = 1,
-            ImagePath = NullIfBlank(_imagePath)
-        };
+        public string? BrowsePhotoFile(string title) =>
+            PersonPhotoHelper.BrowsePhotoFile(this, title);
 
-        public UpdatePersonRequest BuildUpdateRequest(int personId) => new()
+        public void DisplayPhoto(byte[]? photoBytes)
         {
-            Id = personId,
-            FirstName = txtFirstName.Text.Trim(),
-            SecondName = NullIfBlank(txtSecondName.Text),
-            ThirdName = NullIfBlank(txtThirdName.Text),
-            LastName = txtLastName.Text.Trim(),
-            NationalNo = txtNationalNo.Text.Trim(),
-            DateOfBirth = dtpDateOfBirth.Value.Date,
-            Gender = (short)(cmbGender.SelectedIndex == 1 ? Gender.Female : Gender.Male),
-            Phone = txtPhone.Text.Trim(),
-            Email = NullIfBlank(txtEmail.Text),
-            City = string.IsNullOrWhiteSpace(txtCity.Text) ? "Amman" : txtCity.Text.Trim(),
-            Street = string.IsNullOrWhiteSpace(txtStreet.Text) ? "Main St" : txtStreet.Text.Trim(),
-            State = "Central",
-            ZipCode = "11118",
-            CountryId = 1,
-            AddressCountryId = 1,
-            ImagePath = NullIfBlank(_imagePath)
-        };
-
-        private void PickPhoto()
-        {
-            using var dialog = new OpenFileDialog
-            {
-                Title = "Select Citizen Photo",
-                Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"
-            };
-
-            if (dialog.ShowDialog(this) == DialogResult.OK)
-                SetPhoto(dialog.FileName);
+            if (photoBytes is { Length: > 0 })
+                PersonPhotoHelper.LoadFromBytes(pbPhoto, photoBytes);
+            else
+                PersonPhotoHelper.Clear(pbPhoto);
         }
 
-        private void SetPhoto(string? path)
+        public void SetRemovePhotoVisible(bool visible)
         {
-            _imagePath = path ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+            btnRemovePhoto.Visible = visible;
+        }
+
+        public void SetLoading(bool isLoading)
+        {
+            formCard.Enabled = !isLoading;
+            pageActionFooter.SetBusy(isLoading, "Loading...");
+            if (isLoading)
             {
-                pbPhoto.ImageLocation = path;
+                pageActionFooter.SecondaryButtonEnabled = true;
+                pageActionFooter.SetState(false, "Loading citizen profile...", isWarningOrError: false);
             }
             else
             {
-                pbPhoto.ImageLocation = null;
-                pbPhoto.Image = Properties.Resources.DefaultAvatar;
+                pageActionFooter.PrimaryButtonEnabled = true;
             }
         }
 
-        private void SaveAndClose()
+        public void SetLoadFailed(string message)
         {
-            if (string.IsNullOrWhiteSpace(txtFirstName.Text) ||
-                string.IsNullOrWhiteSpace(txtLastName.Text) ||
-                string.IsNullOrWhiteSpace(txtNationalNo.Text) ||
-                string.IsNullOrWhiteSpace(txtPhone.Text))
-            {
-                pageActionFooter.SetState(true, "First Name, Last Name, National No, and Phone are required.", isWarningOrError: true);
-                return;
-            }
+            pageActionFooter.SetBusy(false);
+            formCard.Enabled = false;
+            _errors.ShowGlobalError(message);
+            pageActionFooter.SetState(false, message, isWarningOrError: true);
+        }
 
+        public void SetSaving(bool isSaving)
+        {
+            formCard.Enabled = !isSaving;
+            pageHeader.Enabled = !isSaving;
+            pageActionFooter.SetBusy(isSaving, "Saving...");
+            if (!isSaving)
+                pageActionFooter.PrimaryButtonEnabled = true;
+
+            btnSelectPhoto.Enabled = !isSaving;
+            btnRemovePhoto.Enabled = !isSaving;
+        }
+
+        public void CloseWithSuccess()
+        {
             DialogResult = DialogResult.OK;
             Close();
         }
 
-        private void CancelAndClose()
+        public void CloseWithCancel()
         {
             DialogResult = DialogResult.Cancel;
             Close();
         }
-
-        private static string? NullIfBlank(string text) =>
-            string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     }
 }

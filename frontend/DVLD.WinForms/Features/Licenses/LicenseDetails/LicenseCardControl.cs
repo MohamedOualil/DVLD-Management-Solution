@@ -1,5 +1,6 @@
 #nullable enable
 using DVLD.Contracts.Enums;
+using DVLD.Contracts.InternationalLicenses;
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Helpers;
 using System;
@@ -18,6 +19,7 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
         public LicenseCardControl()
         {
             InitializeComponent();
+            Disposed += (_, _) => PersonPhotoHelper.Clear(pbPhoto, fallbackImage: null);
         }
 
         // ---- Header ----
@@ -143,20 +145,9 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
 
         // ---- Image ----
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ImagePath
+        public byte[]? Photo
         {
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && File.Exists(value))
-                {
-                    pbPhoto.ImageLocation = value;
-                }
-                else
-                {
-                    pbPhoto.ImageLocation = null;
-                    pbPhoto.Image = Properties.Resources.DefaultAvatar;
-                }
-            }
+            set => PersonPhotoHelper.LoadFromBytes(pbPhoto, value);
         }
 
         // ---- Status ----
@@ -230,7 +221,7 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDetainedText.Text = detainedText;
         }
 
-        public void LicenseInitialized(GetLicenseResponse licenseDto)
+        public void LicenseInitialized(GetLicenseDetailResponse licenseDto)
         {
             ArgumentNullException.ThrowIfNull(licenseDto);
 
@@ -245,7 +236,7 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             ExpirationDate = licenseDto.ExpirationDate.ToString("dd MMM yyyy");
             LicenseClass = licenseDto.ClassName;
             Notes = licenseDto.Notes ?? string.Empty;
-            ImagePath = licenseDto.ImagePath ?? string.Empty;
+            Photo = licenseDto.Photo;
 
             Gender = licenseDto.Gender switch
             {
@@ -263,12 +254,53 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
                 _ => licenseDto.IssueReason.ToString()
             };
 
-            bool isDateExpired = licenseDto.ExpirationDate.Date < DateTime.Today;
+            ApplyCredentialValidity(licenseDto.IsDetained, licenseDto.IsActive, licenseDto.ExpirationDate);
+        }
+
+        public void LicenseInitialized(GetInternationalLicenseResponse intlDto)
+        {
+            ArgumentNullException.ThrowIfNull(intlDto);
+
+            ClassName = "International Driving Permit";
+            ClassDescription = $"Linked Local License #{intlDto.LicenseId}";
+            FullName = intlDto.FullName;
+            LicenseNo = intlDto.InternationalLicenseId.ToString();
+            DriverId = intlDto.DriverId.ToString();
+            NationalNo = intlDto.NationalNo;
+            DateOfBirth = intlDto.DateOfBirth.ToString("dd MMM yyyy");
+            IssueDate = intlDto.IssueDate.ToString("dd MMM yyyy");
+            ExpirationDate = intlDto.ExpirationDate.ToString("dd MMM yyyy");
+            LicenseClass = $"Class 3 / Local #{intlDto.LicenseId}";
+            Notes = $"Issued against Local License #{intlDto.LicenseId} (App #{intlDto.ApplicationId}).";
+            Photo = intlDto.Photo;
+
+            Gender = intlDto.Gender switch
+            {
+                (int)DVLD.Contracts.Enums.Gender.Male => "Male",
+                (int)DVLD.Contracts.Enums.Gender.Female => "Female",
+                _ => "—"
+            };
+
+            IssueReason = intlDto.IssueReason switch
+            {
+                IssueReasonEnum.FirstTime => "International Permit",
+                IssueReasonEnum.Renew => "Renewal",
+                IssueReasonEnum.DamagedReplacement => "Damaged Replacement",
+                IssueReasonEnum.LostReplacement => "Lost Replacement",
+                _ => intlDto.IssueReason.ToString()
+            };
+
+            ApplyCredentialValidity(intlDto.IsDetained, intlDto.IsActive, intlDto.ExpirationDate);
+        }
+
+        private void ApplyCredentialValidity(bool isDetained, bool isActive, DateTime expirationDate)
+        {
+            bool isDateExpired = expirationDate.Date < DateTime.Today;
             lblExpirationDate.ForeColor = isDateExpired
                 ? UITheme.WarningText
                 : UITheme.HeadingInk;
 
-            if (licenseDto.IsDetained)
+            if (isDetained)
             {
                 Status = "Detained";
                 ExpiresIn = "Credential currently detained";
@@ -276,11 +308,11 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
                 return;
             }
 
-            if (isDateExpired || !licenseDto.IsActive)
+            if (isDateExpired || !isActive)
             {
                 Status = isDateExpired ? "Expired" : "Inactive";
                 ExpiresIn = isDateExpired
-                    ? $"Expired on {licenseDto.ExpirationDate:dd MMM yyyy}"
+                    ? $"Expired on {expirationDate:dd MMM yyyy}"
                     : "Inactive credential";
                 lblExpires.ForeColor = UITheme.WarningText;
                 return;
@@ -288,7 +320,7 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
 
             Status = "Active";
             lblExpires.ForeColor = UITheme.SuccessText;
-            int daysLeft = (licenseDto.ExpirationDate.Date - DateTime.Today).Days;
+            int daysLeft = (expirationDate.Date - DateTime.Today).Days;
             ExpiresIn = daysLeft > 365
                 ? $"Valid  •  {daysLeft / 365} yr {(daysLeft % 365) / 30} mo left"
                 : daysLeft > 0

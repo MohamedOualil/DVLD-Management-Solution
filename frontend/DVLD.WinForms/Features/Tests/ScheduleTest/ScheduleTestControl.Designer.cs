@@ -114,8 +114,8 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 430F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
             contentLayout.Controls.Add(applicationMetadataCard, 0, 0);
             contentLayout.Controls.Add(appointmentCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -255,6 +255,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             // 
             // lblFees
             // 
+            lblFees.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblFees.AutoEllipsis = true;
             lblFees.BackColor = Color.Transparent;
             lblFees.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
@@ -263,7 +264,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblFees.Name = "lblFees";
             lblFees.Size = new Size(214, 22);
             lblFees.TabIndex = 1;
-            lblFees.Text = "$10.00";
+            lblFees.Text = "—";
             lblFees.UseMnemonic = false;
             // 
             // trialsBox
@@ -316,11 +317,11 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblDateCaption.BackColor = Color.Transparent;
             lblDateCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblDateCaption.ForeColor = Color.FromArgb(51, 65, 85);
-            lblDateCaption.Location = new Point(18, 132);
+            lblDateCaption.Location = new Point(18, 125);
             lblDateCaption.Name = "lblDateCaption";
             lblDateCaption.Size = new Size(146, 13);
             lblDateCaption.TabIndex = 6;
-            lblDateCaption.Text = "APPOINTMENT DATE & TIME";
+            lblDateCaption.Text = "APPOINTMENT DATE & TIME *";
             lblDateCaption.UseMnemonic = false;
             // 
             // tpAppointmentDate
@@ -338,11 +339,11 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             tpAppointmentDate.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
             tpAppointmentDate.HoverState.FillColor = Color.White;
             tpAppointmentDate.HoverState.ForeColor = Color.FromArgb(15, 23, 42);
-            tpAppointmentDate.Location = new Point(18, 151);
+            tpAppointmentDate.Location = new Point(18, 142);
             tpAppointmentDate.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
             tpAppointmentDate.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
             tpAppointmentDate.Name = "tpAppointmentDate";
-            tpAppointmentDate.Size = new Size(491, 40);
+            tpAppointmentDate.Size = new Size(491, 38);
             tpAppointmentDate.TabIndex = 7;
             tpAppointmentDate.Value = new DateTime(2026, 11, 17, 9, 0, 0, 0);
             // 
@@ -352,9 +353,9 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblDateHint.BackColor = Color.Transparent;
             lblDateHint.Font = new Font("Segoe UI", 8.25F);
             lblDateHint.ForeColor = Color.FromArgb(100, 116, 139);
-            lblDateHint.Location = new Point(18, 197);
+            lblDateHint.Location = new Point(18, 200);
             lblDateHint.Name = "lblDateHint";
-            lblDateHint.Size = new Size(491, 18);
+            lblDateHint.Size = new Size(491, 16);
             lblDateHint.TabIndex = 8;
             lblDateHint.Text = "Choose a future local date and time (automatically converted to UTC on save).";
             lblDateHint.UseMnemonic = false;

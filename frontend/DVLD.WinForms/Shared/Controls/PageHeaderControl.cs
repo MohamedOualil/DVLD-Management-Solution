@@ -22,6 +22,7 @@ namespace DVLD.WinForms.Shared.Controls
         private HeaderBadgeTone _badgeTone = HeaderBadgeTone.Info;
         private bool _badgeVisible = true;
         private bool _showBackButton = true;
+        private bool _updatingLayout;
 
         public event EventHandler? BackRequested;
 
@@ -31,7 +32,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnBack.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
             headerCard.SizeChanged += (_, _) => UpdateBadgeAndButtonLayout();
             SizeChanged += (_, _) => UpdateBadgeAndButtonLayout();
-            Layout += (_, _) => UpdateBadgeAndButtonLayout();
             UpdateBadgeAndButtonLayout();
         }
 
@@ -177,24 +177,35 @@ namespace DVLD.WinForms.Shared.Controls
 
         private void UpdateBadgeAndButtonLayout()
         {
-            int rightEdge = headerCard.ClientSize.Width - 16;
-            if (_showBackButton)
-            {
-                btnBack.Location = new Point(rightEdge - btnBack.Width, btnBack.Top);
-                rightEdge = btnBack.Left - 10;
-            }
+            if (_updatingLayout)
+                return;
 
-            if (_badgeVisible)
+            _updatingLayout = true;
+            try
             {
-                statusBadge.Location = new Point(rightEdge - statusBadge.Width, statusBadge.Top);
-                rightEdge = statusBadge.Left - 12;
-            }
+                int rightEdge = headerCard.ClientSize.Width - 16;
+                if (_showBackButton)
+                {
+                    btnBack.Location = new Point(rightEdge - btnBack.Width, btnBack.Top);
+                    rightEdge = btnBack.Left - 10;
+                }
 
-            int titleWidth = Math.Max(120, rightEdge - lblTitle.Left);
-            lblTitle.Size = new Size(titleWidth, lblTitle.Height);
-            lblSubtitle.Size = new Size(titleWidth, lblSubtitle.Height);
-            statusBadge.BringToFront();
-            btnBack.BringToFront();
+                if (_badgeVisible)
+                {
+                    statusBadge.Location = new Point(rightEdge - statusBadge.Width, statusBadge.Top);
+                    rightEdge = statusBadge.Left - 12;
+                }
+
+                int titleWidth = Math.Max(120, rightEdge - lblTitle.Left);
+                lblTitle.Size = new Size(titleWidth, lblTitle.Height);
+                lblSubtitle.Size = new Size(titleWidth, lblSubtitle.Height);
+                statusBadge.BringToFront();
+                btnBack.BringToFront();
+            }
+            finally
+            {
+                _updatingLayout = false;
+            }
         }
     }
 }

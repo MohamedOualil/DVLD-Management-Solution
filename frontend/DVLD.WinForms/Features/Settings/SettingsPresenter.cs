@@ -1,303 +1,391 @@
+#nullable enable
 using DVLD.Contracts.Persons;
 using DVLD.Contracts.Users;
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared;
+using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Validation;
 using System;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Settings
 {
-    public class SettingsPresenter : BasePresenter<ISettingsView>
+    public class SettingsPresenter : EditorPresenterBase<ISettingsView>
     {
         private readonly ISettingsService _settingsService;
-        private bool _disposed;
+        private readonly IValidationService _validation;
+        private DateTime _dateOfBirth = new(1995, 1, 1);
+        private byte _gender = 1;
+        private string _zipCode = "10000";
+        private int _countryId = 1;
+        private byte[]? _currentPhoto;
+        private string _loadedNationalNo = string.Empty;
+        private string? _pendingLocalPhotoPath;
+        private byte[]? _pendingPhotoBytes;
+        private string? _pendingPhotoFileName;
+        private bool _isSavingProfile;
+        private bool _isSavingPassword;
+        private bool _profileDirty;
+        private bool _passwordDirty;
 
         public SettingsPresenter(
             ISettingsView view,
             ISettingsService settingsService,
+            IValidationService validation,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
         {
             _settingsService = settingsService;
+            _validation = validation;
 
-            View.OnViewLoaded += View_OnViewLoaded;
-            View.OnSaveProfileRequested += View_OnSaveProfileRequested;
-            View.OnChangePasswordRequested += View_OnChangePasswordRequested;
-            View.OnChangePhotoRequested += View_OnChangePhotoRequested;
-            View.OnRefreshUsersRequested += View_OnRefreshUsersRequested;
+            View.LoadRequested += View_OnViewLoaded;
+            View.SaveProfileRequested += View_OnSaveProfileRequested;
+            View.ChangePasswordRequested += View_OnChangePasswordRequested;
+            View.ChangePhotoRequested += View_OnChangePhotoRequested;
+            View.ProfileInputChanged += View_ProfileInputChanged;
+            View.PasswordInputChanged += View_PasswordInputChanged;
         }
 
         private async void View_OnViewLoaded(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
 
-            string displayName = string.IsNullOrWhiteSpace(_session.Username) ? "Adam Admin" : _session.Username;
-            string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
-            View.SetHeaderProfile(displayName, roleText, GetInitials(displayName), null);
+            try
+            {
+                string displayName = string.IsNullOrWhiteSpace(_session.Username) ? "Administrator" : _session.Username;
+                string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
+                View.SetHeaderProfile(displayName, roleText, string.Empty, GetInitials(displayName), null);
+                View.ApplyRolePermissions(_session.IsAdmin);
 
-            await LoadCurrentProfileAsync();
-            await LoadUsersListAsync();
+                if (!_session.IsAdmin)
+                    return;
+
+                await LoadCurrentProfileAsync();
+            }
+            catch
+            {
+                if (!IsDisposed)
+                    View.SetProfileLoadFailed("An unexpected error occurred while initializing settings.");
+            }
+        }
+
+        private void View_ProfileInputChanged(object? sender, EventArgs e)
+        {
+            if (IsDisposed) return;
+            _profileDirty = true;
+            UpdateDirtyState();
+        }
+
+        private void View_PasswordInputChanged(object? sender, EventArgs e)
+        {
+            if (IsDisposed) return;
+            _passwordDirty = View.HasPasswordInput();
+            UpdateDirtyState();
+        }
+
+        private void UpdateDirtyState()
+        {
+            SetDirty(_profileDirty || _passwordDirty);
         }
 
         private async Task LoadCurrentProfileAsync()
         {
-            if (_disposed || _session.PersonId <= 0)
+            if (IsDisposed)
                 return;
+
+            if (_session.PersonId <= 0)
+            {
+                View.SetProfileLoadFailed("No person profile is linked to this operator account.");
+                return;
+            }
+
+            _pendingLocalPhotoPath = null;
+            _pendingPhotoBytes = null;
+            _pendingPhotoFileName = null;
+            _profileDirty = false;
+            UpdateDirtyState();
+
+            CancellationToken ct = ResetLoadToken();
+            View.SetProfileLoading(true);
+            bool loadFailed = false;
 
             try
             {
-                var response = await _settingsService.GetPersonAsync(_session.PersonId);
-                if (_disposed || !response.IsSuccess || response.Data is null)
+                var response = await _settingsService.GetPersonAsync(_session.PersonId, ct);
+                if (IsDisposed || ct.IsCancellationRequested)
                     return;
 
+                if (!response.IsSuccess || response.Data is null)
+                {
+                    loadFailed = true;
+                    View.SetProfileLoadFailed(response.Error.ToDisplayMessage("Failed to load operator profile."));
+                    return;
+                }
+
                 var p = response.Data;
-                View.FirstName = p.FirstName ?? string.Empty;
-                View.SecondName = p.SecondName ?? string.Empty;
-                View.ThirdName = p.ThirdName ?? string.Empty;
-                View.LastName = p.LastName ?? string.Empty;
-                View.NationalNo = p.NationalNo ?? string.Empty;
-                View.DateOfBirth = p.DateOfBirth == default ? new DateTime(1995, 1, 1) : p.DateOfBirth;
-                View.Gender = p.Gender == 0 ? (byte)1 : (byte)p.Gender;
-                View.Email = p.Email ?? string.Empty;
-                View.Phone = p.Phone ?? string.Empty;
-                View.Street = p.Street ?? string.Empty;
-                View.City = p.City ?? string.Empty;
-                View.State = p.State ?? string.Empty;
-                View.ZipCode = p.ZipCode ?? string.Empty;
-                View.CountryId = p.CountryId <= 0 ? 1 : p.CountryId;
-                View.ImagePath = p.ImagePath ?? string.Empty;
+                _dateOfBirth = p.DateOfBirth == default ? new DateTime(1995, 1, 1) : p.DateOfBirth;
+                _gender = p.Gender == 0 ? (byte)1 : (byte)p.Gender;
+                _zipCode = string.IsNullOrWhiteSpace(p.ZipCode) ? "10000" : p.ZipCode;
+                _countryId = p.CountryId <= 0 ? 1 : p.CountryId;
+                _currentPhoto = p.Photo;
+                _loadedNationalNo = p.NationalNo ?? string.Empty;
+
+                View.PopulateProfile(new OperatorProfileData(
+                    p.FirstName ?? string.Empty,
+                    p.SecondName ?? string.Empty,
+                    p.ThirdName ?? string.Empty,
+                    p.LastName ?? string.Empty,
+                    _loadedNationalNo,
+                    p.Phone ?? string.Empty,
+                    p.Email ?? string.Empty,
+                    p.City ?? string.Empty,
+                    p.State ?? string.Empty,
+                    p.Street ?? string.Empty));
 
                 string fullName = $"{p.FirstName} {p.LastName}".Trim();
                 if (string.IsNullOrWhiteSpace(fullName))
                     fullName = _session.Username;
 
                 string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
-                View.SetHeaderProfile(fullName, roleText, GetInitials(fullName), p.ImagePath);
+                View.SetHeaderProfile(fullName, roleText, _loadedNationalNo, GetInitials(fullName), _currentPhoto);
+                _profileDirty = false;
+                UpdateDirtyState();
+            }
+            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+            {
+                loadFailed = true;
             }
             catch
             {
-                // Ignore if offline or endpoint not reachable
+                if (!IsDisposed)
+                {
+                    loadFailed = true;
+                    View.SetProfileLoadFailed("Could not reach the server to load your profile.");
+                }
+            }
+            finally
+            {
+                if (!IsDisposed && !loadFailed)
+                    View.SetProfileLoading(false);
             }
         }
 
         private async void View_OnSaveProfileRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed || !_session.IsAdmin || _isSavingProfile) return;
 
-            if (string.IsNullOrWhiteSpace(View.FirstName) || string.IsNullOrWhiteSpace(View.LastName))
-            {
-                View.ShowProfileFeedback("First Name and Last Name are required.", isError: true);
+            OperatorProfileData profile = View.ReadProfileInput();
+            if (!TryValidate(_validation, profile, View.ProfileErrors))
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(View.Phone))
-            {
-                View.ShowProfileFeedback("Phone number is required.", isError: true);
-                return;
-            }
 
             if (_session.PersonId <= 0)
             {
-                View.ShowProfileFeedback("Profile changes saved locally.", isError: false);
+                View.ProfileErrors.ShowGlobalError("No person profile is linked to this operator account.");
                 return;
             }
 
+            _isSavingProfile = true;
             View.SetProfileSaving(true);
-            View.ShowProfileFeedback("Saving changes...", isError: false);
+            View.ProfileErrors.ShowFeedback("Saving changes...", isError: false);
 
             try
             {
+                bool hasNewPhoto = _pendingPhotoBytes is { Length: > 0 } || !string.IsNullOrWhiteSpace(_pendingLocalPhotoPath);
+
+                string secondName = profile.SecondName.Trim();
+                string thirdName = profile.ThirdName.Trim();
+                string email = profile.Email.Trim();
+                string nationalNo = string.IsNullOrWhiteSpace(profile.NationalNo)
+                    ? _loadedNationalNo
+                    : profile.NationalNo.Trim();
+                int resolvedCountryId = _countryId <= 0 ? 1 : _countryId;
+
                 var request = new UpdatePersonRequest
                 {
-                    FirstName = View.FirstName.Trim(),
-                    SecondName = View.SecondName.Trim(),
-                    ThirdName = View.ThirdName.Trim(),
-                    LastName = View.LastName.Trim(),
-                    DateOfBirth = View.DateOfBirth,
-                    Gender = View.Gender == 0 ? (byte)1 : View.Gender,
-                    Phone = View.Phone.Trim(),
-                    Email = View.Email.Trim(),
-                    Street = string.IsNullOrWhiteSpace(View.Street) ? "Main St" : View.Street.Trim(),
-                    City = string.IsNullOrWhiteSpace(View.City) ? "City" : View.City.Trim(),
-                    State = string.IsNullOrWhiteSpace(View.State) ? "State" : View.State.Trim(),
-                    ZipCode = string.IsNullOrWhiteSpace(View.ZipCode) ? "10000" : View.ZipCode.Trim(),
-                    AddressCountryId = View.CountryId <= 0 ? 1 : View.CountryId,
-                    ImagePath = View.ImagePath ?? string.Empty
+                    Id = _session.PersonId,
+                    FirstName = profile.FirstName.Trim(),
+                    SecondName = string.IsNullOrEmpty(secondName) ? null : secondName,
+                    ThirdName = string.IsNullOrEmpty(thirdName) ? null : thirdName,
+                    LastName = profile.LastName.Trim(),
+                    NationalNo = nationalNo,
+                    CountryId = resolvedCountryId,
+                    DateOfBirth = _dateOfBirth,
+                    Gender = _gender == 0 ? (byte)1 : _gender,
+                    Phone = profile.Phone.Trim(),
+                    Email = string.IsNullOrEmpty(email) ? null : email,
+                    Street = profile.Street.Trim(),
+                    City = profile.City.Trim(),
+                    State = profile.State.Trim(),
+                    ZipCode = string.IsNullOrWhiteSpace(_zipCode) ? "10000" : _zipCode.Trim(),
+                    AddressCountryId = resolvedCountryId
                 };
 
-                var response = await _settingsService.UpdatePersonAsync(_session.PersonId, request);
-                if (_disposed) return;
+                var response = await _settingsService.UpdatePersonAsync(
+                    _session.PersonId,
+                    request,
+                    _pendingLocalPhotoPath,
+                    _pendingPhotoBytes,
+                    _pendingPhotoFileName);
+                if (IsDisposed) return;
 
                 if (response.IsSuccess)
                 {
-                    string fullName = $"{request.FirstName} {request.LastName}".Trim();
-                    string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
-                    View.SetHeaderProfile(fullName, roleText, GetInitials(fullName), request.ImagePath);
-                    View.ShowProfileFeedback("Profile updated successfully!", isError: false);
+                    _pendingLocalPhotoPath = null;
+                    _pendingPhotoBytes = null;
+                    _pendingPhotoFileName = null;
+                    _profileDirty = false;
+                    UpdateDirtyState();
+
+                    if (hasNewPhoto)
+                    {
+                        await LoadCurrentProfileAsync();
+                        if (IsDisposed) return;
+                    }
+                    else
+                    {
+                        string fullName = $"{request.FirstName} {request.LastName}".Trim();
+                        string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
+                        View.SetHeaderProfile(fullName, roleText, request.NationalNo, GetInitials(fullName), _currentPhoto);
+                    }
+
+                    View.ProfileErrors.ShowFeedback("Profile updated successfully!", isError: false);
+                    View.ShowSuccess("Profile updated successfully.");
                 }
                 else
                 {
-                    View.ShowProfileFeedback(response.Error?.AllMessages ?? "Failed to update profile.", isError: true);
+                    ApplyApiError(response.Error, "Failed to update profile.", View.ProfileErrors);
                 }
             }
             catch
             {
-                if (!_disposed)
-                    View.ShowProfileFeedback("Could not reach the server to save profile.", isError: true);
+                if (!IsDisposed)
+                    View.ProfileErrors.ShowGlobalError("Could not reach the server to save profile.");
             }
             finally
             {
-                if (!_disposed)
+                _isSavingProfile = false;
+                if (!IsDisposed)
                     View.SetProfileSaving(false);
             }
         }
 
         private async void View_OnChangePasswordRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed || !_session.IsAdmin || _isSavingPassword) return;
 
-            string currentPassword = View.CurrentPassword.Trim();
-            string newPassword = View.NewPassword.Trim();
-            string confirmPassword = View.ConfirmPassword.Trim();
+            PasswordChangeInput input = View.ReadPasswordInput();
+            var passwordInput = new PasswordConfirmationInput(
+                input.CurrentPassword,
+                input.NewPassword,
+                input.ConfirmPassword,
+                RequireCurrentPassword: true);
 
-            if (string.IsNullOrWhiteSpace(currentPassword) ||
-                string.IsNullOrWhiteSpace(newPassword) ||
-                string.IsNullOrWhiteSpace(confirmPassword))
-            {
-                View.ShowPasswordFeedback("Please fill in all password fields.", isError: true);
+            if (!TryValidate(_validation, passwordInput, View.PasswordErrors, actionVerb: "updating password"))
                 return;
-            }
 
-            if (newPassword != confirmPassword)
-            {
-                View.ShowPasswordFeedback("New password and confirmation do not match.", isError: true);
-                return;
-            }
-
-            if (newPassword.Length < 6)
-            {
-                View.ShowPasswordFeedback("New password must be at least 6 characters long.", isError: true);
-                return;
-            }
-
+            _isSavingPassword = true;
             View.SetPasswordSaving(true);
-            View.ShowPasswordFeedback("Updating password...", isError: false);
+            View.PasswordErrors.ShowFeedback("Updating password...", isError: false);
 
             try
             {
                 var response = await _settingsService.ChangePasswordAsync(_session.UserId, new ChangePasswordRequest
                 {
-                    CurrentPassword = currentPassword,
-                    NewPassword = newPassword
+                    CurrentPassword = input.CurrentPassword,
+                    NewPassword = input.NewPassword
                 });
 
-                if (_disposed) return;
+                if (IsDisposed) return;
 
                 if (response.IsSuccess)
                 {
-                    View.CurrentPassword = string.Empty;
-                    View.NewPassword = string.Empty;
-                    View.ConfirmPassword = string.Empty;
-                    View.ShowPasswordFeedback("Password updated successfully!", isError: false);
+                    View.ClearPasswordInputs();
+                    View.PasswordErrors.ClearErrors();
+                    _profileDirty = false;
+                    _passwordDirty = false;
+                    UpdateDirtyState();
+                    View.PasswordErrors.ShowFeedback("Password updated successfully!", isError: false);
+                    View.ShowSuccess("Password updated. Please sign in again.");
+
+                    _session.Logout();
+                    View.NotifyPasswordUpdatedAndReturnToSignIn();
                 }
                 else
                 {
-                    View.ShowPasswordFeedback(response.Error?.AllMessages ?? "Failed to update password.", isError: true);
+                    ApplyApiError(
+                        response.Error,
+                        "Failed to update password.",
+                        View.PasswordErrors,
+                        actionVerb: "updating password");
                 }
             }
             catch
             {
-                if (!_disposed)
-                    View.ShowPasswordFeedback("Could not reach the server to update password.", isError: true);
+                if (!IsDisposed)
+                    View.PasswordErrors.ShowGlobalError("Could not reach the server to update password.");
             }
             finally
             {
-                if (!_disposed)
+                _isSavingPassword = false;
+                if (!IsDisposed)
                     View.SetPasswordSaving(false);
             }
         }
 
         private void View_OnChangePhotoRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed || !_session.IsAdmin || _isSavingProfile) return;
 
-            using var dialog = new OpenFileDialog
-            {
-                Title = "Select Profile Photo",
-                Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"
-            };
+            string? selectedFilePath = View.BrowsePhotoFile("Select Profile Photo");
+            if (selectedFilePath is null)
+                return;
 
-            if (dialog.ShowDialog() == DialogResult.OK)
+            var result = PersonPhotoHelper.ValidateAndReadFile(selectedFilePath);
+            if (!result.IsSuccess)
             {
-                View.ImagePath = dialog.FileName;
-                string fullName = $"{View.FirstName} {View.LastName}".Trim();
-                if (string.IsNullOrWhiteSpace(fullName))
-                    fullName = _session.Username;
-                string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
-                View.SetHeaderProfile(fullName, roleText, GetInitials(fullName), dialog.FileName);
+                View.ProfileErrors.ShowGlobalError(result.ErrorMessage ?? "Unable to load selected photo.");
+                return;
             }
-        }
 
-        private async void View_OnRefreshUsersRequested(object? sender, EventArgs e)
-        {
-            await LoadUsersListAsync();
-        }
+            _pendingLocalPhotoPath = result.FilePath;
+            _pendingPhotoBytes = result.Bytes;
+            _pendingPhotoFileName = string.IsNullOrWhiteSpace(result.FilePath)
+                ? "photo.jpg"
+                : Path.GetFileName(result.FilePath);
+            _profileDirty = true;
+            UpdateDirtyState();
 
-        private async Task LoadUsersListAsync()
-        {
-            if (_disposed) return;
+            OperatorProfileData profile = View.ReadProfileInput();
+            string fullName = $"{profile.FirstName} {profile.LastName}".Trim();
+            if (string.IsNullOrWhiteSpace(fullName))
+                fullName = _session.Username;
 
-            try
-            {
-                bool? activeFilter = View.UserStatusFilterIndex switch
-                {
-                    1 => true,
-                    2 => false,
-                    _ => true // UserController defaults IsActive ?? false, so pass true for active or null
-                };
-
-                var response = await _settingsService.GetUsersListAsync(
-                    1, 25, View.UserSearchTerm, activeFilter);
-
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data != null)
-                {
-                    View.DisplayUsers(response.Data.Items, response.Data.TotalCount);
-                    View.ShowUsersFeedback(string.Empty, false);
-                }
-                else
-                {
-                    View.DisplayUsers(Array.Empty<UsersListResponse>(), 0);
-                    View.ShowUsersFeedback(response.Error?.AllMessages ?? "No users found.", isError: false);
-                }
-            }
-            catch
-            {
-                if (!_disposed)
-                    View.ShowUsersFeedback("Could not load users list.", isError: true);
-            }
+            string roleText = _session.IsAdmin ? "Administrator" : _session.Role.ToString();
+            View.SetHeaderProfile(fullName, roleText, _loadedNationalNo, GetInitials(fullName), result.Bytes);
+            View.ProfileErrors.ShowFeedback("Photo selected. Click 'Save Profile Changes' to upload and apply.", isError: false);
         }
 
         private static string GetInitials(string name)
         {
-            if (string.IsNullOrWhiteSpace(name)) return "AA";
+            if (string.IsNullOrWhiteSpace(name)) return "OP";
             var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 1)
                 return parts[0].Length >= 2 ? parts[0][..2].ToUpperInvariant() : parts[0].ToUpperInvariant();
             return $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant();
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            _disposed = true;
-            View.OnViewLoaded -= View_OnViewLoaded;
-            View.OnSaveProfileRequested -= View_OnSaveProfileRequested;
-            View.OnChangePasswordRequested -= View_OnChangePasswordRequested;
-            View.OnChangePhotoRequested -= View_OnChangePhotoRequested;
-            View.OnRefreshUsersRequested -= View_OnRefreshUsersRequested;
+            View.LoadRequested -= View_OnViewLoaded;
+            View.SaveProfileRequested -= View_OnSaveProfileRequested;
+            View.ChangePasswordRequested -= View_OnChangePasswordRequested;
+            View.ChangePhotoRequested -= View_OnChangePhotoRequested;
+            View.ProfileInputChanged -= View_ProfileInputChanged;
+            View.PasswordInputChanged -= View_PasswordInputChanged;
         }
     }
 }

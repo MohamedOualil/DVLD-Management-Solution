@@ -1,23 +1,18 @@
 #nullable enable
+using DVLD.Contracts.Administration;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Controls;
 using System;
-using System.Collections.Generic;
 
 namespace DVLD.WinForms.Features.Administration.AuditLogs
 {
-    public interface IAuditLogsView
+    public interface IAuditLogsView : ILoadablePagedListView<AuditLogItemDto>
     {
-        event EventHandler? LoadRequested;
-        event EventHandler<int>? PageRequested;
-        event EventHandler? SearchOrFilterChanged;
+        int SelectedFilterIndex { get; }
+        DateTime FromDate { get; }
+        DateTime ToDate { get; }
 
-        string SearchTerm { get; }
-        string StatusFilter { get; }
-
-        void DisplayAuditLogs(IEnumerable<AuditLogItemDto> logs);
-        void DisplayPagination(int pageNumber, int totalPages, int totalCount);
         void SetSourceBanner(string title, string description, HeaderBadgeTone tone);
-        void SetLoading(bool isLoading);
-        void DisplayMessage(string message);
     }
 }

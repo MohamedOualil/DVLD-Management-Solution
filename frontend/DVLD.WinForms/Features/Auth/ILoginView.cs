@@ -1,20 +1,21 @@
+#nullable enable
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Auth
 {
-    public interface ILoginView
+    public interface ILoginView : IValidatableView
     {
         string Username { get; set; }
         string Password { get; set; }
         bool RememberMe { get; set; }
-        void ShowError(string message);
-        void ShowLoading(bool isLoading);
+        void SetLoading(bool isLoading);
+        void HideView();
+        void ShowView();
+        void CloseView();
 
-        event EventHandler<EventArgs>? OnLogin;
-        event EventHandler? OnViewLoaded;
+        event EventHandler<EventArgs>? LoginRequested;
+        event EventHandler? LoadRequested;
     }
 }

@@ -1,8 +1,11 @@
 #nullable enable
+using DVLD.Contracts.Common;
 using DVLD.Contracts.Enums;
-using DVLD.WinForms.Common;
+using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Applications.Detail;
-using DVLD.WinForms.Features.Applications.IssueDrivingLicence;
+using DVLD.WinForms.Features.Applications.IssueDrivingLicense;
 using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Features.Licenses.LicenseDetails;
 using DVLD.WinForms.Features.Licenses.LicenseHistory;
@@ -11,22 +14,17 @@ using DVLD.WinForms.Shared;
 using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Events;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Applications.LocalApplications
 {
-    public class LocalApplicationsPresenter : BasePresenter<ILocalApplicationsTabView>
+    public class LocalApplicationsPresenter : PagedListPresenterBase<ILocalApplicationsTabView, GetAllLocalApplicationsResponse>
     {
-        private const int PageSize = 10;
-
         private readonly IApplicationsService _applicationsService;
         private readonly ILicensesService _licensesService;
-        private int _currentPage = 1;
-        private int _totalPages = 1;
-        private int _loadVersion;
-        private bool _loadingLicence;
-        private bool _disposed;
+        private readonly Dictionary<int, GetAllLocalApplicationsResponse> _loadedApps = new();
 
         public LocalApplicationsPresenter(
             ILocalApplicationsTabView view,
@@ -39,86 +37,49 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             _applicationsService = applicationsService;
             _licensesService = licensesService;
 
-            View.SearchOrFilterChanged += OnSearchOrFilterChanged;
-            View.PageRequested += OnPageRequested;
             View.OpeningActionMenu += OnOpeningActionMenu;
             View.ApplicationDetailsRequested += OnApplicationDetailsRequested;
             View.CancelApplicationRequested += OnCancelApplicationRequested;
             View.DeleteApplicationRequested += OnDeleteApplicationRequested;
             View.ScheduleTestRequested += OnScheduleTestRequested;
-            View.IssueDrivingLicenceRequested += OnIssueDrivingLicenceRequested;
-            View.ShowLicenceRequested += OnShowLicenceRequested;
+            View.IssueDrivingLicenseRequested += OnIssueDrivingLicenseRequested;
+            View.ViewLicenseRequested += OnViewLicenseRequested;
             View.LicenseHistoryRequested += OnLicenseHistoryRequested;
         }
 
-        public async Task LoadAsync(int? requestedPage = null)
+        protected override int PageSize => 10;
+        protected override string LoadFailedFallbackMessage => "Could not load applications.";
+        protected override string EndpointErrorMessage => "Could not load applications. Please try again.";
+
+        protected override object CaptureFilters() => (View.SearchTerm, View.SelectedFilterIndex);
+
+        protected override Task<ApiResponse<PagedList<GetAllLocalApplicationsResponse>>> FetchPageAsync(
+            int pageNumber,
+            int pageSize,
+            object? filterSnapshot,
+            CancellationToken cancellationToken)
         {
-            if (_disposed) return;
-
-            int pageToLoad = requestedPage ?? _currentPage;
-            int thisLoad = ++_loadVersion;
-            string searchTerm = View.SearchTerm;
-            int statusId = View.StatusFilterId;
-            View.SetPaginationLoading(true);
-
-            try
-            {
-                while (true)
-                {
-                    var applications = await _applicationsService.GetAllLocalApplicationsAsync(
-                        pageToLoad, PageSize, searchTerm, statusId);
-
-                    if (_disposed || thisLoad != _loadVersion)
-                        return;
-
-                    if (!applications.IsSuccess || applications.Data is null)
-                    {
-                        View.DisplayMessage(applications.Error?.AllMessages ?? "Could not load applications.");
-                        return;
-                    }
-
-                    var data = applications.Data;
-                    int availablePages = Math.Max(1, data.TotalPages);
-                    if (pageToLoad > availablePages)
-                    {
-                        pageToLoad = availablePages;
-                        continue;
-                    }
-
-                    _currentPage = pageToLoad;
-                    _totalPages = availablePages;
-                    View.DisplayLocalApplications(data.Items);
-                    View.DisplayPagination(_currentPage, _totalPages, data.TotalCount);
-
-                    if (data.TotalCount == 0)
-                        View.DisplayMessage("No applications found.");
-
-                    return;
-                }
-            }
-            catch
-            {
-                if (!_disposed && thisLoad == _loadVersion)
-                    View.DisplayMessage("Could not load applications. Please try again.");
-            }
-            finally
-            {
-                if (!_disposed && thisLoad == _loadVersion)
-                    View.SetPaginationLoading(false);
-            }
+            var (searchTerm, statusId) = ((string SearchTerm, int SelectedFilterIndex))filterSnapshot!;
+            return _applicationsService.GetAllLocalApplicationsAsync(
+                pageNumber,
+                pageSize,
+                searchTerm,
+                statusId,
+                cancellationToken);
         }
 
-        private async void OnSearchOrFilterChanged(object? sender, EventArgs e)
+        protected override void OnPageLoaded(
+            PagedList<GetAllLocalApplicationsResponse> data,
+            PagedList<GetAllLocalApplicationsResponse> page)
         {
-            await LoadAsync(1);
+            _loadedApps.Clear();
+            foreach (var item in page.Items)
+                _loadedApps[item.LocalApplicationId] = item;
         }
 
-        private async void OnPageRequested(object? sender, int pageNumber)
+        protected override void OnPageCleared()
         {
-            if (pageNumber < 1 || pageNumber > _totalPages)
-                return;
-
-            await LoadAsync(pageNumber);
+            _loadedApps.Clear();
         }
 
         private void OnOpeningActionMenu(object? sender, ApplicationMenuEventArgs e)
@@ -128,7 +89,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             View.IsCancelOptionEnabled = false;
             View.IsScheduleTestOptionEnabled = false;
             View.IsIssueLicenseOptionEnabled = false;
-            View.IsShowLicenceOptionEnabled = false;
+            View.IsViewLicenseOptionEnabled = false;
             View.IsScheduleVisionTestEnabled = false;
             View.IsScheduleWrittenTestEnabled = false;
             View.IsScheduleStreetTestEnabled = false;
@@ -139,14 +100,14 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
                     break;
 
                 case ApplicationStatusEnum.Completed:
-                    View.IsShowLicenceOptionEnabled = true;
+                    View.IsViewLicenseOptionEnabled = true;
                     break;
 
                 case ApplicationStatusEnum.New:
                     View.IsEditOptionEnabled = true;
                     View.IsDeleteOptionEnabled = true;
                     View.IsCancelOptionEnabled = true;
-                    View.IsScheduleTestOptionEnabled = true;
+                    View.IsScheduleTestOptionEnabled = e.PassedTests != PassedTestEnum.PassAllTest;
                     ApplyTestMenuPermissions(e.PassedTests);
                     break;
             }
@@ -173,135 +134,140 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
         private void OnApplicationDetailsRequested(object? sender, PageModeEventArgs e)
         {
-            _navigationService.NavigateTo<ApplicationDetailPresenter, IApplicationDetailView>(async presenter =>
-            {
-                await presenter.LoadApplicationDetails(e.Id, e.Mode);
-            });
+            if (IsDisposed) return;
+
+            _navigationService.NavigateTo<ApplicationDetailPresenter, IApplicationDetailView>(
+                presenter => presenter.LoadApplicationDetails(e.Id, e.Mode));
         }
 
-        private async void OnCancelApplicationRequested(object? sender, int applicationId)
+        private async void OnCancelApplicationRequested(object? sender, int localApplicationId)
         {
-            if (_disposed || applicationId <= 0) return;
+            if (IsDisposed || IsActionBusy || localApplicationId <= 0) return;
 
-            var result = await _applicationsService.CancelApplication(applicationId);
-            if (!_disposed && result.IsSuccess)
-                await LoadAsync();
+            int applicationId = _loadedApps.TryGetValue(localApplicationId, out var app) ? app.ApplicationId : 0;
+            if (applicationId <= 0)
+            {
+                View.ShowError("Unable to resolve the underlying application ID.");
+                return;
+            }
+
+            if (!View.ConfirmCancel(localApplicationId))
+                return;
+
+            await RunActionAsync(async () =>
+            {
+                try
+                {
+                    var result = await _applicationsService.CancelApplication(applicationId);
+                    if (IsDisposed) return;
+
+                    if (result.IsSuccess)
+                        await LoadPageAsync();
+                    else
+                        View.ShowError(result.Error.ToDisplayMessage("Unable to cancel the application."));
+                }
+                catch
+                {
+                    if (!IsDisposed)
+                        View.ShowError("Unable to reach the server to cancel the application.");
+                }
+            });
         }
 
         private async void OnDeleteApplicationRequested(object? sender, int localId)
         {
-            if (_disposed || localId <= 0) return;
+            if (IsDisposed || IsActionBusy || localId <= 0) return;
 
-            var confirm = MessageBox.Show(
-                $"Delete local driving license application #{localId}?",
-                "Confirm Delete",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-
-            if (confirm != DialogResult.Yes)
+            if (!View.ConfirmDelete(localId))
                 return;
 
-            var result = await _applicationsService.DeleteApplication(localId);
-            if (_disposed) return;
+            await RunActionAsync(async () =>
+            {
+                try
+                {
+                    var result = await _applicationsService.DeleteApplication(localId);
+                    if (IsDisposed) return;
 
-            if (result.IsSuccess)
-                await LoadAsync();
-            else
-                View.DisplayMessage(result.Error?.AllMessages ?? "Unable to delete the application.");
+                    if (result.IsSuccess)
+                        await LoadPageAsync();
+                    else
+                        View.ShowError(result.Error.ToDisplayMessage("Unable to delete the application."));
+                }
+                catch
+                {
+                    if (!IsDisposed)
+                        View.ShowError("Unable to reach the server to delete the application.");
+                }
+            });
         }
 
         private void OnScheduleTestRequested(object? sender, ScheduleTestEventArgs e)
         {
-            _navigationService.NavigateTo<ListTestAppointmentsPresenter, IListTestAppointmentsView>(async presenter =>
-            {
-                await presenter.LoadTestAppointementsAsync(e.LocalApplicationId, e.TestTypeEnum);
-            });
+            if (IsDisposed) return;
+
+            _navigationService.NavigateTo<ListTestAppointmentsPresenter, IListTestAppointmentsView>(
+                presenter => presenter.LoadTestAppointmentsAsync(e.LocalApplicationId, e.TestTypeEnum));
         }
 
-        private void OnIssueDrivingLicenceRequested(object? sender, int localApplicationId)
+        private void OnIssueDrivingLicenseRequested(object? sender, int localApplicationId)
         {
-            _navigationService.NavigateTo<IssueDrivingLicencePresenter, IIssueDrivingLicenceView>(async presenter =>
-            {
-                await presenter.LoadAsync(localApplicationId);
-            });
+            if (IsDisposed) return;
+
+            _navigationService.NavigateTo<IssueDrivingLicensePresenter, IIssueDrivingLicenseView>(
+                presenter => presenter.LoadAsync(localApplicationId));
         }
 
-        private async void OnShowLicenceRequested(object? sender, int localApplicationId)
+        private async void OnViewLicenseRequested(object? sender, int localApplicationId)
         {
-            if (_disposed || _loadingLicence || localApplicationId <= 0)
+            if (IsDisposed || localApplicationId <= 0)
                 return;
 
-            _loadingLicence = true;
-            try
-            {
-                var response = await _licensesService.GetLicenseByLocalApplicationIdAsync(localApplicationId);
-                if (_disposed) return;
+            int? licenseId = _loadedApps.TryGetValue(localApplicationId, out var app)
+                ? app.IssuedLicenseId
+                : null;
 
-                if (response.IsSuccess && response.Data is not null)
-                    _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(response.Data));
-                else
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Unable to load licence details.");
-            }
-            catch
+            if (licenseId is null or <= 0)
             {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to load licence details. Please try again.");
+                View.ShowError("No issued driving license found for this application.");
+                return;
             }
-            finally
-            {
-                _loadingLicence = false;
-            }
+
+            await ShowModalFromApiAsync(
+                () => _licensesService.GetLicenseDetailAsync(licenseId.Value),
+                license => _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(license)),
+                View.ShowError,
+                "Unable to load license details.",
+                "Unable to load license details. Please try again.");
         }
 
-        private async void OnLicenseHistoryRequested(object? sender, int localApplicationId)
+        private void OnLicenseHistoryRequested(object? sender, int localApplicationId)
         {
-            if (_disposed || _loadingLicence || localApplicationId <= 0)
+            if (IsDisposed || localApplicationId <= 0)
                 return;
 
-            _loadingLicence = true;
-            try
-            {
-                var response = await _applicationsService.GetApplicationDetails(localApplicationId);
-                if (_disposed) return;
+            int personId = _loadedApps.TryGetValue(localApplicationId, out var app)
+                ? app.PersonId
+                : 0;
 
-                if (!response.IsSuccess || response.Data is null || response.Data.PersonId <= 0)
-                {
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Unable to resolve applicant details for license history.");
-                    return;
-                }
+            if (personId <= 0)
+            {
+                View.ShowError("Unable to resolve applicant details for license history.");
+                return;
+            }
 
-                int personId = response.Data.PersonId;
-                _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(async presenter =>
-                {
-                    await presenter.LoadAsync(personId);
-                });
-            }
-            catch
-            {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to open license history. Please try again.");
-            }
-            finally
-            {
-                _loadingLicence = false;
-            }
+            _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(
+                presenter => presenter.LoadAsync(personId));
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            if (_disposed) return;
-            _disposed = true;
-            ++_loadVersion;
-
-            View.SearchOrFilterChanged -= OnSearchOrFilterChanged;
-            View.PageRequested -= OnPageRequested;
             View.OpeningActionMenu -= OnOpeningActionMenu;
             View.ApplicationDetailsRequested -= OnApplicationDetailsRequested;
             View.CancelApplicationRequested -= OnCancelApplicationRequested;
             View.DeleteApplicationRequested -= OnDeleteApplicationRequested;
             View.ScheduleTestRequested -= OnScheduleTestRequested;
-            View.IssueDrivingLicenceRequested -= OnIssueDrivingLicenceRequested;
-            View.ShowLicenceRequested -= OnShowLicenceRequested;
+            View.IssueDrivingLicenseRequested -= OnIssueDrivingLicenseRequested;
+            View.ViewLicenseRequested -= OnViewLicenseRequested;
             View.LicenseHistoryRequested -= OnLicenseHistoryRequested;
         }
     }

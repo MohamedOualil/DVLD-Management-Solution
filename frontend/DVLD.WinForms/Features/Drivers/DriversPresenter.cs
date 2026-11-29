@@ -1,26 +1,26 @@
 #nullable enable
+using DVLD.Contracts.Common;
 using DVLD.Contracts.Drivers;
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Licenses.LicenseHistory;
 using DVLD.WinForms.Features.Persons;
-using DVLD.WinForms.Shared;
+using DVLD.WinForms.Features.Persons.Detail;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Drivers
 {
-    public class DriversPresenter : BasePresenter<IDriversView>
+    public class DriversPresenter : PagedListPresenterBase<IDriversView, DriversListResponse>
     {
-        private const int PageSize = 15;
-
         private readonly IDriversService _driversService;
-        private readonly IPesronService _personService;
-        private bool _disposed;
+        private readonly IPersonService _personService;
 
         public DriversPresenter(
             IDriversView view,
             IDriversService driversService,
-            IPesronService personService,
+            IPersonService personService,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
@@ -28,96 +28,62 @@ namespace DVLD.WinForms.Features.Drivers
             _driversService = driversService;
             _personService = personService;
 
-            View.LoadRequested += OnLoadRequested;
-            View.PageRequested += OnPageRequested;
+            View.RefreshRequested += OnRefreshRequested;
             View.ViewPersonRequested += OnViewPersonRequested;
             View.ViewLicenseHistoryRequested += OnViewLicenseHistoryRequested;
         }
 
-        private async void OnLoadRequested(object? sender, EventArgs e)
+        protected override int PageSize => 15;
+        protected override string LoadFailedFallbackMessage => "Unable to load drivers directory.";
+        protected override string EndpointErrorMessage => "Unable to reach the drivers directory endpoint.";
+
+        protected override object CaptureFilters() => (View.SearchTerm, View.SelectedFilterIndex);
+
+        protected override Task<ApiResponse<PagedList<DriversListResponse>>> FetchPageAsync(
+            int pageNumber,
+            int pageSize,
+            object? filterSnapshot,
+            CancellationToken cancellationToken)
         {
-            await LoadPageAsync(1);
+            var (searchTerm, activeFilterIndex) = ((string SearchTerm, int SelectedFilterIndex))filterSnapshot!;
+            return _driversService.GetDriversAsync(pageNumber, pageSize, searchTerm, activeFilterIndex, cancellationToken);
         }
 
-        private async void OnPageRequested(object? sender, int pageNumber)
+        private async void OnRefreshRequested(object? sender, EventArgs e)
         {
-            await LoadPageAsync(Math.Max(1, pageNumber));
-        }
-
-        private async Task LoadPageAsync(int pageNumber)
-        {
-            if (_disposed) return;
-
-            View.SetLoading(true);
             try
             {
-                var response = await _driversService.GetDriversAsync(pageNumber, PageSize);
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                {
-                    View.DisplayDrivers(response.Data.Items);
-                    View.DisplayPagination(response.Data.PageNumber, Math.Max(1, response.Data.TotalPages), response.Data.TotalCount);
-                }
-                else
-                {
-                    View.DisplayDrivers(Array.Empty<DriversListResponse>());
-                    View.DisplayPagination(1, 1, 0);
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Unable to load drivers directory.");
-                }
+                await LoadPageAsync(CurrentPage);
             }
             catch
             {
-                if (!_disposed)
-                {
-                    View.DisplayDrivers(Array.Empty<DriversListResponse>());
-                    View.DisplayPagination(1, 1, 0);
-                    View.DisplayMessage("Unable to reach the drivers directory endpoint.");
-                }
-            }
-            finally
-            {
-                if (!_disposed)
-                    View.SetLoading(false);
+                // Handled inside LoadPageAsync
             }
         }
 
         private async void OnViewPersonRequested(object? sender, int personId)
         {
-            if (_disposed || personId <= 0) return;
+            if (personId <= 0) return;
 
-            try
-            {
-                var response = await _personService.GetPerson(personId);
-                if (_disposed) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                    _navigationService.ShowDialog<PersonCardForm>(form => form.DisplayPerson(response.Data));
-                else
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Unable to load person profile.");
-            }
-            catch
-            {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to load person profile.");
-            }
+            await ShowModalFromApiAsync(
+                () => _personService.GetPerson(personId),
+                person => _navigationService.ShowDialog<PersonCardForm>(form => form.DisplayPerson(person)),
+                View.ShowError,
+                "Unable to load person profile.",
+                setLoading: View.SetLoading);
         }
 
         private void OnViewLicenseHistoryRequested(object? sender, int personId)
         {
-            if (_disposed || personId <= 0) return;
+            if (IsDisposed || personId <= 0) return;
 
-            _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(async presenter =>
-            {
-                await presenter.LoadAsync(personId);
-            });
+            _navigationService.NavigateTo<LicenseHistoryPresenter, ILicenseHistoryView>(
+                presenter => presenter.LoadAsync(personId));
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            _disposed = true;
-            View.LoadRequested -= OnLoadRequested;
-            View.PageRequested -= OnPageRequested;
+            View.RefreshRequested -= OnRefreshRequested;
             View.ViewPersonRequested -= OnViewPersonRequested;
             View.ViewLicenseHistoryRequested -= OnViewLicenseHistoryRequested;
         }

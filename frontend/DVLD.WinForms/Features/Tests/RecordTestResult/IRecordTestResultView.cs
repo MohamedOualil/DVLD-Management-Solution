@@ -1,14 +1,6 @@
-using DVLD.Contracts.Enums;
-using DVLD.Contracts.LocalLicenseApplications;
+#nullable enable
 using DVLD.Contracts.Tests;
-using DVLD.WinForms.Features.Applications.Detail;
-using DVLD.WinForms.Features.Tests.Appointments;
-using DVLD.WinForms.Shared.Enums;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Tests.RecordTestResult
 {
@@ -18,12 +10,11 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
         event EventHandler? HasChangesRequested;
         bool? Passed { get; }
         string Notes { get; }
-        void DisplayApplication(LocalApplicationResponse application);
-        void DisplayAppointment(TestAppointmentsRespond appointment,
-            TestTypeEnum type, int attempt);
+        void DisplayScreen(RecordTestResultScreenResponse screen);
         void SetRecordingAvailability(bool allowed, string message);
-        void SetSaving(bool saving);
-        void DisplayMessage(string message);
+        void SetSaving(bool isSaving);
+        void ShowSuccess(string message);
+        void ShowError(string message);
+        void ShowWarning(string message);
     }
 }
-

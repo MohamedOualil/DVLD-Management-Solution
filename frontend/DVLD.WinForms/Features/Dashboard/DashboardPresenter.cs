@@ -1,43 +1,37 @@
-using DVLD.Contracts.Enums;
+using DVLD.Contracts.Dashboard;
 using DVLD.Contracts.LocalLicenseApplications;
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Applications;
 using DVLD.WinForms.Features.Applications.Detail;
-using DVLD.WinForms.Features.Settings;
-using DVLD.WinForms.Shared;
 using DVLD.WinForms.Shared.Enums;
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Dashboard
 {
     public class DashboardPresenter : BasePresenter<IDashboardView>
     {
-        private readonly IApplicationsService _applicationsService;
-        private readonly ISettingsService _settingsService;
-        private bool _disposed;
+        private readonly IDashboardService _dashboardService;
 
         public DashboardPresenter(
             IDashboardView view,
-            IApplicationsService applicationsService,
-            ISettingsService settingsService,
+            IDashboardService dashboardService,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
         {
-            _applicationsService = applicationsService;
-            _settingsService = settingsService;
+            _dashboardService = dashboardService;
 
-            View.OnViewLoaded += View_OnViewLoaded;
-            View.OnViewAllApplicationsClicked += View_OnViewAllApplicationsClicked;
-            View.OnOpenApplicationDetailsRequested += View_OnOpenApplicationDetailsRequested;
+            View.LoadRequested += OnLoadRequested;
+            View.ViewAllApplicationsRequested += OnViewAllApplicationsRequested;
+            View.OpenApplicationDetailsRequested += OnOpenApplicationDetailsRequested;
         }
 
-        private async void View_OnViewLoaded(object? sender, EventArgs e)
+        private async void OnLoadRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
 
             string displayName = string.IsNullOrWhiteSpace(_session.Username)
                 ? "Administrator"
@@ -52,137 +46,125 @@ namespace DVLD.WinForms.Features.Dashboard
 
         private async Task LoadOverviewDataAsync()
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
 
-            View.SetLoadingState(true);
+            CancellationToken ct = ResetLoadToken();
+            View.SetLoading(true);
 
             int totalApplications = 0;
             int pendingApplications = 0;
             int completedApplications = 0;
             int cancelledApplications = 0;
-            int activeUsers = 1;
+            int activeUsers = 0;
 
             int awaitingVision = 0;
             int awaitingWritten = 0;
             int awaitingStreet = 0;
             int readyToIssue = 0;
+            double completionRatePercent = 0;
             string topLicenseClass = "—";
+            bool loadFailed = false;
+            string? loadError = null;
 
             try
             {
-                var recentTask = _applicationsService.GetAllLocalApplicationsAsync(1, 50, string.Empty, 0);
-                var pendingTask = _applicationsService.GetAllLocalApplicationsAsync(1, 1, string.Empty, (int)ApplicationStatusEnum.New);
-                var completedTask = _applicationsService.GetAllLocalApplicationsAsync(1, 1, string.Empty, (int)ApplicationStatusEnum.Completed);
-                var cancelledTask = _applicationsService.GetAllLocalApplicationsAsync(1, 1, string.Empty, (int)ApplicationStatusEnum.Cancelled);
-                var usersTask = _settingsService.GetUsersListAsync(1, 1, null, true);
+                var response = await _dashboardService.GetOverviewAsync(ct);
+                if (IsDisposed || ct.IsCancellationRequested) return;
 
-                await Task.WhenAll(recentTask, pendingTask, completedTask, cancelledTask, usersTask);
-
-                if (_disposed) return;
-
-                var recentResponse = recentTask.Result;
-                if (recentResponse.IsSuccess && recentResponse.Data != null)
+                if (response.IsSuccess && response.Data is not null)
                 {
-                    totalApplications = recentResponse.Data.TotalCount;
-                    var items = recentResponse.Data.Items ?? Array.Empty<GetAllLocalApplicationsResponse>();
-                    View.DisplayRecentApplications(items.Take(8));
+                    DashboardOverviewResponse data = response.Data;
+                    totalApplications = data.TotalApplications;
+                    pendingApplications = data.PendingApplications;
+                    completedApplications = data.CompletedApplications;
+                    cancelledApplications = data.CancelledApplications;
+                    activeUsers = data.ActiveSystemOperators;
 
-                    var activeApps = items.Where(a => a.StatusId == (int)ApplicationStatusEnum.New).ToList();
-                    awaitingVision = activeApps.Count(a => a.PassedTest == 0);
-                    awaitingWritten = activeApps.Count(a => a.PassedTest == 1);
-                    awaitingStreet = activeApps.Count(a => a.PassedTest == 2);
-                    readyToIssue = activeApps.Count(a => a.PassedTest >= 3);
+                    awaitingVision = data.AwaitingVisionCount;
+                    awaitingWritten = data.AwaitingWrittenCount;
+                    awaitingStreet = data.AwaitingStreetCount;
+                    readyToIssue = data.ReadyToIssueCount;
+                    completionRatePercent = data.CompletionRatePercent;
+                    topLicenseClass = FormatLicenseClassDisplayName(data.TopLicenseClassName);
 
-                    topLicenseClass = ExtractTopLicenseClass(items);
+                    View.DisplayRecentApplications(data.RecentApplications ?? Array.Empty<GetAllLocalApplicationsResponse>());
                 }
                 else
                 {
+                    loadFailed = true;
+                    loadError = response.GetErrorMessage("Unable to load dashboard overview.");
                     View.DisplayRecentApplications(Array.Empty<GetAllLocalApplicationsResponse>());
                 }
-
-                var pendingResponse = pendingTask.Result;
-                if (pendingResponse.IsSuccess && pendingResponse.Data != null)
-                    pendingApplications = pendingResponse.Data.TotalCount;
-
-                var completedResponse = completedTask.Result;
-                if (completedResponse.IsSuccess && completedResponse.Data != null)
-                    completedApplications = completedResponse.Data.TotalCount;
-
-                var cancelledResponse = cancelledTask.Result;
-                if (cancelledResponse.IsSuccess && cancelledResponse.Data != null)
-                    cancelledApplications = cancelledResponse.Data.TotalCount;
-
-                var usersResponse = usersTask.Result;
-                if (usersResponse.IsSuccess && usersResponse.Data != null)
-                    activeUsers = usersResponse.Data.TotalCount;
+            }
+            catch (Exception ex) when (IsCallerCancellation(ex, ct))
+            {
+                return;
             }
             catch
             {
-                if (!_disposed)
+                if (!IsDisposed && !ct.IsCancellationRequested)
+                {
+                    loadFailed = true;
+                    loadError = "Unable to reach the dashboard service.";
                     View.DisplayRecentApplications(Array.Empty<GetAllLocalApplicationsResponse>());
+                }
             }
             finally
             {
-                if (!_disposed)
+                if (!IsDisposed && !ct.IsCancellationRequested)
                 {
                     string completionRateText = totalApplications > 0
-                        ? $"{(int)Math.Round(completedApplications * 100.0 / totalApplications)}% ({completedApplications}/{totalApplications})"
+                        ? $"{(int)Math.Round(completionRatePercent)}% ({completedApplications}/{totalApplications})"
                         : "0%";
 
                     View.SetKpiMetrics(totalApplications, pendingApplications, completedApplications, activeUsers);
                     View.SetPipelineOverview(awaitingVision, awaitingWritten, awaitingStreet, readyToIssue);
                     View.SetDepartmentOverview(cancelledApplications, completionRateText, topLicenseClass);
-                    View.SetLoadingState(false);
+                    View.SetLoading(false);
+
+                    if (loadFailed && !string.IsNullOrWhiteSpace(loadError))
+                        View.ShowError(loadError);
                 }
             }
         }
 
-        private static string ExtractTopLicenseClass(IReadOnlyCollection<GetAllLocalApplicationsResponse> items)
+        private static string FormatLicenseClassDisplayName(string? className)
         {
-            var top = items
-                .Where(a => !string.IsNullOrWhiteSpace(a.DrivingClass))
-                .GroupBy(a => a.DrivingClass.Trim())
-                .OrderByDescending(g => g.Count())
-                .Select(g => g.Key)
-                .FirstOrDefault();
-
-            if (string.IsNullOrWhiteSpace(top))
+            if (string.IsNullOrWhiteSpace(className))
                 return "—";
 
+            string trimmed = className.Trim();
             const string classPrefix = "Class ";
-            if (top.StartsWith(classPrefix, StringComparison.OrdinalIgnoreCase))
+            if (trimmed.StartsWith(classPrefix, StringComparison.OrdinalIgnoreCase))
             {
-                int dashIndex = top.IndexOf(" - ", StringComparison.Ordinal);
-                if (dashIndex > 0 && dashIndex + 3 < top.Length)
-                    return top[(dashIndex + 3)..].Trim();
+                int dashIndex = trimmed.IndexOf(" - ", StringComparison.Ordinal);
+                if (dashIndex > 0 && dashIndex + 3 < trimmed.Length)
+                    return trimmed[(dashIndex + 3)..].Trim();
             }
 
-            return top;
+            return trimmed;
         }
 
-        private void View_OnViewAllApplicationsClicked(object? sender, EventArgs e)
+        private void OnViewAllApplicationsRequested(object? sender, EventArgs e)
         {
-            if (_disposed) return;
+            if (IsDisposed) return;
 
             _navigationService.NavigateTo<ApplicationsPresenter, IApplicationsView>();
         }
 
-        private void View_OnOpenApplicationDetailsRequested(object? sender, int localApplicationId)
+        private void OnOpenApplicationDetailsRequested(object? sender, int localApplicationId)
         {
-            if (_disposed || localApplicationId <= 0) return;
+            if (IsDisposed || localApplicationId <= 0) return;
 
-            _navigationService.NavigateTo<ApplicationDetailPresenter, IApplicationDetailView>(async presenter =>
-            {
-                await presenter.LoadApplicationDetails(localApplicationId, StatusMode.ViewMode);
-            });
+            _navigationService.NavigateTo<ApplicationDetailPresenter, IApplicationDetailView>(
+                presenter => presenter.LoadApplicationDetails(localApplicationId, StatusMode.ViewMode));
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            _disposed = true;
-            View.OnViewLoaded -= View_OnViewLoaded;
-            View.OnViewAllApplicationsClicked -= View_OnViewAllApplicationsClicked;
-            View.OnOpenApplicationDetailsRequested -= View_OnOpenApplicationDetailsRequested;
+            View.LoadRequested -= OnLoadRequested;
+            View.ViewAllApplicationsRequested -= OnViewAllApplicationsRequested;
+            View.OpenApplicationDetailsRequested -= OnOpenApplicationDetailsRequested;
         }
     }
 }

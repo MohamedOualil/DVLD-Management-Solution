@@ -1,9 +1,11 @@
 #nullable enable
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.WinForms.Shared.Dialogs;
 using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Events;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -14,6 +16,9 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 {
     public partial class LocalApplicationsTabControl : UserControl, ILocalApplicationsTabView
     {
+        private static readonly Image SearchIcon = Properties.Resources.icons8_search_32;
+
+        private SearchDebounceHelper _searchDebounce = null!;
         private int _displayedPage = 1;
         private int _displayedTotalPages = 1;
         private int _totalRecordCount;
@@ -25,8 +30,8 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
         public event EventHandler<int>? CancelApplicationRequested;
         public event EventHandler<int>? DeleteApplicationRequested;
         public event EventHandler<ScheduleTestEventArgs>? ScheduleTestRequested;
-        public event EventHandler<int>? IssueDrivingLicenceRequested;
-        public event EventHandler<int>? ShowLicenceRequested;
+        public event EventHandler<int>? IssueDrivingLicenseRequested;
+        public event EventHandler<int>? ViewLicenseRequested;
         public event EventHandler<int>? LicenseHistoryRequested;
 
         [Browsable(false)]
@@ -35,7 +40,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int StatusFilterId => cbStatus.SelectedIndex;
+        public int SelectedFilterIndex => cbStatus.SelectedIndex;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -59,7 +64,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool IsShowLicenceOptionEnabled { set => ShowLicence.Enabled = value; }
+        public bool IsViewLicenseOptionEnabled { set => ShowLicence.Enabled = value; }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -90,21 +95,26 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
         private void ApplyActionMenuIcons()
         {
-            txtSearch.IconLeft = Properties.Resources.icons8_search_32;
+            txtSearch.IconLeft = SearchIcon;
             txtSearch.IconLeftSize = new Size(16, 16);
             txtSearch.TextOffset = new Point(0, 0);
         }
 
         private void WireEvents()
         {
-            txtSearch.TextChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
-            cbStatus.SelectedIndexChanged += (_, _) => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            _searchDebounce = SearchDebounceHelper.Attach(
+                txtSearch,
+                () => SearchOrFilterChanged?.Invoke(this, EventArgs.Empty));
+
+            cbStatus.SelectedIndexChanged += (_, _) =>
+            {
+                _searchDebounce.CancelPending();
+                SearchOrFilterChanged?.Invoke(this, EventArgs.Empty);
+            };
             paginationFooter.PageRequested += (_, page) => PageRequested?.Invoke(this, page);
 
             LocalDataGridView.CellMouseDown += OnGridCellMouseDown;
             LocalDataGridView.CellDoubleClick += OnGridCellDoubleClick;
-            LocalDataGridView.RowsAdded += (_, _) => UpdateLoadedRecordCount();
-            LocalDataGridView.RowsRemoved += (_, _) => UpdateLoadedRecordCount();
 
             LocalAppActionMenu.Opening += OnActionMenuOpening;
             ShowApplication.Click += (_, _) => RaiseDetails(StatusMode.ViewMode);
@@ -114,30 +124,47 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             ScheduleVisionTest.Click += (_, _) => RaiseScheduleTest(TestTypeEnum.VisionTest);
             ScheduleWrittenTest.Click += (_, _) => RaiseScheduleTest(TestTypeEnum.WrittenTest);
             ScheduleStreetTest.Click += (_, _) => RaiseScheduleTest(TestTypeEnum.StreetTest);
-            IssueDrivingLicence.Click += (_, _) => RaiseIdEvent(IssueDrivingLicenceRequested);
-            ShowLicence.Click += (_, _) => RaiseValidatedIdEvent(ShowLicenceRequested);
+            IssueDrivingLicence.Click += (_, _) => RaiseIdEvent(IssueDrivingLicenseRequested);
+            ShowLicence.Click += (_, _) => RaiseValidatedIdEvent(ViewLicenseRequested);
             LicenceHistory.Click += (_, _) => RaiseValidatedIdEvent(LicenseHistoryRequested);
+
+            Disposed += (_, _) =>
+            {
+                _searchDebounce.Dispose();
+                LocalAppActionMenu.Dispose();
+            };
         }
 
-        public void DisplayLocalApplications(IEnumerable<GetAllLocalApplicationsResponse> localApplications)
+        public void DisplayItems(IEnumerable<GetAllLocalApplicationsResponse> localApplications)
         {
             lblMessage.Visible = false;
-            LocalDataGridView.Rows.Clear();
-
-            foreach (var app in localApplications)
+            LocalDataGridView.SuspendLayout();
+            try
             {
-                int rowIndex = LocalDataGridView.Rows.Add();
-                var row = LocalDataGridView.Rows[rowIndex];
-                row.Cells["LocalID"].Value = app.LocalApplicationId;
-                row.Cells["NationalNo"].Value = app.NationalNo;
-                row.Cells["FullName"].Value = app.FullName;
-                row.Cells["Status"].Value = app.StatusName;
-                row.Cells["StatusId"].Value = app.StatusId;
-                row.Cells["ApplicationDate"].Value = app.ApplicationDate;
-                row.Cells["DrivingClass"].Value = app.DrivingClass;
-                row.Cells["PassedTest"].Value = $"{app.PassedTest}/3";
-                row.Cells["PassedTestId"].Value = app.PassedTest;
+                LocalDataGridView.Rows.Clear();
+
+                foreach (var app in localApplications)
+                {
+                    int rowIndex = LocalDataGridView.Rows.Add();
+                    var row = LocalDataGridView.Rows[rowIndex];
+                    row.Cells["LocalID"].Value = app.LocalApplicationId;
+                    row.Cells["NationalNo"].Value = app.NationalNo;
+                    row.Cells["FullName"].Value = app.FullName;
+                    row.Cells["Status"].Value = app.StatusName;
+                    row.Cells["StatusId"].Value = app.StatusId;
+                    row.Cells["ApplicationDate"].Value = app.ApplicationDate;
+                    row.Cells["DrivingClass"].Value = app.DrivingClass;
+                    row.Cells["PassedTest"].Value = $"{app.PassedTest}/3";
+                    row.Cells["PassedTestId"].Value = app.PassedTest;
+                }
             }
+            finally
+            {
+                LocalDataGridView.ResumeLayout();
+            }
+
+            lblMessage.Text = "No applications found.";
+            lblMessage.Visible = LocalDataGridView.Rows.Count == 0;
         }
 
         public void DisplayPagination(int pageNumber, int totalPages, int totalCount)
@@ -153,16 +180,41 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
                 "applications");
         }
 
-        public void SetPaginationLoading(bool isLoading)
+        public void SetLoading(bool isLoading)
         {
             paginationFooter.SetLoading(isLoading);
         }
 
-        public void DisplayMessage(string message)
+        public void ShowError(string message)
         {
-            lblMessage.Text = message;
-            lblMessage.Visible = true;
+            if (LocalDataGridView.Rows.Count == 0)
+            {
+                lblMessage.Text = message;
+                lblMessage.Visible = true;
+            }
+
+            Notifier.ShowError(this, message);
         }
+
+        public bool ConfirmCancel(int localApplicationId) =>
+            ConfirmDialog.Confirm(
+                this,
+                "Cancel Application",
+                "Cancelling this application marks it as permanently cancelled and prevents further test scheduling.",
+                confirmText: "Cancel Application",
+                cancelText: "Keep Active",
+                tone: ConfirmDialogTone.Warning,
+                detailBadge: $"Local Application #{localApplicationId}");
+
+        public bool ConfirmDelete(int localApplicationId) =>
+            ConfirmDialog.Confirm(
+                this,
+                "Delete Application",
+                "This permanently deletes the local driving licence application and its filing record. This action cannot be undone.",
+                confirmText: "Delete Application",
+                cancelText: "Cancel",
+                tone: ConfirmDialogTone.Danger,
+                detailBadge: $"Local Application #{localApplicationId}");
 
         private void LoadStatusComboBox()
         {
@@ -179,23 +231,9 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             cbStatus.SelectedIndex = 0;
         }
 
-        private void UpdateLoadedRecordCount()
-        {
-            int visibleCount = LocalDataGridView.Rows.Count;
-            paginationFooter.DisplayPagination(
-                _displayedPage,
-                _displayedTotalPages,
-                Math.Max(_totalRecordCount, visibleCount),
-                visibleCount,
-                "applications");
-
-            if (visibleCount > 0)
-                lblMessage.Visible = false;
-        }
-
         private void OnGridCellMouseDown(object? sender, DataGridViewCellMouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+            if (e.Button == MouseButtons.Right && e.RowIndex >= 0 && e.RowIndex < LocalDataGridView.Rows.Count)
                 LocalDataGridView.CurrentCell = LocalDataGridView.Rows[e.RowIndex].Cells["LocalID"];
         }
 
@@ -220,6 +258,32 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             OpeningActionMenu?.Invoke(this, new ApplicationMenuEventArgs(
                 (ApplicationStatusEnum)status,
                 (PassedTestEnum)passedTestId));
+
+            NormalizeSeparatorVisibility(LocalAppActionMenu.Items);
+        }
+
+        private static void NormalizeSeparatorVisibility(ToolStripItemCollection items)
+        {
+            bool seenVisibleItem = false;
+            ToolStripSeparator? lastVisibleSeparator = null;
+
+            foreach (ToolStripItem item in items)
+            {
+                if (item is ToolStripSeparator sep)
+                {
+                    sep.Visible = seenVisibleItem && lastVisibleSeparator is null;
+                    if (sep.Visible)
+                        lastVisibleSeparator = sep;
+                }
+                else if (item.Visible)
+                {
+                    seenVisibleItem = true;
+                    lastVisibleSeparator = null;
+                }
+            }
+
+            if (lastVisibleSeparator is not null)
+                lastVisibleSeparator.Visible = false;
         }
 
         private int SelectedLocalId()
@@ -253,7 +317,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             int id = SelectedLocalId();
             if (id <= 0)
             {
-                DisplayMessage("Select a valid local driving licence application.");
+                ShowError("Select a valid local driving licence application.");
                 return;
             }
 

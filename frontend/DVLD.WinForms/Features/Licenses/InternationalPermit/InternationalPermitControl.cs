@@ -2,6 +2,7 @@
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -11,26 +12,57 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
 {
     public partial class InternationalPermitControl : UserControl, IInternationalPermitView
     {
-        public event EventHandler<int>? FindLicenseRequested;
-        public event EventHandler<GetLicenseResponse>? ViewLicenseCardRequested;
-        public event EventHandler? IssuePermitRequested;
+        public event EventHandler<string>? FindLicenseRequested;
+        public event EventHandler<GetLicenseDetailResponse>? ViewLicenseCardRequested;
+        public event EventHandler? SaveRequested;
         public event EventHandler? ResetRequested;
 
         public InternationalPermitControl()
         {
             InitializeComponent();
+            DoubleBuffered = true;
 
-            licenseLookup.LicenseSearchRequested += (_, id) => FindLicenseRequested?.Invoke(this, id);
+            licenseLookup.LicenseSearchRequested += (_, licenseIdText) => FindLicenseRequested?.Invoke(this, licenseIdText);
             licenseLookup.ViewLicenseCardRequested += (_, license) => ViewLicenseCardRequested?.Invoke(this, license);
-            pageActionFooter.PrimaryActionRequested += (_, _) => IssuePermitRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.PrimaryActionRequested += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
             pageActionFooter.SecondaryActionRequested += (_, _) => ResetRequested?.Invoke(this, EventArgs.Empty);
+            permitCard.SizeChanged += (_, _) => LayoutSummaryTiles();
+            LayoutSummaryTiles();
+        }
+
+        private void LayoutSummaryTiles()
+        {
+            if (permitCard is null || localIdBox is null || driverIdBox is null || issueDateBox is null || expiryDateBox is null)
+                return;
+
+            int innerWidth = Math.Max(180, permitCard.ClientSize.Width - 36);
+            const int gap = 10;
+            int halfWidth = (innerWidth - gap) / 2;
+
+            localIdBox.Left = 18;
+            localIdBox.Width = halfWidth;
+            driverIdBox.Left = localIdBox.Right + gap;
+            driverIdBox.Width = innerWidth - halfWidth - gap;
+
+            issueDateBox.Left = 18;
+            issueDateBox.Width = halfWidth;
+            expiryDateBox.Left = issueDateBox.Right + gap;
+            expiryDateBox.Width = innerWidth - halfWidth - gap;
         }
 
         public void SetSearching(bool isSearching) => licenseLookup.SetSearching(isSearching);
 
-        public void SetSubmitting(bool isSubmitting) => pageActionFooter.SetBusy(isSubmitting, "Issuing…");
+        public void ShowSearchError(string message) => licenseLookup.ShowSearchError(message);
 
-        public void DisplayLicense(GetLicenseResponse license) => licenseLookup.Bind(license);
+        public void ClearSearchError() => licenseLookup.ClearSearchError();
+
+        public void SetSaving(bool isSaving)
+        {
+            licenseLookup.Enabled = !isSaving;
+            pageActionFooter.SetBusy(isSaving, "Issuing…");
+        }
+
+        public void DisplayLicense(GetLicenseDetailResponse license) => licenseLookup.Bind(license);
 
         public void SetEligibility(bool eligible, string title, string description, HeaderBadgeTone tone)
         {
@@ -44,18 +76,18 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
         public void DisplayPermitSummary(
             int? localLicenseId,
             int? driverId,
-            DateTime issueDate,
-            DateTime expiryDate,
-            decimal fee,
+            DateTime? issueDate,
+            DateTime? expiryDate,
+            decimal? fee,
             string createdBy,
             int? internationalLicenseId = null)
         {
             var culture = CultureInfo.CurrentCulture;
             lblLocalLicenseId.Text = localLicenseId is > 0 ? $"#{localLicenseId}" : "—";
             lblDriverId.Text = driverId is > 0 ? $"#{driverId}" : "—";
-            lblIssueDate.Text = issueDate.ToString("dd MMM yyyy", culture);
-            lblExpirationDate.Text = expiryDate.ToString("dd MMM yyyy", culture);
-            lblApplicationFee.Text = fee.ToString("C2", culture);
+            lblIssueDate.Text = issueDate.HasValue ? issueDate.Value.ToString("dd MMM yyyy", culture) : "—";
+            lblExpirationDate.Text = expiryDate.HasValue ? expiryDate.Value.ToString("dd MMM yyyy", culture) : "—";
+            lblApplicationFee.Text = fee.HasValue ? fee.Value.ToString("C2", culture) : "—";
             lblCreatedByInline.Text = string.IsNullOrWhiteSpace(createdBy) ? "Officer: —" : $"Officer: {createdBy}";
 
             if (internationalLicenseId is > 0)
@@ -64,6 +96,9 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
                 lblPermitIdPill.FillColor = UITheme.SuccessBg;
                 lblPermitIdPill.BorderColor = UITheme.SuccessBorder;
                 lblPermitIdPill.ForeColor = UITheme.SuccessText;
+                lblPermitIdPill.DisabledState.FillColor = UITheme.SuccessBg;
+                lblPermitIdPill.DisabledState.BorderColor = UITheme.SuccessBorder;
+                lblPermitIdPill.DisabledState.ForeColor = UITheme.SuccessText;
             }
             else
             {
@@ -71,13 +106,21 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
                 lblPermitIdPill.FillColor = UITheme.InputSurface;
                 lblPermitIdPill.BorderColor = UITheme.SubtleBorder;
                 lblPermitIdPill.ForeColor = UITheme.NeutralText;
+                lblPermitIdPill.DisabledState.FillColor = UITheme.InputSurface;
+                lblPermitIdPill.DisabledState.BorderColor = UITheme.SubtleBorder;
+                lblPermitIdPill.DisabledState.ForeColor = UITheme.NeutralText;
             }
+        }
+
+        public void ResetLicenseSelection()
+        {
+            licenseLookup.Reset();
+            DisplayPermitSummary(null, null, null, null, null, "—");
         }
 
         public void ResetView()
         {
-            licenseLookup.Reset();
-            DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), 50.00m, "—");
+            ResetLicenseSelection();
             statusBanner.SetBanner(
                 "Awaiting Local License Lookup",
                 "Search for an active Class 3 (Ordinary) local driving licence to verify eligibility.",
@@ -86,7 +129,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             licenseLookup.FocusSearchInput();
         }
 
-        public void DisplayMessage(string message) =>
-            MessageBox.Show(this, message, "International Driving Permit", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        public void ShowSuccess(string message) => Notifier.ShowSuccess(this, message);
     }
 }

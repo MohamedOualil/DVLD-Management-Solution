@@ -1,59 +1,90 @@
 #nullable enable
 using DVLD.Contracts.Enums;
-using DVLD.Contracts.Persons;
 using DVLD.Contracts.Users;
-using DVLD.WinForms.Features.Persons;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Helpers;
 using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Administration.Users
 {
-    public enum UserEditorMode
+    public partial class UserEditorForm : Form, IUserEditorView
     {
-        Create,
-        EditRoleAndStatus,
-        ChangePassword
-    }
-
-    public partial class UserEditorForm : Form
-    {
-        private readonly IPesronService _personService;
+        private readonly FormErrorComponent _errors;
         private UserEditorMode _mode = UserEditorMode.Create;
-        private int _linkedPersonId;
-        private string _linkedFullName = string.Empty;
+        private bool _isSelfPasswordChange;
+        private bool _isSelfEdit;
+        private bool _isSubmitting;
 
-        public UserEditorForm(IPesronService personService)
+        public event EventHandler? LoadRequested;
+        public event EventHandler? SaveRequested;
+        public event EventHandler? CancelRequested;
+        public event EventHandler? LookupPersonRequested;
+        public event EventHandler? LookupInputChanged;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public IFormErrorDisplay Errors => _errors;
+
+        public UserEditorForm()
         {
-            _personService = personService;
             InitializeComponent();
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+
+            txtUsername.MaxLength = 50;
+            txtCurrentPassword.MaxLength = 100;
+            txtPassword.MaxLength = 100;
+            txtConfirmPassword.MaxLength = 100;
 
             cmbRole.Items.AddRange(new object[] { "Employee", "Admin" });
             cmbRole.SelectedIndex = 0;
 
-            btnFindPerson.Click += async (_, _) => await LookupPersonAsync();
-            txtPersonLookup.KeyDown += async (_, e) =>
+            _errors = new FormErrorComponent(this)
+                .UseStatusBanner(statusBanner, "Save Rejected")
+                .UseFooter(pageActionFooter, GetDefaultFooterHint)
+                .RegisterField("PersonId", txtPersonLookup)
+                .RegisterField("Username", txtUsername)
+                .RegisterField("CurrentPassword", txtCurrentPassword)
+                .RegisterField("Password", txtPassword, aliases: "NewPassword")
+                .RegisterField("ConfirmPassword", txtConfirmPassword);
+
+            Load += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
+
+            btnFindPerson.Click += (_, _) => LookupPersonRequested?.Invoke(this, EventArgs.Empty);
+            txtPersonLookup.KeyDown += (_, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
                 {
                     e.SuppressKeyPress = true;
-                    await LookupPersonAsync();
+                    LookupPersonRequested?.Invoke(this, EventArgs.Empty);
                 }
             };
+            txtPersonLookup.TextChanged += (_, _) => LookupInputChanged?.Invoke(this, EventArgs.Empty);
 
-            pageHeader.BackRequested += (_, _) => CancelAndClose();
-            pageActionFooter.SecondaryActionRequested += (_, _) => CancelAndClose();
-            pageActionFooter.PrimaryActionRequested += (_, _) => SaveAndClose();
+            KeyEventHandler submitOnEnter = (_, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && !_isSubmitting)
+                {
+                    e.SuppressKeyPress = true;
+                    SaveRequested?.Invoke(this, EventArgs.Empty);
+                }
+            };
+            txtUsername.KeyDown += submitOnEnter;
+            txtCurrentPassword.KeyDown += submitOnEnter;
+            txtPassword.KeyDown += submitOnEnter;
+            txtConfirmPassword.KeyDown += submitOnEnter;
+
+            pageHeader.BackRequested += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.SecondaryActionRequested += (_, _) => CancelRequested?.Invoke(this, EventArgs.Empty);
+            pageActionFooter.PrimaryActionRequested += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
 
             ModalDialogShellHelper.Attach(
                 this,
                 borderRadius: 13f,
-                onEscape: CancelAndClose,
+                onEscape: () => CancelRequested?.Invoke(this, EventArgs.Empty),
                 topAccentBar,
                 pageHeader,
                 statusBanner,
@@ -63,11 +94,11 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int LinkedPersonId => _linkedPersonId;
+        public string PersonLookupQuery => txtPersonLookup.Text.Trim();
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string UsernameValue => txtUsername.Text.Trim();
+        public string UsernameInput => txtUsername.Text.Trim();
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -75,249 +106,257 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool IsActiveValue => chkIsActive.Checked;
+        public bool IsActiveInput => chkIsActive.Checked;
 
-        public void ConfigureForCreate()
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string CurrentPasswordInput => txtCurrentPassword.Text;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string PasswordInput => txtPassword.Text;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string ConfirmPasswordInput => txtConfirmPassword.Text;
+
+        private string GetDefaultFooterHint() => _mode switch
         {
-            _mode = UserEditorMode.Create;
-            _linkedPersonId = 0;
-            _linkedFullName = string.Empty;
-
-            pageHeader.Configure(
-                "Create Employee User",
-                "Link an existing citizen record to a system employee or administrator login",
-                "● New Account",
-                HeaderBadgeTone.Info,
-                showBackButton: true,
-                iconText: "US");
-
-            statusBanner.SetBanner(
-                "Step 1: Link Citizen Profile",
-                "Find the citizen by Person ID or National No, then set their username, role, and initial password.",
-                HeaderBadgeTone.Info);
-
-            txtPersonLookup.Clear();
-            txtPersonLookup.Enabled = true;
-            btnFindPerson.Enabled = true;
-            lblPersonName.Text = "No citizen linked yet";
-            lblPersonMeta.Text = "Enter Person ID or National No and click Find Citizen";
-            ApplyPersonBoxTone(linked: false);
-
-            txtUsername.Clear();
-            txtUsername.Enabled = true;
-            cmbRole.Enabled = true;
-            cmbRole.SelectedIndex = 0;
-            chkIsActive.Enabled = true;
-            chkIsActive.Checked = true;
-
-            lblCurrentPassword.Visible = false;
-            txtCurrentPassword.Visible = false;
-            txtCurrentPassword.Clear();
-
-            lblPassword.Text = "INITIAL PASSWORD *";
-            lblPassword.Location = new Point(20, 174);
-            txtPassword.Location = new Point(20, 192);
-            lblConfirmPassword.Location = new Point(332, 174);
-            txtConfirmPassword.Location = new Point(332, 192);
-
-            lblPassword.Visible = true;
-            txtPassword.Visible = true;
-            txtPassword.Clear();
-            lblConfirmPassword.Visible = true;
-            txtConfirmPassword.Visible = true;
-            txtConfirmPassword.Clear();
-
-            pageActionFooter.PrimaryButtonText = "Create User";
-            pageActionFooter.SetState(true, "Link a citizen record and complete all required fields.");
-        }
-
-        public void ConfigureForEdit(UserResponse user)
-        {
-            ArgumentNullException.ThrowIfNull(user);
-
-            _mode = UserEditorMode.EditRoleAndStatus;
-            _linkedPersonId = user.PersonId;
-            _linkedFullName = user.FullName;
-
-            pageHeader.Configure(
-                $"Manage User #{user.UserId}",
-                $"Updating role permissions and access status for @{user.UserName}",
-                user.IsActive ? "● Active" : "● Inactive",
-                user.IsActive ? HeaderBadgeTone.Success : HeaderBadgeTone.Warning,
-                showBackButton: true,
-                iconText: "US");
-
-            statusBanner.SetBanner(
-                $"Editing @{user.UserName}",
-                "Admins can promote/demote Employee and Admin roles or activate/deactivate sign-in access.",
-                HeaderBadgeTone.Info);
-
-            txtPersonLookup.Text = user.PersonId.ToString();
-            txtPersonLookup.Enabled = false;
-            btnFindPerson.Enabled = false;
-            lblPersonName.Text = string.IsNullOrWhiteSpace(user.FullName) ? $"Person #{user.PersonId}" : user.FullName;
-            lblPersonMeta.Text = $"Linked Person ID #{user.PersonId}  •  User ID #{user.UserId}";
-            ApplyPersonBoxTone(linked: true);
-
-            txtUsername.Text = user.UserName;
-            txtUsername.Enabled = false;
-            cmbRole.Enabled = true;
-            cmbRole.SelectedIndex = user.Role == Role.Admin ? 1 : 0;
-            chkIsActive.Enabled = true;
-            chkIsActive.Checked = user.IsActive;
-
-            lblCurrentPassword.Visible = false;
-            txtCurrentPassword.Visible = false;
-            lblPassword.Visible = false;
-            txtPassword.Visible = false;
-            lblConfirmPassword.Visible = false;
-            txtConfirmPassword.Visible = false;
-
-            pageActionFooter.PrimaryButtonText = "Save Role & Status";
-            pageActionFooter.SetState(true, "Adjust role or active login status, then click Save Role & Status.");
-        }
-
-        public void ConfigureForChangePassword(UserResponse user)
-        {
-            ArgumentNullException.ThrowIfNull(user);
-
-            _mode = UserEditorMode.ChangePassword;
-            _linkedPersonId = user.PersonId;
-            _linkedFullName = user.FullName;
-
-            pageHeader.Configure(
-                $"Reset Password — @{user.UserName}",
-                $"Security credential update for User #{user.UserId} ({user.FullName})",
-                "● Security",
-                HeaderBadgeTone.Warning,
-                showBackButton: true,
-                iconText: "PW");
-
-            statusBanner.SetBanner(
-                "Password Update",
-                "Enter the current password and specify a new password of at least 6 characters.",
-                HeaderBadgeTone.Warning);
-
-            txtPersonLookup.Text = user.PersonId.ToString();
-            txtPersonLookup.Enabled = false;
-            btnFindPerson.Enabled = false;
-            lblPersonName.Text = string.IsNullOrWhiteSpace(user.FullName) ? $"Person #{user.PersonId}" : user.FullName;
-            lblPersonMeta.Text = $"@{user.UserName}  •  Role: {user.Role}";
-            ApplyPersonBoxTone(linked: true);
-
-            txtUsername.Text = user.UserName;
-            txtUsername.Enabled = false;
-            cmbRole.SelectedIndex = user.Role == Role.Admin ? 1 : 0;
-            cmbRole.Enabled = false;
-            chkIsActive.Checked = user.IsActive;
-            chkIsActive.Enabled = false;
-
-            lblCurrentPassword.Visible = true;
-            txtCurrentPassword.Visible = true;
-            txtCurrentPassword.Clear();
-
-            lblPassword.Text = "NEW PASSWORD *";
-            lblPassword.Location = new Point(20, 236);
-            txtPassword.Location = new Point(20, 254);
-            lblConfirmPassword.Location = new Point(332, 236);
-            txtConfirmPassword.Location = new Point(332, 254);
-
-            lblPassword.Visible = true;
-            txtPassword.Visible = true;
-            txtPassword.Clear();
-            lblConfirmPassword.Visible = true;
-            txtConfirmPassword.Visible = true;
-            txtConfirmPassword.Clear();
-
-            pageActionFooter.PrimaryButtonText = "Update Password";
-            pageActionFooter.SetState(true, "Enter current and new passwords, then click Update Password.");
-        }
-
-        public CreateUserRequest BuildCreateRequest() => new()
-        {
-            PersonId = _linkedPersonId,
-            Username = txtUsername.Text.Trim(),
-            Password = txtPassword.Text,
-            Roles = (int)SelectedRole,
-            IsActive = chkIsActive.Checked
+            UserEditorMode.Create => "Link a citizen record and complete all required fields.",
+            UserEditorMode.EditRoleAndStatus => "Adjust role or active login status, then click Save Role & Status.",
+            _ when _isSelfPasswordChange => "Enter your current password and new password, then click Update Password.",
+            _ => "Enter and confirm the new password, then click Update Password."
         };
 
-        public UpdateUserRequest BuildUpdateRequest() => new()
+        public void SetCreateMode()
         {
-            Role = SelectedRole,
-            IsActive = chkIsActive.Checked
-        };
-
-        public ChangePasswordRequest BuildChangePasswordRequest() => new()
-        {
-            CurrentPassword = txtCurrentPassword.Text,
-            NewPassword = txtPassword.Text
-        };
-
-        private async Task LookupPersonAsync()
-        {
-            string query = txtPersonLookup.Text.Trim();
-            if (string.IsNullOrWhiteSpace(query))
+            using (_errors.SuppressUpdates())
             {
-                statusBanner.SetBanner("Missing Lookup Value", "Enter a Person ID or National No to locate a citizen.", HeaderBadgeTone.Warning);
-                return;
+                _mode = UserEditorMode.Create;
+                _isSelfPasswordChange = false;
+                _isSelfEdit = false;
+
+                pageHeader.Configure(
+                    "Create Employee User",
+                    "Link an existing citizen record to a system employee or administrator login",
+                    "● New Account",
+                    HeaderBadgeTone.Info,
+                    showBackButton: true,
+                    iconText: "US");
+
+                statusBanner.SetBanner(
+                    "Step 1: Link Citizen Profile",
+                    "Find the citizen by Person ID or National No, then set their username, role, and initial password.",
+                    HeaderBadgeTone.Info);
+
+                txtPersonLookup.Clear();
+                txtPersonLookup.Enabled = true;
+                btnFindPerson.Enabled = true;
+                ClearLinkedPerson();
+
+                txtUsername.Clear();
+                txtUsername.Enabled = true;
+                cmbRole.Enabled = true;
+                cmbRole.SelectedIndex = 0;
+                chkIsActive.Enabled = true;
+                chkIsActive.Checked = true;
+
+                lblCurrentPassword.Visible = false;
+                txtCurrentPassword.Visible = false;
+                txtCurrentPassword.Clear();
+
+                lblPassword.Text = "INITIAL PASSWORD *";
+                lblPassword.Location = new Point(20, 174);
+                txtPassword.Location = new Point(20, 192);
+                lblConfirmPassword.Location = new Point(332, 174);
+                txtConfirmPassword.Location = new Point(332, 192);
+
+                lblPassword.Visible = true;
+                txtPassword.Visible = true;
+                txtPassword.Clear();
+                lblConfirmPassword.Visible = true;
+                txtConfirmPassword.Visible = true;
+                txtConfirmPassword.Clear();
+
+                pageActionFooter.PrimaryButtonText = "Create User";
+                pageActionFooter.SetState(true, "Link a citizen record and complete all required fields.");
             }
+        }
 
-            btnFindPerson.Enabled = false;
-            btnFindPerson.Text = "Searching…";
-            try
+        public void SetEditMode(UserResponse user, bool isSelf)
+        {
+            ArgumentNullException.ThrowIfNull(user);
+
+            using (_errors.SuppressUpdates())
             {
-                var response = int.TryParse(query, out int personId) && personId > 0
-                    ? await _personService.GetPerson(personId)
-                    : await _personService.GetPersonByNationalNo(query);
+                _mode = UserEditorMode.EditRoleAndStatus;
+                _isSelfPasswordChange = false;
+                _isSelfEdit = isSelf;
 
-                if (IsDisposed)
-                    return;
+                pageHeader.Configure(
+                    $"Manage User #{user.UserId}",
+                    $"Updating role permissions and access status for @{user.UserName}",
+                    user.IsActive ? "● Active" : "● Inactive",
+                    user.IsActive ? HeaderBadgeTone.Success : HeaderBadgeTone.Warning,
+                    showBackButton: true,
+                    iconText: "US");
 
-                if (response.IsSuccess && response.Data is not null)
+                if (isSelf)
                 {
-                    BindPerson(response.Data);
+                    statusBanner.SetBanner(
+                        $"Managing Own Account (@{user.UserName})",
+                        "You cannot demote or deactivate your own currently signed-in administrator account.",
+                        HeaderBadgeTone.Warning);
                 }
                 else
                 {
-                    _linkedPersonId = 0;
-                    _linkedFullName = string.Empty;
-                    lblPersonName.Text = "Citizen not found";
-                    lblPersonMeta.Text = response.Error?.AllMessages ?? $"No citizen record matched '{query}'.";
-                    ApplyPersonBoxTone(linked: false);
-                    statusBanner.SetBanner("Citizen Not Found", $"No person matched '{query}'.", HeaderBadgeTone.Danger);
+                    statusBanner.SetBanner(
+                        $"Editing @{user.UserName}",
+                        "Admins can promote/demote Employee and Admin roles or activate/deactivate sign-in access.",
+                        HeaderBadgeTone.Info);
                 }
-            }
-            catch
-            {
-                if (!IsDisposed)
-                    statusBanner.SetBanner("Lookup Failed", "Unable to reach the person service.", HeaderBadgeTone.Danger);
-            }
-            finally
-            {
-                if (!IsDisposed)
-                {
-                    btnFindPerson.Enabled = _mode == UserEditorMode.Create;
-                    btnFindPerson.Text = "Find Citizen";
-                }
+
+                txtPersonLookup.Text = user.PersonId.ToString();
+                txtPersonLookup.Enabled = false;
+                btnFindPerson.Enabled = false;
+                lblPersonName.Text = string.IsNullOrWhiteSpace(user.FullName) ? $"Person #{user.PersonId}" : user.FullName;
+                lblPersonMeta.Text = $"Linked Person ID #{user.PersonId}  •  User ID #{user.UserId}";
+                ApplyPersonBoxTone(linked: true);
+
+                txtUsername.Text = user.UserName;
+                txtUsername.Enabled = false;
+                cmbRole.SelectedIndex = user.Role == Role.Admin ? 1 : 0;
+                cmbRole.Enabled = !isSelf;
+                chkIsActive.Checked = user.IsActive;
+                chkIsActive.Enabled = !isSelf;
+
+                lblCurrentPassword.Visible = false;
+                txtCurrentPassword.Visible = false;
+                lblPassword.Visible = false;
+                txtPassword.Visible = false;
+                lblConfirmPassword.Visible = false;
+                txtConfirmPassword.Visible = false;
+
+                pageActionFooter.PrimaryButtonText = "Save Role & Status";
+                pageActionFooter.SetState(
+                    !isSelf,
+                    isSelf
+                        ? "Self role/status changes must be performed by another administrator."
+                        : "Adjust role or active login status, then click Save Role & Status.",
+                    isWarningOrError: isSelf);
             }
         }
 
-        private void BindPerson(PersonResponse person)
+        public void SetChangePasswordMode(UserResponse user, bool isSelf)
         {
-            _linkedPersonId = person.PersonId;
-            _linkedFullName = $"{person.FirstName} {person.SecondName} {person.ThirdName} {person.LastName}"
-                .Replace("  ", " ", StringComparison.Ordinal)
-                .Trim();
+            ArgumentNullException.ThrowIfNull(user);
 
-            lblPersonName.Text = string.IsNullOrWhiteSpace(_linkedFullName) ? $"Person #{person.PersonId}" : _linkedFullName;
-            lblPersonMeta.Text = $"Person ID #{person.PersonId}  •  National No: {person.NationalNo}";
+            using (_errors.SuppressUpdates())
+            {
+                _mode = UserEditorMode.ChangePassword;
+                _isSelfPasswordChange = isSelf;
+                _isSelfEdit = isSelf;
+
+                if (isSelf)
+                {
+                    pageHeader.Configure(
+                        $"Change Password — @{user.UserName}",
+                        $"Update your administrator password for User #{user.UserId} ({user.FullName})",
+                        "● Security",
+                        HeaderBadgeTone.Warning,
+                        showBackButton: true,
+                        iconText: "PW");
+
+                    statusBanner.SetBanner(
+                        "Verify Current Password",
+                        "Enter your current password before setting a new password (at least 6 characters).",
+                        HeaderBadgeTone.Warning);
+
+                    lblCurrentPassword.Text = "CURRENT PASSWORD *";
+                    txtCurrentPassword.PlaceholderText = "Enter your current password";
+                }
+                else
+                {
+                    pageHeader.Configure(
+                        $"Reset Password — @{user.UserName}",
+                        $"Overwrite password for User #{user.UserId} ({user.FullName})",
+                        "● Security",
+                        HeaderBadgeTone.Warning,
+                        showBackButton: true,
+                        iconText: "PW");
+
+                    statusBanner.SetBanner(
+                        "Admin Password Reset",
+                        "Enter a new password (at least 6 characters) to overwrite this user's password. Existing passwords cannot be viewed.",
+                        HeaderBadgeTone.Warning);
+                }
+
+                txtPersonLookup.Text = user.PersonId.ToString();
+                txtPersonLookup.Enabled = false;
+                btnFindPerson.Enabled = false;
+                lblPersonName.Text = string.IsNullOrWhiteSpace(user.FullName) ? $"Person #{user.PersonId}" : user.FullName;
+                lblPersonMeta.Text = $"@{user.UserName}  •  Role: {user.Role}";
+                ApplyPersonBoxTone(linked: true);
+
+                txtUsername.Text = user.UserName;
+                txtUsername.Enabled = false;
+                cmbRole.SelectedIndex = user.Role == Role.Admin ? 1 : 0;
+                cmbRole.Enabled = false;
+                chkIsActive.Checked = user.IsActive;
+                chkIsActive.Enabled = false;
+
+                lblCurrentPassword.Visible = isSelf;
+                txtCurrentPassword.Visible = isSelf;
+                txtCurrentPassword.Clear();
+
+                int passwordLabelY = isSelf ? 244 : 174;
+                int passwordInputY = isSelf ? 262 : 192;
+
+                lblPassword.Text = "NEW PASSWORD *";
+                lblPassword.Location = new Point(20, passwordLabelY);
+                txtPassword.Location = new Point(20, passwordInputY);
+                lblConfirmPassword.Location = new Point(332, passwordLabelY);
+                txtConfirmPassword.Location = new Point(332, passwordInputY);
+
+                lblPassword.Visible = true;
+                txtPassword.Visible = true;
+                txtPassword.Clear();
+                lblConfirmPassword.Visible = true;
+                txtConfirmPassword.Visible = true;
+                txtConfirmPassword.Clear();
+
+                pageActionFooter.PrimaryButtonText = "Update Password";
+                pageActionFooter.SetState(
+                    true,
+                    isSelf
+                        ? "Enter your current password and new password, then click Update Password."
+                        : "Enter and confirm the new password, then click Update Password.");
+            }
+        }
+
+        public void SetLookupBusy(bool isBusy)
+        {
+            btnFindPerson.Enabled = !isBusy && _mode == UserEditorMode.Create && !_isSubmitting;
+            btnFindPerson.Text = isBusy ? "Searching…" : "Find Citizen";
+        }
+
+        public void DisplayLinkedPerson(int personId, string fullName, string nationalNo)
+        {
+            lblPersonName.Text = string.IsNullOrWhiteSpace(fullName) ? $"Person #{personId}" : fullName;
+            lblPersonMeta.Text = $"Person ID #{personId}  •  National No: {nationalNo}";
             ApplyPersonBoxTone(linked: true);
+        }
 
-            statusBanner.SetBanner(
-                $"Linked: {lblPersonName.Text}",
-                "Now enter a unique employee username, choose their role (Employee or Admin), and set an initial password.",
-                HeaderBadgeTone.Success);
+        public void ClearLinkedPerson()
+        {
+            lblPersonName.Text = "No citizen linked yet";
+            lblPersonMeta.Text = "Enter Person ID or National No and click Find Citizen";
+            ApplyPersonBoxTone(linked: false);
+        }
+
+        public void SetStatusBanner(string title, string description, HeaderBadgeTone tone)
+        {
+            statusBanner.SetBanner(title, description, tone);
         }
 
         private void ApplyPersonBoxTone(bool linked)
@@ -330,61 +369,59 @@ namespace DVLD.WinForms.Features.Administration.Users
                 : Color.FromArgb(226, 232, 240);
         }
 
-        private void SaveAndClose()
+        public void SetLoading(bool isLoading)
         {
+            formCard.Enabled = !isLoading;
+            pageActionFooter.SetBusy(isLoading, "Loading…");
+        }
+
+        public void SetLoadFailed(string message)
+        {
+            formCard.Enabled = false;
+            _errors.ShowGlobalError(message);
+            _errors.ShowFeedback(message, isError: true);
+        }
+
+        public void SetSaving(bool isSaving)
+        {
+            _isSubmitting = isSaving;
+            pageHeader.Enabled = !isSaving;
+            pageActionFooter.SetBusy(isSaving, "Saving…");
+
             if (_mode == UserEditorMode.Create)
             {
-                if (_linkedPersonId <= 0)
-                {
-                    pageActionFooter.SetState(true, "Link a valid citizen record using Find Citizen first.", isWarningOrError: true);
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(txtUsername.Text))
-                {
-                    pageActionFooter.SetState(true, "Username is required.", isWarningOrError: true);
-                    return;
-                }
-
-                if (txtPassword.Text.Length < 6)
-                {
-                    pageActionFooter.SetState(true, "Password must be at least 6 characters.", isWarningOrError: true);
-                    return;
-                }
-
-                if (!string.Equals(txtPassword.Text, txtConfirmPassword.Text, StringComparison.Ordinal))
-                {
-                    pageActionFooter.SetState(true, "Password and confirmation do not match.", isWarningOrError: true);
-                    return;
-                }
+                txtPersonLookup.Enabled = !isSaving;
+                btnFindPerson.Enabled = !isSaving;
+                txtUsername.Enabled = !isSaving;
+                cmbRole.Enabled = !isSaving;
+                chkIsActive.Enabled = !isSaving;
+                txtPassword.Enabled = !isSaving;
+                txtConfirmPassword.Enabled = !isSaving;
             }
-            else if (_mode == UserEditorMode.ChangePassword)
+            else if (_mode == UserEditorMode.EditRoleAndStatus)
             {
-                if (string.IsNullOrWhiteSpace(txtCurrentPassword.Text))
-                {
-                    pageActionFooter.SetState(true, "Current password is required.", isWarningOrError: true);
-                    return;
-                }
-
-                if (txtPassword.Text.Length < 6)
-                {
-                    pageActionFooter.SetState(true, "New password must be at least 6 characters.", isWarningOrError: true);
-                    return;
-                }
-
-                if (!string.Equals(txtPassword.Text, txtConfirmPassword.Text, StringComparison.Ordinal))
-                {
-                    pageActionFooter.SetState(true, "New password and confirmation do not match.", isWarningOrError: true);
-                    return;
-                }
+                cmbRole.Enabled = !isSaving && !_isSelfEdit;
+                chkIsActive.Enabled = !isSaving && !_isSelfEdit;
             }
+            else
+            {
+                txtCurrentPassword.Enabled = !isSaving && _isSelfPasswordChange;
+                txtPassword.Enabled = !isSaving;
+                txtConfirmPassword.Enabled = !isSaving;
+            }
+        }
 
+        public void CloseWithSuccess()
+        {
             DialogResult = DialogResult.OK;
             Close();
         }
 
-        private void CancelAndClose()
+        public void CloseWithCancel()
         {
+            if (_isSubmitting)
+                return;
+
             DialogResult = DialogResult.Cancel;
             Close();
         }

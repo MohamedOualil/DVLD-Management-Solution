@@ -1,24 +1,27 @@
 #nullable enable
-using DVLD.WinForms.Features.Licenses;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using System;
-using System.Collections.Generic;
 
 namespace DVLD.WinForms.Features.Applications.InternationalLicenses
 {
-    public interface IInternationalLicensesTabView
+    public sealed record InternationalLicenseRowItem(
+        int InternationalLicenseId,
+        string FullName,
+        string NationalNo,
+        int LocalLicenseId,
+        int ApplicationId,
+        DateTime IssueDate,
+        DateTime ExpirationDate,
+        string StatusLabel,
+        int PersonId);
+
+    public interface IInternationalLicensesTabView : IPagedListView<InternationalLicenseRowItem>
     {
-        event EventHandler? SearchOrFilterChanged;
-        event EventHandler<int>? PageRequested;
         event EventHandler<int>? ViewPersonRequested;
         event EventHandler<int>? ViewLicenseRequested;
         event EventHandler<int>? ViewHistoryRequested;
 
-        string SearchTerm { get; }
-        int StatusFilterIndex { get; }
-
-        void DisplayInternationalLicenses(IEnumerable<InternationalLicenseListItemDto> items);
-        void DisplayPagination(int pageNumber, int totalPages, int totalCount);
-        void SetLoading(bool isLoading);
-        void DisplayMessage(string message);
+        int SelectedFilterIndex { get; }
     }
 }

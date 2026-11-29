@@ -1,187 +1,203 @@
+#nullable enable
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Tests;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Applications;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Tests.Appointments;
-using DVLD.WinForms.Shared;
-using DVLD.WinForms.Shared.Enums;
+using DVLD.WinForms.Shared.Validation;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Tests.RecordTestResult
 {
-    public class RecordTestResultPresenter : BasePresenter<IRecordTestResultView>
+    public class RecordTestResultPresenter : EditorPresenterBase<IRecordTestResultView>
     {
-        private readonly IApplicationsService _applicationsService;
         private readonly ITestAppointmentsService _appointmentsService;
         private readonly ITestService _testService;
+        private readonly IValidationService _validation;
         private int _localId;
         private int _appointmentId;
         private TestTypeEnum _testType;
         private bool _ready;
-        private bool _saving;
         private bool _saved;
-        private bool _disposed;
 
-        public RecordTestResultPresenter(IApplicationsService applicationsService,
-            ITestAppointmentsService appointmentsService, ITestService testService,
-            IRecordTestResultView view, AppSession session, INavigationService navigationService)
+        public RecordTestResultPresenter(
+            ITestAppointmentsService appointmentsService,
+            ITestService testService,
+            IValidationService validation,
+            IRecordTestResultView view,
+            AppSession session,
+            INavigationService navigationService)
             : base(view, session, navigationService)
         {
-            _applicationsService = applicationsService;
             _appointmentsService = appointmentsService;
             _testService = testService;
+            _validation = validation;
             View.SaveRequested += OnSaveRequested;
             View.HasChangesRequested += View_HasChangesRequested;
         }
 
         private void View_HasChangesRequested(object? sender, EventArgs e)
         {
-            _navigationService.HasChanges = true;
+            if (_ready && !_saved)
+                SetDirty(View.Passed.HasValue || !string.IsNullOrWhiteSpace(View.Notes));
         }
 
         public async Task LoadAsync(int localApplicationId, TestTypeEnum testType, int appointmentId)
         {
-            if (_disposed || _saving) return;
+            if (IsDisposed || IsSaving) return;
             _localId = localApplicationId;
             _testType = testType;
             _appointmentId = appointmentId;
 
             _ready = false;
             _saved = false;
+            SetDirty(false);
+            CancellationToken ct = ResetLoadToken();
 
             View.SetRecordingAvailability(false, "Loading appointment information…");
-            if (localApplicationId <= 0 || appointmentId <= 0 || !Enum.IsDefined(testType))
+            if (appointmentId <= 0)
             {
-                View.SetRecordingAvailability(false, "Invalid application, appointment or test type.");
+                View.SetRecordingAvailability(false, "Invalid appointment ID.");
                 return;
             }
 
             try
             {
-                var applicationTask = _applicationsService.GetApplicationDetails(localApplicationId);
-                var appointmentsTask = _appointmentsService.GetTestAppointmentsAsync(localApplicationId, testType);
-                await Task.WhenAll(applicationTask, appointmentsTask);
+                var response = await _appointmentsService.GetRecordContextAsync(appointmentId, ct);
+                if (IsDisposed || ct.IsCancellationRequested) return;
 
-                if (_disposed) return;
-                var application = await applicationTask;
-                var appointments = await appointmentsTask;
-                if (!application.IsSuccess || application.Data is null ||
-                    !appointments.IsSuccess || appointments.Data is null)
+                if (!response.IsSuccess || response.Data is null)
                 {
-                    View.SetRecordingAvailability(false, "Unable to load appointment information. Go back and try again.");
+                    string err = response.Error.ToDisplayMessage("Unable to load appointment information. Go back and try again.");
+                    View.SetRecordingAvailability(false, err);
+                    View.ShowError(err);
                     return;
                 }
 
-                var appointment = appointments.Data.FirstOrDefault(
-                                    a => a.TestAppointmentId == appointmentId);
+                RecordTestResultScreenResponse screen = response.Data;
+                _localId = screen.Application.LocalId;
+                _testType = (TestTypeEnum)screen.TestTypeId;
 
-                if (appointment is null)
-                {
-                    View.SetRecordingAvailability(false,
-                        "This appointment does not belong to the selected application and test.");
-                    return;
-                }
+                View.DisplayScreen(screen);
 
-                int attemptsCount = appointments.Data.Count;
-
-                View.DisplayApplication(application.Data);
-                View.DisplayAppointment(appointment, testType, attemptsCount);
-
-                string? restriction = null;
-                if (string.Equals(appointment.TestStatus, "Locked", StringComparison.OrdinalIgnoreCase) ||
-                    !string.Equals(appointment.TestResult, "Not Taken", StringComparison.OrdinalIgnoreCase))
-                    restriction = "A result has already been recorded for this appointment.";
-
-                else if (!string.Equals(application.Data.Status, "New", StringComparison.OrdinalIgnoreCase))
-                    restriction = "Results can only be recorded for a new application.";
-
-                _ready = restriction is null;
-                View.SetRecordingAvailability(_ready, restriction ?? "Select Pass or Fail, then save the result.");
+                _ready = screen.CanRecordResult;
+                SetDirty(false);
+                View.SetRecordingAvailability(_ready, screen.AvailabilityMessage);
+            }
+            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+            {
+                // Superseded or disposed.
+            }
+            catch (TimeoutRejectedException)
+            {
+                if (!IsDisposed)
+                    View.SetRecordingAvailability(false, "Loading timed out. Go back and try again.");
+            }
+            catch (BrokenCircuitException)
+            {
+                if (!IsDisposed)
+                    View.SetRecordingAvailability(false, "The server is temporarily unavailable. Go back and try again.");
             }
             catch (Exception)
             {
-                if (!_disposed)
+                if (!IsDisposed)
                     View.SetRecordingAvailability(false, "Unable to load appointment information. Go back and try again.");
             }
         }
 
         private async void OnSaveRequested(object? sender, EventArgs e)
         {
-            if (_disposed || !_ready || _saving || _saved) return;
-            bool? passed = View.Passed;
-            if (passed is null)
+            if (IsDisposed || !_ready || IsSaving || _saved) return;
+            var input = new RecordTestResultData(View.Passed, View.Notes);
+            if (!TryValidateMessage(_validation, input, out string errorMessage) || input.Passed is not bool passed)
             {
-                View.DisplayMessage("Select Pass or Fail before saving.");
+                View.ShowWarning(string.IsNullOrEmpty(errorMessage)
+                    ? "Select Pass or Fail before saving."
+                    : errorMessage);
                 return;
             }
             if (!_session.IsLoggedIn || _session.UserId <= 0)
             {
-                View.DisplayMessage("Please log in before recording a result.");
+                View.ShowWarning("Please log in before recording a result.");
                 return;
             }
 
             var request = new TakeTestRequest
             {
                 TestAppointmentId = _appointmentId,
-                Result = passed.Value ? TestResult.Success : TestResult.Failure,
-                Notes = string.IsNullOrWhiteSpace(View.Notes) ? null : View.Notes,
+                Result = passed ? TestResult.Success : TestResult.Failure,
+                Notes = string.IsNullOrWhiteSpace(View.Notes) ? null : View.Notes.Trim(),
             };
-            _saving = true;
-            View.SetSaving(true);
-            try
+
+            await RunSavingAsync(async () =>
             {
-                var response = await _testService.RecordTestResultAsync(request);
-                if (_disposed) return;
-                if (!response.IsSuccess)
+                try
                 {
-                    View.DisplayMessage(response.Error?.AllMessages ?? "Could not save the test result.");
-                    return;
+                    var response = await _testService.RecordTestResultAsync(request);
+                    if (IsDisposed) return;
+                    if (!response.IsSuccess)
+                    {
+                        if (response.Error is { Status: <= 0 or 408 or >= 500 })
+                        {
+                            RequireRefresh();
+                            return;
+                        }
+
+                        View.ShowError(response.Error.ToDisplayMessage("Could not save the test result."));
+                        return;
+                    }
+                    if (response.Data is null || !response.Data.IsSuccess || response.Data.Value <= 0)
+                    {
+                        RequireRefresh();
+                        return;
+                    }
+                    _saved = true;
+                    _ready = false;
+                    SetDirty(false);
+                    View.SetRecordingAvailability(false, "Test result saved.");
+                    View.ShowSuccess($"Test result #{response.Data.Value} saved successfully.");
                 }
-                if (response.Data is null || !response.Data.IsSuccess || response.Data.Value <= 0)
+                catch (TimeoutRejectedException)
                 {
-                    RequireRefresh();
-                    return;
+                    if (!IsDisposed) RequireRefresh();
                 }
-                _saved = true;
-                _ready = false;
-                _navigationService.HasChanges = false;
-                View.SetRecordingAvailability(false, "Test result saved.");
-                View.DisplayMessage($"Test result #{response.Data.Value} saved successfully.");
-            }
-            catch (Exception)
-            {
-                if (!_disposed) RequireRefresh();
-            }
-            finally
-            {
-                _saving = false;
-                if (!_disposed) View.SetSaving(false);
-            }
-            if (!_disposed && _saved) ReturnToAppointments();
+                catch (BrokenCircuitException)
+                {
+                    if (!IsDisposed) RequireRefresh();
+                }
+                catch (Exception)
+                {
+                    if (!IsDisposed) RequireRefresh();
+                }
+            }, View.SetSaving);
+
+            if (!IsDisposed && _saved) ReturnToAppointments();
         }
 
         private void RequireRefresh()
         {
             _ready = false;
-            View.SetRecordingAvailability(false,
-                "The save could not be confirmed. Go back and refresh appointments to check whether the result was saved.");
+            SetDirty(false);
+            const string msg = "The save could not be confirmed. Go back and refresh appointments to check whether the result was saved.";
+            View.SetRecordingAvailability(false, msg);
+            View.ShowWarning(msg);
         }
 
-
-        private void ReturnToAppointments() =>
-            _navigationService.NavigateTo<ListTestAppointmentsPresenter, IListTestAppointmentsView>(
-                async presenter => await presenter.LoadTestAppointementsAsync(_localId, _testType));
-
-        public override void Dispose()
+        private void ReturnToAppointments()
         {
-            _disposed = true;
+            _navigationService.HasChanges = false;
+            _navigationService.ReplaceCurrent<ListTestAppointmentsPresenter, IListTestAppointmentsView>(
+                presenter => presenter.LoadTestAppointmentsAsync(_localId, _testType));
+        }
+
+        protected override void OnDisposing()
+        {
             View.SaveRequested -= OnSaveRequested;
             View.HasChangesRequested -= View_HasChangesRequested;
-
         }
     }
 }

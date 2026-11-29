@@ -10,7 +10,7 @@ namespace DVLD.WinForms.Shared.Helpers
     public record ComboBoxItem
     {
         public int Id { get; set; }
-        public string Text { get; set; }
+        public string Text { get; set; } = string.Empty;
 
 
     }
