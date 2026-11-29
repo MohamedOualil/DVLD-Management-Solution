@@ -1,4 +1,5 @@
 using DVLD.Contracts.Common;
+using DVLD.Contracts.Enums;
 using DVLD.Contracts.Persons;
 using DVLD.Application.Abstractions;
 using DVLD.Application.Abstractions.Interfaces;
@@ -35,9 +36,10 @@ namespace DVLD.Application.Persons.GetAllPerson
 
             var query = _dbContext.Persons.AsNoTracking();
 
-            if (request.Gender.HasValue && request.Gender.Value > 0)
+            if (request.Gender.HasValue)
             {
-                query = query.Where(p => (short)p.Gender == request.Gender.Value);
+                Gender gender = request.Gender.Value;
+                query = query.Where(p => p.Gender == gender);
             }
 
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))

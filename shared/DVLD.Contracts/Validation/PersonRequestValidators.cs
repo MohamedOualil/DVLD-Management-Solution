@@ -57,7 +57,7 @@ namespace DVLD.Contracts.Validation
                 .MustBeValidDateOfBirth();
 
             RuleFor(x => x.Gender)
-                .Must(g => Enum.IsDefined(typeof(Gender), g))
+                .Must(g => g is >= byte.MinValue and <= byte.MaxValue && Enum.IsDefined((Gender)(byte)g))
                 .WithErrorCode("Person.InvalidGender")
                 .WithMessage("Please select a valid gender.");
 
@@ -154,7 +154,7 @@ namespace DVLD.Contracts.Validation
                 .MustBeValidDateOfBirth();
 
             RuleFor(x => x.Gender)
-                .Must(g => Enum.IsDefined(typeof(Gender), g))
+                .Must(g => g is >= byte.MinValue and <= byte.MaxValue && Enum.IsDefined((Gender)(byte)g))
                 .WithErrorCode("Person.InvalidGender")
                 .WithMessage("Please select a valid gender.");
 

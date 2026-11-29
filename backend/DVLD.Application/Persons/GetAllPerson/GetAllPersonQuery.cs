@@ -1,4 +1,5 @@
 using DVLD.Contracts.Common;
+using DVLD.Contracts.Enums;
 using DVLD.Contracts.Persons;
 using DVLD.Application.Abstractions;
 using DVLD.Application.Abstractions.Messaging;
@@ -15,6 +16,6 @@ namespace DVLD.Application.Persons.GetAllPerson
         public int PageNumber { get; init; } = 1;
         public int PageSize { get; init; } = 10;
         public string? SearchTerm { get; init; }
-        public short? Gender { get; init; }
+        public Gender? Gender { get; init; }
     }
 }
