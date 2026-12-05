@@ -1,6 +1,5 @@
 #nullable enable
 using DVLD.Contracts.Auth;
-using DVLD.WinForms.Shared.Validation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,9 +22,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
                 _ => string.Join(Environment.NewLine, messages.Select(m => $"• {m}"))
             };
         }
-
-        public static string GetErrorMessage(this ApiResponse? response, string fallback) =>
-            response?.Error.ToDisplayMessage(fallback) ?? fallback;
     }
 }
 

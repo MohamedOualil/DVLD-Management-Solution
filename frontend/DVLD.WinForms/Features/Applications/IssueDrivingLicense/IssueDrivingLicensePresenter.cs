@@ -1,4 +1,5 @@
 using DVLD.Contracts.Licenses;
+using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Licenses;
@@ -11,14 +12,15 @@ using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense;
 
-public class IssueDrivingLicensePresenter : EditorPresenterBase<IIssueDrivingLicenseView>
+public class IssueDrivingLicensePresenter : BasePresenter<IIssueDrivingLicenseView>
 {
     private readonly ILicensesService _licensesService;
-    private int _localApplicationId;
-    private bool _eligible;
     private readonly IApplicationsService _applicationsService;
     private readonly IPersonService _personService;
+    private int _localApplicationId;
     private int _personId;
+    private bool _eligible;
+    private bool _isSaving;
 
     public IssueDrivingLicensePresenter(IIssueDrivingLicenseView view,
         IApplicationsService applicationsService, IPersonService personService, ILicensesService licensesService,
@@ -42,7 +44,7 @@ public class IssueDrivingLicensePresenter : EditorPresenterBase<IIssueDrivingLic
 
     public async Task LoadAsync(int localApplicationId)
     {
-        if (IsDisposed || IsSaving) return;
+        if (IsDisposed || _isSaving) return;
         _eligible = false;
         _localApplicationId = 0;
         _personId = 0;
@@ -56,46 +58,35 @@ public class IssueDrivingLicensePresenter : EditorPresenterBase<IIssueDrivingLic
 
         CancellationToken ct = ResetLoadToken();
 
-        try
+        ApiResponse<IssueDrivingLicenseScreenResponse> response = await _applicationsService.GetIssueContextAsync(localApplicationId, ct);
+        if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+            return;
+
+        if (!response.IsSuccess || response.Data is null)
         {
-            var response = await _applicationsService.GetIssueContextAsync(localApplicationId, ct);
-            if (IsDisposed || ct.IsCancellationRequested) return;
-
-            if (!response.IsSuccess || response.Data is null)
-            {
-                ShowLoadError(response.Error.ToDisplayMessage("Unable to load application information. Go back and try again."));
-                return;
-            }
-
-            var data = response.Data;
-            if (data.LocalId != localApplicationId)
-            {
-                ShowLoadError("The returned details do not match the selected application.");
-                return;
-            }
-
-            _personId = data.PersonId;
-            View.DisplayApplication(data);
-
-            int passed = data.PassedTestsCount;
-            bool eligible = data.IsEligibleToIssue;
-
-            View.DisplayEligibility(eligible,
-                eligible ? "All required tests passed" : "Application is not ready for issuance",
-                $"{passed} of 3 tests completed · Status: {data.Status}");
-            _eligible = eligible;
-            _localApplicationId = localApplicationId;
-            View.SetIssueAvailability(eligible, eligible ? "Ready to issue the driving license." : "A new application and all 3 passed tests are required.");
+            ShowLoadError(response.GetErrorMessage("Unable to load application information. Go back and try again."));
+            return;
         }
-        catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+
+        var data = response.Data;
+        if (data.LocalId != localApplicationId)
         {
-            // Superseded or disposed.
+            ShowLoadError("The returned details do not match the selected application.");
+            return;
         }
-        catch (Exception)
-        {
-            if (!IsDisposed)
-                ShowLoadError("Unable to load application information. Go back and try again.");
-        }
+
+        _personId = data.PersonId;
+        View.DisplayApplication(data);
+
+        int passed = data.PassedTestsCount;
+        bool eligible = data.IsEligibleToIssue;
+
+        View.DisplayEligibility(eligible,
+            eligible ? "All required tests passed" : "Application is not ready for issuance",
+            $"{passed} of 3 tests completed · Status: {data.Status}");
+        _eligible = eligible;
+        _localApplicationId = localApplicationId;
+        View.SetIssueAvailability(eligible, eligible ? "Ready to issue the driving license." : "A new application and all 3 passed tests are required.");
     }
 
     private void ShowLoadError(string message)
@@ -106,54 +97,41 @@ public class IssueDrivingLicensePresenter : EditorPresenterBase<IIssueDrivingLic
 
     private async void OnSaveRequested(object? sender, EventArgs e)
     {
-        if (IsDisposed || IsSaving || !_eligible || _localApplicationId <= 0) return;
+        if (IsDisposed || _isSaving || !_eligible || _localApplicationId <= 0) return;
 
+        _isSaving = true;
         View.SetIssueAvailability(false, "Issuing driving license…");
-        await RunSavingAsync(async () =>
+
+        ApiResponse<int> response = await _licensesService.IssueDrivingLicenseAsync(new IssueNewLicenseRequest
         {
-            try
-            {
-                var response = await _licensesService.IssueDrivingLicenseAsync(new IssueNewLicenseRequest
-                {
-                    LocalApplicationId = _localApplicationId,
-                    Notes = View.Notes
-                });
-                if (IsDisposed) return;
-
-                if (!response.IsSuccess || response.Data <= 0)
-                {
-                    int status = response.Error?.Status ?? 0;
-                    if (status <= 0 || status == 408 || status >= 500)
-                    {
-                        _eligible = false;
-                        View.ShowWarning(
-                            "Unable to confirm issuance. Return to the applications list and verify status before retrying.");
-                    }
-                    else
-                    {
-                        View.ShowError(response.Error.ToDisplayMessage("Unable to issue the driving license."));
-                    }
-                    return;
-                }
-
-                _eligible = false;
-                SetDirty(false);
-                View.ShowSuccess($"Driving license #{response.Data} issued successfully.");
-                _navigationService.ReplaceCurrent<ApplicationsPresenter, IApplicationsView>();
-            }
-            catch (Exception)
-            {
-                if (!IsDisposed)
-                {
-                    _eligible = false;
-                    View.ShowWarning(
-                        "Unable to confirm issuance. Return to the applications list and check its status before trying again.");
-                }
-            }
+            LocalApplicationId = _localApplicationId,
+            Notes = View.Notes
         });
 
-        if (!IsDisposed)
-            View.SetIssueAvailability(_eligible, _eligible ? "Ready to issue the driving license." : "Return to the applications list to check the updated status.");
+        if (IsDisposed)
+            return;
+
+        _isSaving = false;
+
+        if (response.IsUncertain || (response.IsSuccess && response.Data <= 0))
+        {
+            _eligible = false;
+            View.ShowWarning("Unable to confirm issuance. Return to the applications list and verify status before retrying.");
+            View.SetIssueAvailability(false, "Return to the applications list to check the updated status.");
+            return;
+        }
+
+        if (!response.IsSuccess)
+        {
+            View.ShowError(response.GetErrorMessage("Unable to issue the driving license."));
+            View.SetIssueAvailability(true, "Ready to issue the driving license.");
+            return;
+        }
+
+        _eligible = false;
+        SetDirty(false);
+        View.ShowSuccess($"Driving license #{response.Data} issued successfully.");
+        _navigationService.ReplaceCurrent<ApplicationsPresenter, IApplicationsView>();
     }
 
 

@@ -17,6 +17,7 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
         private static readonly Image HistoryIcon = Properties.Resources.icons8_history_48;
 
         private readonly SearchDebounceHelper _searchDebounce;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? SearchOrFilterChanged;
         public event EventHandler<int>? PageRequested;
@@ -71,6 +72,9 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
                 _searchDebounce.Dispose();
                 IntlActionMenu.Dispose();
             };
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(intlPaginationFooter, useWaitCursor: false);
         }
 
         public void DisplayItems(IEnumerable<InternationalLicenseRowItem> items)
@@ -114,10 +118,7 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
                 "international licenses");
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            intlPaginationFooter.SetLoading(isLoading);
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowError(string message)
         {

@@ -15,8 +15,8 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
     public partial class ScheduleTestControl : UserControl, IScheduleTestView
     {
         private readonly FormErrorComponent _errors;
+        private readonly ScreenStateComponent _screenState;
         private bool _schedulingAllowed;
-        private bool _isSaving;
         private bool _suppressDirtyNotifications;
 
         public event EventHandler? SaveRequested;
@@ -50,8 +50,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageActionFooter.SetState(false, "Loading appointment details…", isWarningOrError: false);
 
             _errors = new FormErrorComponent(this)
-                .UseToastGlobalError()
-                .UseFooter(pageActionFooter, canSubmitProvider: () => _schedulingAllowed, isBusyProvider: () => _isSaving)
+                .UseStatusBanner(statusBanner, "Scheduling Error", hideOnClear: true)
                 .RegisterField("AppointmentDate", tpAppointmentDate, aliases: ["Date", "AppointmentDateUtc"]);
 
             tpAppointmentDate.ValueChanged += (_, _) =>
@@ -63,6 +62,10 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             LayoutBookingSummaryTiles();
 
             pageActionFooter.PrimaryActionRequested += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Saving…", canEnablePrimary: () => _schedulingAllowed)
+                .OnSavingChanged(isSaving => tpAppointmentDate.Enabled = !isSaving && _schedulingAllowed);
         }
 
         private void LayoutBookingSummaryTiles()
@@ -88,7 +91,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
         public void DisplayTestInfo(ScheduleTestScreenResponse testInfo)
         {
             ArgumentNullException.ThrowIfNull(testInfo);
-            _errors.ClearFieldErrors();
+            _errors.ClearErrors();
 
             pageHeader.Configure(
                 $"Schedule {testInfo.TestName}",
@@ -152,14 +155,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
                 isWarningOrError: !allowed);
         }
 
-        public void SetSaving(bool isSaving)
-        {
-            _isSaving = isSaving;
-            tpAppointmentDate.Enabled = !isSaving && _schedulingAllowed;
-            pageActionFooter.SetBusy(isSaving, "Saving…");
-            if (!isSaving)
-                pageActionFooter.PrimaryButtonEnabled = _schedulingAllowed;
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void ShowSuccess(string message)
         {

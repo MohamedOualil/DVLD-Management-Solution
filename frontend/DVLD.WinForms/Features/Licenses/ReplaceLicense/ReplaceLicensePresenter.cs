@@ -3,7 +3,6 @@ using DVLD.Contracts.Enums;
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Controls;
-using DVLD.WinForms.Shared.Validation;
 using System;
 using System.Threading.Tasks;
 
@@ -17,10 +16,10 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
         public ReplaceLicensePresenter(
             IReplaceLicenseView view,
             ILicensesService licensesService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
-            : base(view, licensesService, validation, session, navigationService)
+            : base(view, licensesService, feedback, session, navigationService)
         {
             View.ReplacementTypeChanged += OnReplacementTypeChanged;
 
@@ -99,38 +98,46 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             }
         }
 
-        protected override Task OnSaveRequestedAsync(GetLicenseDetailResponse license) =>
-            RunSubmitAsync(
-                () => LicensesService.ReplaceLicenseAsync(
-                    license.LicenseId,
-                    View.SelectedReplacementType,
-                    View.Notes),
-                response =>
-                {
-                    if (response.IsSuccess && response.Data > 0)
-                    {
-                        CanSubmit = false;
-                        View.DisplayReplacementSummary(
-                            DateTime.Today,
-                            license.LicenseId,
-                            CurrentFee(),
-                            _session.Username,
-                            response.Data,
-                            DamagedFee(),
-                            LostFee());
-                        View.SetEligibility(
-                            false,
-                            "Replacement License Issued",
-                            $"New License #{response.Data} issued and old license #{license.LicenseId} deactivated.",
-                            HeaderBadgeTone.Success);
-                        View.ShowSuccess($"Replacement license issued! New License ID: #{response.Data}");
-                    }
-                    else
-                    {
-                        View.SetEligibility(true, "Replacement Not Completed", response.Error.ToDisplayMessage("Unable to issue replacement license."), HeaderBadgeTone.Danger);
-                    }
-                },
-                () => View.SetEligibility(true, "Replacement Error", "Unable to reach the replacement endpoint. Please try again.", HeaderBadgeTone.Danger));
+        protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
+        {
+            SetSaving(true);
+            ApiResponse<int> response = await LicensesService.ReplaceLicenseAsync(
+                license.LicenseId,
+                View.SelectedReplacementType,
+                View.Notes);
+            if (IsDisposed)
+                return;
+
+            SetSaving(false);
+
+            if (response.IsNetworkError)
+            {
+                View.SetEligibility(true, "Replacement Error", "Unable to reach the replacement endpoint. Please try again.", HeaderBadgeTone.Danger);
+                return;
+            }
+
+            if (!response.IsSuccess || response.Data <= 0)
+            {
+                View.SetEligibility(true, "Replacement Not Completed", response.GetErrorMessage("Unable to issue replacement license."), HeaderBadgeTone.Danger);
+                return;
+            }
+
+            CanSubmit = false;
+            View.DisplayReplacementSummary(
+                DateTime.Today,
+                license.LicenseId,
+                CurrentFee(),
+                _session.Username,
+                response.Data,
+                DamagedFee(),
+                LostFee());
+            View.SetEligibility(
+                false,
+                "Replacement License Issued",
+                $"New License #{response.Data} issued and old license #{license.LicenseId} deactivated.",
+                HeaderBadgeTone.Success);
+            View.ShowSuccess($"Replacement license issued! New License ID: #{response.Data}");
+        }
 
         protected override void OnAfterReset()
         {

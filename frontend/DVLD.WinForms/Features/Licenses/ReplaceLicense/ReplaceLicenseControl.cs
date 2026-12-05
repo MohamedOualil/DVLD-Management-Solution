@@ -14,6 +14,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 {
     public partial class ReplaceLicenseControl : UserControl, IReplaceLicenseView
     {
+        private readonly ScreenStateComponent _screenState;
         private bool _canEditInputs;
 
         public event EventHandler<string>? FindLicenseRequested;
@@ -44,6 +45,16 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             rbDamaged.CheckedChanged += OnReasonRadioChanged;
             rbLost.CheckedChanged += OnReasonRadioChanged;
             LayoutSummaryTiles();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Issuing…")
+                .LockWhileSaving(licenseLookup)
+                .OnSavingChanged(isSaving =>
+                {
+                    rbDamaged.Enabled = !isSaving && _canEditInputs;
+                    rbLost.Enabled = !isSaving && _canEditInputs;
+                    txtNotes.Enabled = !isSaving && _canEditInputs;
+                });
         }
 
         private void LayoutSummaryTiles()
@@ -97,14 +108,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 
         public void SetSearching(bool isSearching) => licenseLookup.SetSearching(isSearching);
 
-        public void SetSaving(bool isSaving)
-        {
-            licenseLookup.Enabled = !isSaving;
-            rbDamaged.Enabled = !isSaving && _canEditInputs;
-            rbLost.Enabled = !isSaving && _canEditInputs;
-            txtNotes.Enabled = !isSaving && _canEditInputs;
-            pageActionFooter.SetBusy(isSaving, "Issuing…");
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void DisplayLicense(GetLicenseDetailResponse license) => licenseLookup.Bind(license);
 

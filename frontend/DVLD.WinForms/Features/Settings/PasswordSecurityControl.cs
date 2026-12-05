@@ -19,7 +19,6 @@ namespace DVLD.WinForms.Features.Settings
         public event EventHandler? SaveRequested;
         public event EventHandler? InputChanged;
         internal event EventHandler<SettingsBannerEventArgs>? BannerChanged;
-        public event EventHandler? BannerResetRequested;
 
         private readonly FormErrorComponent _errors;
         private readonly ToolTip _toolTip = new()
@@ -45,14 +44,8 @@ namespace DVLD.WinForms.Features.Settings
 
             _errors = SettingsSectionErrorBinder.Create(
                     this,
-                    _lblFeedback,
                     args => BannerChanged?.Invoke(this, args),
-                    () => BannerResetRequested?.Invoke(this, EventArgs.Empty),
-                    globalErrorTitle: "Password Update Failed",
-                    validationErrorTitle: "Password Validation Error",
-                    progressTitle: "Updating Password",
-                    successTitle: "Password Updated",
-                    actionVerb: "updating password")
+                    globalErrorTitle: "Password Update Failed")
                 .RegisterField("CurrentPassword", _txtCurrentPassword)
                 .RegisterField("NewPassword", _txtNewPassword, aliases: "Password")
                 .RegisterField("ConfirmPassword", _txtConfirmPassword);
@@ -109,18 +102,15 @@ namespace DVLD.WinForms.Features.Settings
         public void ClearInputs()
         {
             _suppressDirtyEvents = true;
-            using (_errors.SuppressUpdates())
+            try
             {
-                try
-                {
-                    _txtCurrentPassword.Text = string.Empty;
-                    _txtNewPassword.Text = string.Empty;
-                    _txtConfirmPassword.Text = string.Empty;
-                }
-                finally
-                {
-                    _suppressDirtyEvents = false;
-                }
+                _txtCurrentPassword.Text = string.Empty;
+                _txtNewPassword.Text = string.Empty;
+                _txtConfirmPassword.Text = string.Empty;
+            }
+            finally
+            {
+                _suppressDirtyEvents = false;
             }
 
             ResetPasswordVisibility();

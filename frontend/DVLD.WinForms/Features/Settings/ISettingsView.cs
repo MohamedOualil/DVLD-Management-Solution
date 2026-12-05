@@ -37,62 +37,29 @@ namespace DVLD.WinForms.Features.Settings
             Message = message;
             Tone = tone;
         }
-
-        public static SettingsBannerEventArgs? FromFeedback(
-            string message,
-            bool isError,
-            bool hasGlobalError,
-            string errorTitle,
-            string progressTitle,
-            string successTitle)
-        {
-            if (string.IsNullOrWhiteSpace(message))
-                return null;
-
-            if (isError)
-                return hasGlobalError ? null : new SettingsBannerEventArgs(errorTitle, message, HeaderBadgeTone.Danger);
-
-            bool isProgress = message.EndsWith("...", StringComparison.Ordinal);
-            return new SettingsBannerEventArgs(
-                isProgress ? progressTitle : successTitle,
-                message,
-                isProgress ? HeaderBadgeTone.Info : HeaderBadgeTone.Success);
-        }
     }
 
     internal static class SettingsSectionErrorBinder
     {
         public static FormErrorComponent Create(
             Control host,
-            Label feedbackLabel,
             Action<SettingsBannerEventArgs> raiseBanner,
-            Action resetBanner,
-            string globalErrorTitle,
-            string validationErrorTitle,
-            string progressTitle,
-            string successTitle,
-            string actionVerb = "saving")
+            string globalErrorTitle)
         {
-            FormErrorComponent errors = new(host, actionVerb);
-            return errors
-                .UseGlobalErrorHandler(msg => raiseBanner(
-                    new SettingsBannerEventArgs(globalErrorTitle, msg, HeaderBadgeTone.Danger)))
-                .UseFeedbackLabel(
-                    feedbackLabel,
-                    onFeedbackShown: (msg, isErr) =>
-                    {
-                        if (SettingsBannerEventArgs.FromFeedback(
-                            msg,
-                            isErr,
-                            errors.HasGlobalError,
-                            validationErrorTitle,
-                            progressTitle,
-                            successTitle) is { } args)
-                        {
-                            raiseBanner(args);
-                        }
-                    },
-                    onAllErrorsCleared: resetBanner);
+            return new FormErrorComponent(host)
+                .UseGlobalErrorSink(new SettingsBannerGlobalErrorSink(msg => raiseBanner(
+                    new SettingsBannerEventArgs(globalErrorTitle, msg, HeaderBadgeTone.Danger))));
+        }
+
+        private sealed class SettingsBannerGlobalErrorSink : IGlobalErrorSink
+        {
+            private readonly Action<string> _show;
+
+            public SettingsBannerGlobalErrorSink(Action<string> show) => _show = show;
+
+            public void Show(string message) => _show(message);
+
+            public void Clear() { }
         }
     }
 
@@ -120,6 +87,7 @@ namespace DVLD.WinForms.Features.Settings
         void SetProfileLoadFailed(string message);
         void SetProfileSaving(bool isSaving);
         void SetPasswordSaving(bool isSaving);
+        void SetStatusBanner(string title, string message, HeaderBadgeTone tone);
         string? BrowsePhotoFile(string title);
         void ShowSuccess(string message);
         void NotifyPasswordUpdatedAndReturnToSignIn();

@@ -15,6 +15,7 @@ namespace DVLD.WinForms.Features.Administration.Users
     public partial class UsersControl : UserControl, IUsersView
     {
         private bool _isAdmin;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? LoadRequested;
         public event EventHandler<int>? PageRequested;
@@ -47,6 +48,9 @@ namespace DVLD.WinForms.Features.Administration.Users
             usersGrid.CellContentClick += OnGridCellContentClick;
             usersGrid.CellDoubleClick += OnGridCellDoubleClick;
             usersGrid.CellPainting += OnCellPainting;
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationBar);
         }
 
         public void NotifyPasswordUpdatedAndReturnToSignIn()
@@ -124,11 +128,7 @@ namespace DVLD.WinForms.Features.Administration.Users
             filterBar.CountText = $"{totalCount} {(totalCount == 1 ? "user" : "users")}";
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            paginationBar.SetLoading(isLoading);
-            UseWaitCursor = isLoading;
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowSuccess(string message) => Notifier.ShowSuccess(this, message);
 

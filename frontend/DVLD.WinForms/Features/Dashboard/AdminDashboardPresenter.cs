@@ -146,15 +146,8 @@ namespace DVLD.WinForms.Features.Dashboard
                 }
 
                 string refreshToken = _session.RefreshToken;
-                try
-                {
-                    if (!string.IsNullOrWhiteSpace(refreshToken))
-                        await _authService.LogoutAsync(refreshToken);
-                }
-                catch
-                {
-                    // Always clear local session even if the logout endpoint cannot be reached.
-                }
+                if (!string.IsNullOrWhiteSpace(refreshToken))
+                    await _authService.LogoutAsync(refreshToken);
 
                 if (IsDisposed)
                     return;

@@ -2,15 +2,16 @@
 using FluentValidation;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 
-namespace DVLD.WinForms.Shared.Validation
+namespace DVLD.WinForms.Shared.Validation.Validators
 {
     public sealed record PhotoFileInput(string? FilePath, long MaxFileSizeBytes);
 
     public sealed class PhotoFileValidator : AbstractValidator<PhotoFileInput>
     {
+        public const string UnreadableOrEmptyMessage = "Selected image file could not be read.";
+
         private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
             ".png", ".jpg", ".jpeg", ".webp", ".bmp"
@@ -23,10 +24,10 @@ namespace DVLD.WinForms.Shared.Validation
             RuleFor(x => x.FilePath)
                 .Must(p => !string.IsNullOrWhiteSpace(p))
                 .WithErrorCode("Photo.UnreadableOrEmpty")
-                .WithMessage("Selected image file could not be read.")
+                .WithMessage(UnreadableOrEmptyMessage)
                 .Must(FileExistsAndNonEmpty)
                 .WithErrorCode("Photo.UnreadableOrEmpty")
-                .WithMessage("Selected image file could not be read.")
+                .WithMessage(UnreadableOrEmptyMessage)
                 .Must(IsSupportedExtension)
                 .WithErrorCode("Photo.UnsupportedFormat")
                 .WithMessage("Unsupported image format. Please choose a PNG, JPG, WEBP, or BMP file.")
@@ -36,49 +37,13 @@ namespace DVLD.WinForms.Shared.Validation
                 .OverridePropertyName("Photo");
         }
 
-        public static bool IsSupportedExtension(string? filePath)
+        private static bool IsSupportedExtension(string? filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 return false;
 
             string extension = Path.GetExtension(filePath);
             return !string.IsNullOrEmpty(extension) && SupportedExtensions.Contains(extension);
-        }
-
-        public static string GetMediaType(string? fileNameOrPath)
-        {
-            if (string.IsNullOrWhiteSpace(fileNameOrPath))
-                return "application/octet-stream";
-
-            return Path.GetExtension(fileNameOrPath).ToLowerInvariant() switch
-            {
-                ".png" => "image/png",
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".webp" => "image/webp",
-                ".bmp" => "image/bmp",
-                _ => "application/octet-stream"
-            };
-        }
-
-        public static bool IsValidImageBytes(byte[] bytes, string? extension)
-        {
-            if (string.Equals(extension, ".webp", StringComparison.OrdinalIgnoreCase))
-            {
-                return bytes.Length >= 12 &&
-                       bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F' &&
-                       bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
-            }
-
-            try
-            {
-                using var ms = new MemoryStream(bytes);
-                using var img = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
-                return img.Width > 0 && img.Height > 0;
-            }
-            catch
-            {
-                return false;
-            }
         }
 
         private static bool FileExistsAndNonEmpty(string? filePath)

@@ -81,12 +81,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
 
             _errors = new FormErrorComponent(this)
                 .UseStatusBanner(statusBanner, "Save Failed")
-                .UseFooter(
-                    pageActionFooter,
-                    () => _defaultHint,
-                    canSubmitProvider: () => _hasSelection && _isDirty,
-                    isBusyProvider: () => _isSaving,
-                    resetFooterOnClear: true)
                 .RegisterField("Title", txtFeeTitle)
                 .RegisterField("Amount", txtFeeAmount, aliases: "Fees")
                 .RegisterField("Description", txtFeeDescription);
@@ -195,32 +189,29 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 : $"Editing {item.CodeLabel} — description is system managed for application service fees.";
 
             _suppressEditorSignals = true;
-            using (_errors.SuppressUpdates())
+            try
             {
-                try
-                {
-                    btnCodePill.Text = item.CodeLabel;
-                    btnCodePill.FillColor = item.Category == FeeCategory.ApplicationService
-                        ? Color.FromArgb(240, 253, 250)
-                        : Color.FromArgb(245, 243, 255);
-                    btnCodePill.BorderColor = item.Category == FeeCategory.ApplicationService
-                        ? Color.FromArgb(153, 246, 228)
-                        : Color.FromArgb(221, 214, 254);
-                    btnCodePill.ForeColor = item.Category == FeeCategory.ApplicationService
-                        ? Color.FromArgb(15, 118, 110)
-                        : Color.FromArgb(109, 40, 217);
+                btnCodePill.Text = item.CodeLabel;
+                btnCodePill.FillColor = item.Category == FeeCategory.ApplicationService
+                    ? Color.FromArgb(240, 253, 250)
+                    : Color.FromArgb(245, 243, 255);
+                btnCodePill.BorderColor = item.Category == FeeCategory.ApplicationService
+                    ? Color.FromArgb(153, 246, 228)
+                    : Color.FromArgb(221, 214, 254);
+                btnCodePill.ForeColor = item.Category == FeeCategory.ApplicationService
+                    ? Color.FromArgb(15, 118, 110)
+                    : Color.FromArgb(109, 40, 217);
 
-                    lblCategoryValue.Text = item.CategoryLabel;
-                    lblDescriptionCaption.Text = descriptionEditable ? "DESCRIPTION" : "DESCRIPTION (SYSTEM MANAGED)";
-                    txtFeeTitle.Text = item.Title;
-                    txtFeeAmount.Text = item.Fees.ToString("0.00", CultureInfo.InvariantCulture);
-                    txtFeeDescription.Text = item.Description;
-                    txtFeeDescription.Tag = descriptionEditable;
-                }
-                finally
-                {
-                    _suppressEditorSignals = false;
-                }
+                lblCategoryValue.Text = item.CategoryLabel;
+                lblDescriptionCaption.Text = descriptionEditable ? "DESCRIPTION" : "DESCRIPTION (SYSTEM MANAGED)";
+                txtFeeTitle.Text = item.Title;
+                txtFeeAmount.Text = item.Fees.ToString("0.00", CultureInfo.InvariantCulture);
+                txtFeeDescription.Text = item.Description;
+                txtFeeDescription.Tag = descriptionEditable;
+            }
+            finally
+            {
+                _suppressEditorSignals = false;
             }
 
             SetEditorState(
@@ -236,26 +227,23 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             _defaultHint = hint;
 
             _suppressEditorSignals = true;
-            using (_errors.SuppressUpdates())
+            try
             {
-                try
-                {
-                    btnCodePill.Text = "NO SELECTION";
-                    btnCodePill.FillColor = Color.FromArgb(248, 250, 252);
-                    btnCodePill.BorderColor = Color.FromArgb(226, 232, 240);
-                    btnCodePill.ForeColor = Color.FromArgb(71, 85, 105);
+                btnCodePill.Text = "NO SELECTION";
+                btnCodePill.FillColor = Color.FromArgb(248, 250, 252);
+                btnCodePill.BorderColor = Color.FromArgb(226, 232, 240);
+                btnCodePill.ForeColor = Color.FromArgb(71, 85, 105);
 
-                    lblCategoryValue.Text = "—";
-                    lblDescriptionCaption.Text = "DESCRIPTION";
-                    txtFeeTitle.Clear();
-                    txtFeeAmount.Clear();
-                    txtFeeDescription.Clear();
-                    txtFeeDescription.Tag = false;
-                }
-                finally
-                {
-                    _suppressEditorSignals = false;
-                }
+                lblCategoryValue.Text = "—";
+                lblDescriptionCaption.Text = "DESCRIPTION";
+                txtFeeTitle.Clear();
+                txtFeeAmount.Clear();
+                txtFeeDescription.Clear();
+                txtFeeDescription.Tag = false;
+            }
+            finally
+            {
+                _suppressEditorSignals = false;
             }
 
             SetEditorState(hasSelection: false, isDirty: false, isSaving: false, hint);

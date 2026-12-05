@@ -21,6 +21,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
         private ApplicationStatusEnum _applicationStatus = ApplicationStatusEnum.New;
         private StatusMode _mode = StatusMode.ViewMode;
         private bool _isLoaded;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? EditRequested;
         public event EventHandler? CancelEditRequested;
@@ -37,6 +38,19 @@ namespace DVLD.WinForms.Features.Applications.Detail
 
             WireFooterEvents();
             ApplyModeAndStatus();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, loadingText: "Loading…", allowCancelWhileLoading: false)
+                .LockWhileLoading(pageLayout)
+                .UseWaitCursor()
+                .OnLoadingChanged(isLoading =>
+                {
+                    if (isLoading && _mode == StatusMode.EditMode)
+                        pageActionFooter.SetBusy(true, "Saving…");
+
+                    if (!isLoading)
+                        ApplyModeAndStatus();
+                });
         }
 
         private void WireFooterEvents()
@@ -140,15 +154,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
                 Notifier.ShowWarning(form, message);
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            pageLayout.Enabled = !isLoading;
-            UseWaitCursor = isLoading;
-
-            pageActionFooter.SetBusy(isLoading, _mode == StatusMode.EditMode ? "Saving…" : "Loading…");
-            if (!isLoading)
-                ApplyModeAndStatus();
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void SetLoadedState(bool isLoaded)
         {

@@ -1,7 +1,5 @@
 #nullable enable
-using DVLD.Contracts.Auth;
 using DVLD.WinForms.Shared.Infrastructure;
-using DVLD.WinForms.Shared.Validation;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +10,7 @@ namespace DVLD.WinForms.Shared.Base
     {
         private CancellationTokenSource? _loadCts;
         private bool _isModalBusy;
+        private bool _tracksDirty;
 
         protected readonly TView View;
 
@@ -32,68 +31,13 @@ namespace DVLD.WinForms.Shared.Base
             _navigationService = navigationService;
         }
 
-        protected bool TryValidate<TModel>(
-            IValidationService validation,
-            TModel model,
-            IFormErrorDisplay errorDisplay,
-            string actionVerb = "saving",
-            bool clearExistingErrors = true)
+        protected void SetDirty(bool isDirty)
         {
-            ArgumentNullException.ThrowIfNull(validation);
-            ArgumentNullException.ThrowIfNull(errorDisplay);
+            if (IsDisposed)
+                return;
 
-            if (clearExistingErrors)
-                errorDisplay.ClearErrors();
-
-            FormErrorSet errors = validation.Validate(model);
-            if (!errors.HasErrors)
-                return true;
-
-            errorDisplay.ApplyErrors(errors, actionVerb);
-            return false;
-        }
-
-        protected bool TryValidate<TModel>(
-            IValidationService validation,
-            TModel model,
-            string actionVerb = "saving",
-            bool clearExistingErrors = true)
-        {
-            if (View is not IValidatableView validatableView)
-                throw new InvalidOperationException($"{typeof(TView).Name} must implement {nameof(IValidatableView)}.");
-
-            return TryValidate(validation, model, validatableView.Errors, actionVerb, clearExistingErrors);
-        }
-
-        protected static bool TryValidateMessage<TModel>(
-            IValidationService validation,
-            TModel model,
-            out string errorMessage)
-        {
-            ArgumentNullException.ThrowIfNull(validation);
-
-            FormErrorSet errors = validation.Validate(model);
-            if (!errors.HasErrors)
-            {
-                errorMessage = string.Empty;
-                return true;
-            }
-
-            errorMessage = errors.PrimaryMessage ?? errors.FallbackMessage;
-            return false;
-        }
-
-        protected void ApplyApiError(
-            ErrorResponse? error,
-            string fallbackMessage,
-            IFormErrorDisplay? errorDisplay = null,
-            string actionVerb = "saving")
-        {
-            IFormErrorDisplay? target = errorDisplay ?? (View as IValidatableView)?.Errors;
-            if (target is null)
-                throw new InvalidOperationException($"{typeof(TView).Name} must implement {nameof(IValidatableView)} or specify {nameof(errorDisplay)}.");
-
-            ValidationErrorDispatcher.Apply(target, error, fallbackMessage, actionVerb);
+            _tracksDirty = true;
+            _navigationService.HasChanges = isDirty;
         }
 
         protected async Task RunActionAsync(Func<Task> actionAsync)
@@ -128,19 +72,15 @@ namespace DVLD.WinForms.Shared.Base
             try
             {
                 ApiResponse<TData> response = await fetchAsync();
-                if (IsDisposed)
+                if (IsDisposed || response.IsCancelled)
                     return;
 
                 setLoading?.Invoke(false);
+
                 if (response.IsSuccess && response.Data is not null)
                     showDialog(response.Data);
                 else
-                    showError(response.Error.ToDisplayMessage(fallbackError));
-            }
-            catch
-            {
-                if (!IsDisposed)
-                    showError(networkError ?? fallbackError);
+                    showError(response.GetErrorMessage(fallbackError, networkError));
             }
             finally
             {
@@ -174,13 +114,13 @@ namespace DVLD.WinForms.Shared.Base
             }
         }
 
-        protected static bool IsCallerCancellation(Exception ex, CancellationToken ct) =>
-            ex is OperationCanceledException && ct.IsCancellationRequested;
-
         public virtual void Dispose()
         {
             if (IsDisposed)
                 return;
+
+            if (_tracksDirty)
+                _navigationService.HasChanges = false;
 
             IsDisposed = true;
             CancelAndDisposeLoadToken();

@@ -156,21 +156,15 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
             await RunActionAsync(async () =>
             {
-                try
-                {
-                    var result = await _applicationsService.CancelApplication(applicationId);
-                    if (IsDisposed) return;
+                ApiResponse response = await _applicationsService.CancelApplication(applicationId);
+                if (IsDisposed) return;
 
-                    if (result.IsSuccess)
-                        await LoadPageAsync();
-                    else
-                        View.ShowError(result.Error.ToDisplayMessage("Unable to cancel the application."));
-                }
-                catch
-                {
-                    if (!IsDisposed)
-                        View.ShowError("Unable to reach the server to cancel the application.");
-                }
+                if (response.IsSuccess)
+                    await LoadPageAsync();
+                else
+                    View.ShowError(response.GetErrorMessage(
+                        "Unable to cancel the application.",
+                        "Unable to reach the server to cancel the application."));
             });
         }
 
@@ -183,21 +177,15 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
 
             await RunActionAsync(async () =>
             {
-                try
-                {
-                    var result = await _applicationsService.DeleteApplication(localId);
-                    if (IsDisposed) return;
+                ApiResponse response = await _applicationsService.DeleteApplication(localId);
+                if (IsDisposed) return;
 
-                    if (result.IsSuccess)
-                        await LoadPageAsync();
-                    else
-                        View.ShowError(result.Error.ToDisplayMessage("Unable to delete the application."));
-                }
-                catch
-                {
-                    if (!IsDisposed)
-                        View.ShowError("Unable to reach the server to delete the application.");
-                }
+                if (response.IsSuccess)
+                    await LoadPageAsync();
+                else
+                    View.ShowError(response.GetErrorMessage(
+                        "Unable to delete the application.",
+                        "Unable to reach the server to delete the application."));
             });
         }
 

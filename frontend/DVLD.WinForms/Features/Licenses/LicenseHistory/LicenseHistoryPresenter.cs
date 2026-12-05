@@ -65,15 +65,21 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
 
             try
             {
-                var response = await _driversService.GetDriverLicenseHistoryScreenAsync(
+                ApiResponse<DriverLicenseHistoryScreenResponse> response = await _driversService.GetDriverLicenseHistoryScreenAsync(
                     _personId,
                     _localPage,
                     PageSize,
                     _intlPage,
                     PageSize,
                     ct);
-                if (IsDisposed || ct.IsCancellationRequested || localVer != _localLoadVersion || intlVer != _intlLoadVersion)
+                if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || localVer != _localLoadVersion || intlVer != _intlLoadVersion)
                     return;
+
+                if (response.IsNetworkError)
+                {
+                    View.ShowError("Unable to load license history.");
+                    return;
+                }
 
                 if (!response.IsSuccess || response.Data is null)
                 {
@@ -82,7 +88,7 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                     ApplyFilterAndDisplay();
                     View.DisplayLocalPagination(1, 1, 0);
                     View.DisplayInternationalPagination(1, 1, 0);
-                    View.ShowError(response.Error.ToDisplayMessage("Unable to load driver profile and license history."));
+                    View.ShowError(response.GetErrorMessage("Unable to load driver profile and license history."));
                     return;
                 }
 
@@ -102,15 +108,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                     screen.InternationalLicenses.PageNumber,
                     Math.Max(1, screen.InternationalLicenses.TotalPages),
                     screen.InternationalLicenses.TotalCount);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch
-            {
-                if (!IsDisposed && localVer == _localLoadVersion && intlVer == _intlLoadVersion)
-                    View.ShowError("Unable to load license history.");
             }
             finally
             {
@@ -135,18 +132,20 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
 
             try
             {
-                var response = await _driversService.GetDriverLicenseHistoryScreenAsync(
+                ApiResponse<DriverLicenseHistoryScreenResponse> response = await _driversService.GetDriverLicenseHistoryScreenAsync(
                     _personId,
                     _localPage,
                     PageSize,
                     _intlPage,
                     PageSize,
                     ct);
-                if (IsDisposed || ct.IsCancellationRequested || localVer != _localLoadVersion) return;
+                if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || localVer != _localLoadVersion) return;
 
                 if (!response.IsSuccess || response.Data is null)
                 {
-                    View.ShowError(response.Error.ToDisplayMessage("Unable to load local license history page."));
+                    View.ShowError(response.GetErrorMessage(
+                        "Unable to load local license history page.",
+                        "Unable to reach the server to load local license history."));
                     return;
                 }
 
@@ -162,10 +161,12 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                         _intlPage,
                         PageSize,
                         ct);
-                    if (IsDisposed || ct.IsCancellationRequested || localVer != _localLoadVersion) return;
+                    if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || localVer != _localLoadVersion) return;
                     if (!response.IsSuccess || response.Data is null)
                     {
-                        View.ShowError(response.Error.ToDisplayMessage("Unable to load local license history page."));
+                        View.ShowError(response.GetErrorMessage(
+                            "Unable to load local license history page.",
+                            "Unable to reach the server to load local license history."));
                         return;
                     }
 
@@ -176,15 +177,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                 _localRows = MapLocalRows(local.Items);
                 ApplyFilterAndDisplay();
                 View.DisplayLocalPagination(local.PageNumber, totalPages, local.TotalCount);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch
-            {
-                if (!IsDisposed && localVer == _localLoadVersion)
-                    View.ShowError("Unable to reach the server to load local license history.");
             }
             finally
             {
@@ -204,18 +196,20 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
 
             try
             {
-                var response = await _driversService.GetDriverLicenseHistoryScreenAsync(
+                ApiResponse<DriverLicenseHistoryScreenResponse> response = await _driversService.GetDriverLicenseHistoryScreenAsync(
                     _personId,
                     _localPage,
                     PageSize,
                     _intlPage,
                     PageSize,
                     ct);
-                if (IsDisposed || ct.IsCancellationRequested || intlVer != _intlLoadVersion) return;
+                if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || intlVer != _intlLoadVersion) return;
 
                 if (!response.IsSuccess || response.Data is null)
                 {
-                    View.ShowError(response.Error.ToDisplayMessage("Unable to load international permit history page."));
+                    View.ShowError(response.GetErrorMessage(
+                        "Unable to load international permit history page.",
+                        "Unable to reach the server to load international permit history."));
                     return;
                 }
 
@@ -231,10 +225,12 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                         _intlPage,
                         PageSize,
                         ct);
-                    if (IsDisposed || ct.IsCancellationRequested || intlVer != _intlLoadVersion) return;
+                    if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || intlVer != _intlLoadVersion) return;
                     if (!response.IsSuccess || response.Data is null)
                     {
-                        View.ShowError(response.Error.ToDisplayMessage("Unable to load international permit history page."));
+                        View.ShowError(response.GetErrorMessage(
+                            "Unable to load international permit history page.",
+                            "Unable to reach the server to load international permit history."));
                         return;
                     }
 
@@ -245,15 +241,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseHistory
                 _intlRows = MapInternationalRows(intl.Items);
                 ApplyFilterAndDisplay();
                 View.DisplayInternationalPagination(intl.PageNumber, totalPages, intl.TotalCount);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch
-            {
-                if (!IsDisposed && intlVer == _intlLoadVersion)
-                    View.ShowError("Unable to reach the server to load international permit history.");
             }
             finally
             {

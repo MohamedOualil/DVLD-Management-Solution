@@ -8,7 +8,7 @@ using DVLD.WinForms.Features.Persons;
 using DVLD.WinForms.Features.Settings;
 using DVLD.WinForms.Shared;
 using DVLD.WinForms.Shared.Controls;
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Validation.Validators;
 using System;
 using System.Linq;
 using System.Threading;
@@ -20,7 +20,6 @@ namespace DVLD.WinForms.Features.Administration.Users
     {
         private readonly IPersonService _personService;
         private readonly ISettingsService _settingsService;
-        private readonly IValidationService _validation;
 
         private UserEditorMode _mode = UserEditorMode.Create;
         private int _targetUserId;
@@ -35,14 +34,13 @@ namespace DVLD.WinForms.Features.Administration.Users
             IUserEditorView view,
             IPersonService personService,
             ISettingsService settingsService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
-            : base(view, session, navigationService)
+            : base(view, feedback, session, navigationService)
         {
             _personService = personService;
             _settingsService = settingsService;
-            _validation = validation;
 
             View.LookupPersonRequested += OnLookupPersonRequested;
             View.LookupInputChanged += OnLookupInputChanged;
@@ -121,70 +119,66 @@ namespace DVLD.WinForms.Features.Administration.Users
 
             View.Errors.ClearFieldError("PersonId");
             string query = View.PersonLookupQuery;
-            if (!TryValidate(_validation, new UserPersonLookupData(query), actionVerb: "searching", clearExistingErrors: false))
+            if (!Feedback.Validate(new UserPersonLookupData(query), View.Errors, clearErrors: false))
                 return;
 
             int version = ++_lookupVersion;
             CancellationToken ct = ResetLoadToken();
             View.SetLookupBusy(true);
 
-            try
+            ApiResponse<PersonResponse> response = await LookupPersonAsync(query, ct);
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || version != _lookupVersion)
+                return;
+
+            View.SetLookupBusy(false);
+
+            if (response.IsNetworkError)
             {
-                ApiResponse<PersonResponse> response;
-                if (int.TryParse(query, out int personId) && personId > 0)
+                _linkedPersonId = 0;
+                View.ClearLinkedPerson();
+                View.SetStatusBanner("Lookup Failed", "Unable to reach the person service.", HeaderBadgeTone.Danger);
+                return;
+            }
+
+            if (!response.IsSuccess || response.Data is null)
+            {
+                _linkedPersonId = 0;
+                View.ClearLinkedPerson();
+                View.Errors.ShowFieldError("PersonId", response.GetErrorMessage($"No citizen record matched '{query}'."));
+                return;
+            }
+
+            PersonResponse person = response.Data;
+            _linkedPersonId = person.PersonId;
+
+            string fullName = string.Join(" ",
+                new[] { person.FirstName, person.SecondName, person.ThirdName, person.LastName }
+                    .Where(s => !string.IsNullOrWhiteSpace(s)));
+
+            View.DisplayLinkedPerson(person.PersonId, fullName, person.NationalNo);
+            View.SetStatusBanner(
+                $"Linked: {(string.IsNullOrWhiteSpace(fullName) ? $"Person #{person.PersonId}" : fullName)}",
+                "Now enter a unique employee username, choose their role (Employee or Admin), and set an initial password.",
+                HeaderBadgeTone.Success);
+        }
+
+        private async Task<ApiResponse<PersonResponse>> LookupPersonAsync(string query, CancellationToken ct)
+        {
+            if (int.TryParse(query, out int personId) && personId > 0)
+            {
+                ApiResponse<PersonResponse> response = await _personService.GetPerson(personId, ct);
+                if (!ct.IsCancellationRequested && !response.IsCancelled && !response.IsNetworkError &&
+                    (!response.IsSuccess || response.Data is null))
                 {
-                    response = await _personService.GetPerson(personId, ct);
-                    if (!ct.IsCancellationRequested && (!response.IsSuccess || response.Data is null))
-                    {
-                        var byNationalNo = await _personService.GetPersonByNationalNo(query, ct);
-                        if (byNationalNo.IsSuccess && byNationalNo.Data is not null)
-                            response = byNationalNo;
-                    }
-                }
-                else
-                {
-                    response = await _personService.GetPersonByNationalNo(query, ct);
+                    ApiResponse<PersonResponse> byNationalNo = await _personService.GetPersonByNationalNo(query, ct);
+                    if (byNationalNo.IsSuccess && byNationalNo.Data is not null)
+                        return byNationalNo;
                 }
 
-                if (IsDisposed || ct.IsCancellationRequested || version != _lookupVersion)
-                    return;
+                return response;
+            }
 
-                if (response.IsSuccess && response.Data is not null)
-                {
-                    PersonResponse person = response.Data;
-                    _linkedPersonId = person.PersonId;
-
-                    string fullName = string.Join(" ",
-                        new[] { person.FirstName, person.SecondName, person.ThirdName, person.LastName }
-                            .Where(s => !string.IsNullOrWhiteSpace(s)));
-
-                    View.DisplayLinkedPerson(person.PersonId, fullName, person.NationalNo);
-                    View.SetStatusBanner(
-                        $"Linked: {(string.IsNullOrWhiteSpace(fullName) ? $"Person #{person.PersonId}" : fullName)}",
-                        "Now enter a unique employee username, choose their role (Employee or Admin), and set an initial password.",
-                        HeaderBadgeTone.Success);
-                }
-                else
-                {
-                    _linkedPersonId = 0;
-                    View.ClearLinkedPerson();
-                    View.Errors.ShowFieldError("PersonId", response.Error.ToDisplayMessage($"No citizen record matched '{query}'."));
-                }
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch
-            {
-                if (!IsDisposed && version == _lookupVersion)
-                    View.SetStatusBanner("Lookup Failed", "Unable to reach the person service.", HeaderBadgeTone.Danger);
-            }
-            finally
-            {
-                if (!IsDisposed && version == _lookupVersion)
-                    View.SetLookupBusy(false);
-            }
+            return await _personService.GetPersonByNationalNo(query, ct);
         }
 
         protected override async Task OnSaveRequestedAsync()
@@ -215,7 +209,7 @@ namespace DVLD.WinForms.Features.Administration.Users
                 View.PasswordInput,
                 View.ConfirmPasswordInput);
 
-            if (!TryValidate(_validation, input))
+            if (!Feedback.Validate(input, View.Errors))
                 return;
 
             string username = input.Username;
@@ -228,23 +222,29 @@ namespace DVLD.WinForms.Features.Administration.Users
                 IsActive = input.IsActive
             };
 
-            await RunSaveAsync(
-                () => _settingsService.CreateUserAsync(request),
-                isValidResult: createdId => createdId > 0,
-                onSuccess: createdId =>
-                {
-                    CreatedUserId = createdId;
-                    SavedUsername = username;
-                },
-                savingMessage: "Creating user account...",
-                fallbackError: "Unable to create user account.",
-                networkError: "Unable to reach the server. Please try again.");
+            SetSaving(true);
+            ApiResponse<int> response = await _settingsService.CreateUserAsync(request);
+            if (IsDisposed)
+                return;
+
+            if (!response.IsSuccess || response.Data <= 0)
+            {
+                SetSaving(false);
+                Feedback.ShowApiError(response, View.Errors,
+                    "Unable to create user account.",
+                    "Unable to reach the server. Please try again.");
+                return;
+            }
+
+            CreatedUserId = response.Data;
+            SavedUsername = username;
+            View.CloseWithSuccess();
         }
 
         private async Task SaveEditAsync()
         {
             var input = new UserEditorEditData(View.SelectedRole, View.IsActiveInput, _isSelfEdit);
-            if (!TryValidate(_validation, input))
+            if (!Feedback.Validate(input, View.Errors))
                 return;
 
             if (input.SelectedRole == _originalRole && input.IsActive == _originalIsActive)
@@ -259,11 +259,21 @@ namespace DVLD.WinForms.Features.Administration.Users
                 IsActive = input.IsActive
             };
 
-            await RunSaveAsync(
-                () => _settingsService.UpdateUserAsync(_targetUserId, request),
-                savingMessage: "Updating user permissions...",
-                fallbackError: "Unable to update user permissions.",
-                networkError: "Unable to reach the server. Please try again.");
+            SetSaving(true);
+            ApiResponse<object> response = await _settingsService.UpdateUserAsync(_targetUserId, request);
+            if (IsDisposed)
+                return;
+
+            if (!response.IsSuccess)
+            {
+                SetSaving(false);
+                Feedback.ShowApiError(response, View.Errors,
+                    "Unable to update user permissions.",
+                    "Unable to reach the server. Please try again.");
+                return;
+            }
+
+            View.CloseWithSuccess();
         }
 
         private async Task SavePasswordAsync()
@@ -274,7 +284,7 @@ namespace DVLD.WinForms.Features.Administration.Users
                 View.ConfirmPasswordInput,
                 RequireCurrentPassword: _isSelfPasswordChange);
 
-            if (!TryValidate(_validation, input))
+            if (!Feedback.Validate(input, View.Errors))
                 return;
 
             var request = new ChangePasswordRequest
@@ -283,11 +293,21 @@ namespace DVLD.WinForms.Features.Administration.Users
                 NewPassword = input.NewPassword
             };
 
-            await RunSaveAsync(
-                () => _settingsService.ChangePasswordAsync(_targetUserId, request),
-                savingMessage: "Updating password...",
-                fallbackError: "Unable to update user password.",
-                networkError: "Unable to reach the server. Please try again.");
+            SetSaving(true);
+            ApiResponse<object> response = await _settingsService.ChangePasswordAsync(_targetUserId, request);
+            if (IsDisposed)
+                return;
+
+            if (!response.IsSuccess)
+            {
+                SetSaving(false);
+                Feedback.ShowApiError(response, View.Errors,
+                    "Unable to update user password.",
+                    "Unable to reach the server. Please try again.");
+                return;
+            }
+
+            View.CloseWithSuccess();
         }
 
         protected override void OnEditorDisposing()

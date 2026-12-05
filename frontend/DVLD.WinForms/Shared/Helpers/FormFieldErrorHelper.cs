@@ -1,5 +1,4 @@
 #nullable enable
-using DVLD.WinForms.Shared.Validation;
 using Guna.UI2.WinForms;
 using System;
 using System.Collections.Generic;
@@ -40,19 +39,8 @@ namespace DVLD.WinForms.Shared.Helpers
             InitialDelay = 250,
             ReshowDelay = 100
         };
-        private readonly Action<int>? _onRemainingErrorsChanged;
         private int _activeErrorCount;
         private bool _disposed;
-
-        public FormFieldErrorHelper(Action<int>? onRemainingErrorsChanged = null)
-        {
-            _onRemainingErrorsChanged = onRemainingErrorsChanged;
-        }
-
-        public int ErrorCount => _activeErrorCount;
-
-        public static string FormatRemainingMessage(int remainingCount, string actionVerb = "saving") =>
-            FormErrorSet.FormatRemainingMessage(remainingCount, actionVerb);
 
         public bool HasField(string fieldKey) =>
             !string.IsNullOrWhiteSpace(fieldKey) && _fields.ContainsKey(fieldKey);
@@ -143,7 +131,7 @@ namespace DVLD.WinForms.Shared.Helpers
         {
             if (fieldErrors is null || fieldErrors.Count == 0)
             {
-                ClearAllCore(notify: false);
+                ClearAllCore();
                 return 0;
             }
 
@@ -151,7 +139,7 @@ namespace DVLD.WinForms.Shared.Helpers
             int applied = 0;
             try
             {
-                ClearAllCore(notify: false, suspendParents: false);
+                ClearAllCore(suspendParents: false);
 
                 foreach ((string key, string message) in fieldErrors)
                 {
@@ -188,15 +176,14 @@ namespace DVLD.WinForms.Shared.Helpers
                 return;
 
             ClearEntry(entry);
-            _onRemainingErrorsChanged?.Invoke(_activeErrorCount);
         }
 
         public void ClearAll()
         {
-            ClearAllCore(notify: true);
+            ClearAllCore();
         }
 
-        private void ClearAllCore(bool notify, bool suspendParents = true)
+        private void ClearAllCore(bool suspendParents = true)
         {
             if (_activeErrorCount == 0)
                 return;
@@ -204,25 +191,18 @@ namespace DVLD.WinForms.Shared.Helpers
             List<Control>? suspendedParents = suspendParents && _activeErrorCount > 1
                 ? SuspendDistinctParents()
                 : null;
-            bool hadErrors = false;
             try
             {
                 foreach (FieldEntry entry in _entries)
                 {
                     if (entry.HasError)
-                    {
-                        hadErrors = true;
                         ClearEntry(entry);
-                    }
                 }
             }
             finally
             {
                 ResumeDistinctParents(suspendedParents);
             }
-
-            if (notify && hadErrors)
-                _onRemainingErrorsChanged?.Invoke(0);
         }
 
         private void ClearEntry(FieldEntry entry)
@@ -289,9 +269,6 @@ namespace DVLD.WinForms.Shared.Helpers
                 case Guna2ComboBox cmb:
                     cmb.SelectedIndexChanged += clearHandler;
                     return () => cmb.SelectedIndexChanged -= clearHandler;
-                case TextBoxBase tbBase:
-                    tbBase.TextChanged += clearHandler;
-                    return () => tbBase.TextChanged -= clearHandler;
                 default:
                     return static () => { };
             }

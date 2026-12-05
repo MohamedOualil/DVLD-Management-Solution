@@ -76,66 +76,55 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             int version = ++_loadVersion;
             CancellationToken ct = ResetLoadToken();
             View.SetSchedulingAvailability(false, "Loading appointment information…");
-            try
+
+            ApiResponse<Contracts.Tests.ListTestAppointmentsScreenResponse> response =
+                await _testAppointmentsService.GetListScreenAsync(localApplicationId, testTypeEnum, ct);
+
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || version != _loadVersion)
+                return;
+
+            if (!response.IsSuccess || response.Data is null)
             {
-                var response = await _testAppointmentsService.GetListScreenAsync(localApplicationId, testTypeEnum, ct);
-                if (IsDisposed || ct.IsCancellationRequested || version != _loadVersion) return;
-
-                if (!response.IsSuccess || response.Data is null)
-                {
-                    _logger.LogWarning("Incomplete appointment page response. LocalApplicationId={LocalApplicationId}", localApplicationId);
-                    _appointmentsById.Clear();
-                    View.DisplayTestAppointments(Array.Empty<TestAppointmentRowItem>());
-                    View.SetSchedulingAvailability(false, response.Error.ToDisplayMessage("Unable to load appointment information. Go back and try again."));
-                    return;
-                }
-
-                var screen = response.Data;
-                bool isApplicationCancelled = string.Equals(screen.Application.Status?.Trim(), "Cancelled", StringComparison.OrdinalIgnoreCase);
-
-                var rows = screen.Appointments
-                    .OrderBy(a => a.AppointmentDate)
-                    .Select(a =>
-                    {
-                        string statusLabel = a.TestStatus == "Locked" ? "Completed" : "Scheduled";
-                        string resultLabel = a.TestResult switch
-                        {
-                            "Success" => "Passed",
-                            "Failure" => "Failed",
-                            "Not Taken" => "Not taken",
-                            _ => a.TestResult
-                        };
-                        DateTime localDate = DateTime.SpecifyKind(a.AppointmentDate, DateTimeKind.Utc).ToLocalTime();
-                        bool canRecord = !isApplicationCancelled && statusLabel == "Scheduled";
-                        return new TestAppointmentRowItem(a.TestAppointmentId, localDate, statusLabel, a.PaidFees, resultLabel, canRecord);
-                    })
-                    .ToList();
-
+                _logger.LogWarning("Failed to load appointments. LocalApplicationId={LocalApplicationId}", localApplicationId);
                 _appointmentsById.Clear();
-                foreach (var row in rows)
-                    _appointmentsById[row.TestAppointmentId] = row;
-
-                View.DisplayApplication(screen.Application, testTypeEnum);
-                View.DisplayProgress(screen.Roadmap);
-                View.DisplayTestAppointments(rows);
-
-                _canSchedule = screen.CanScheduleNewAppointment;
-                View.SetSchedulingAvailability(_canSchedule, screen.SchedulingStatusMessage);
+                View.DisplayTestAppointments(Array.Empty<TestAppointmentRowItem>());
+                View.SetSchedulingAvailability(false, response.GetErrorMessage(
+                    "Unable to load appointment information. Go back and try again.",
+                    "Unable to load appointments. Go back and try again."));
+                return;
             }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to load appointments. LocalApplicationId={LocalApplicationId}", localApplicationId);
-                if (!IsDisposed && version == _loadVersion)
+
+            var screen = response.Data;
+            bool isApplicationCancelled = string.Equals(screen.Application.Status?.Trim(), "Cancelled", StringComparison.OrdinalIgnoreCase);
+
+            var rows = screen.Appointments
+                .OrderBy(a => a.AppointmentDate)
+                .Select(a =>
                 {
-                    _appointmentsById.Clear();
-                    View.DisplayTestAppointments(Array.Empty<TestAppointmentRowItem>());
-                    View.SetSchedulingAvailability(false, "Unable to load appointments. Go back and try again.");
-                }
-            }
+                    string statusLabel = a.TestStatus == "Locked" ? "Completed" : "Scheduled";
+                    string resultLabel = a.TestResult switch
+                    {
+                        "Success" => "Passed",
+                        "Failure" => "Failed",
+                        "Not Taken" => "Not taken",
+                        _ => a.TestResult
+                    };
+                    DateTime localDate = DateTime.SpecifyKind(a.AppointmentDate, DateTimeKind.Utc).ToLocalTime();
+                    bool canRecord = !isApplicationCancelled && statusLabel == "Scheduled";
+                    return new TestAppointmentRowItem(a.TestAppointmentId, localDate, statusLabel, a.PaidFees, resultLabel, canRecord);
+                })
+                .ToList();
+
+            _appointmentsById.Clear();
+            foreach (var row in rows)
+                _appointmentsById[row.TestAppointmentId] = row;
+
+            View.DisplayApplication(screen.Application, testTypeEnum);
+            View.DisplayProgress(screen.Roadmap);
+            View.DisplayTestAppointments(rows);
+
+            _canSchedule = screen.CanScheduleNewAppointment;
+            View.SetSchedulingAvailability(_canSchedule, screen.SchedulingStatusMessage);
         }
 
         private static string GetTestDisplayName(TestTypeEnum testType) => testType switch

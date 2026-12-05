@@ -3,6 +3,7 @@ using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Contracts.Tests;
 using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Helpers;
 using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.ComponentModel;
@@ -13,6 +14,7 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
 {
     public partial class RecordTestResultControl : UserControl, IRecordTestResultView
     {
+        private readonly ScreenStateComponent _screenState;
         private bool _canRecord;
         private bool _suppressDirtyNotifications;
 
@@ -40,6 +42,26 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             detailsCard.SizeChanged += (_, _) => LayoutDetailSummaryTiles();
             LayoutOutcomeOptionBoxes();
             LayoutDetailSummaryTiles();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Saving…")
+                .OnSavingChanged(isSaving =>
+                {
+                    PassRadioButton.Enabled = _canRecord && !isSaving;
+                    FailRadioButton.Enabled = _canRecord && !isSaving;
+                    NotesTextBox.Enabled = _canRecord && !isSaving;
+
+                    if (!isSaving)
+                    {
+                        bool isLoading = !_canRecord && statusBanner.Description.StartsWith("Loading", StringComparison.OrdinalIgnoreCase);
+                        pageActionFooter.SetState(
+                            _canRecord,
+                            _canRecord
+                                ? "Select Pass or Fail, add optional notes, then save the test result."
+                                : statusBanner.Description,
+                            isWarningOrError: !_canRecord && !isLoading);
+                    }
+                });
 
             SetRecordingAvailability(false, "Loading appointment information…");
         }
@@ -146,24 +168,7 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             SetSaving(false);
         }
 
-        public void SetSaving(bool isSaving)
-        {
-            PassRadioButton.Enabled = _canRecord && !isSaving;
-            FailRadioButton.Enabled = _canRecord && !isSaving;
-            NotesTextBox.Enabled = _canRecord && !isSaving;
-
-            pageActionFooter.SetBusy(isSaving, "Saving…");
-            if (!isSaving)
-            {
-                bool isLoading = !_canRecord && statusBanner.Description.StartsWith("Loading", StringComparison.OrdinalIgnoreCase);
-                pageActionFooter.SetState(
-                    _canRecord,
-                    _canRecord
-                        ? "Select Pass or Fail, add optional notes, then save the test result."
-                        : statusBanner.Description,
-                    isWarningOrError: !_canRecord && !isLoading);
-            }
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void ShowSuccess(string message)
         {

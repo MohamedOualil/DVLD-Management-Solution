@@ -15,9 +15,9 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
     public partial class DetainReleaseLicenseControl : UserControl, IDetainReleaseLicenseView
     {
         private readonly FormErrorComponent _errors;
+        private readonly ScreenStateComponent _screenState;
         private bool _canEditInputs;
         private bool _isReleaseMode;
-        private bool _isSaving;
 
         public event EventHandler<string>? FindLicenseRequested;
         public event EventHandler<GetLicenseDetailResponse>? ViewLicenseCardRequested;
@@ -47,10 +47,19 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
 
             _errors = new FormErrorComponent(this)
                 .UseStatusBanner(statusBanner, "Operation Failed")
-                .UseFooter(pageActionFooter, canSubmitProvider: () => _canEditInputs, isBusyProvider: () => _isSaving)
                 .RegisterFields(
                     ("FineFees", txtFineAmount),
                     ("Notes", txtReasonNotes));
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Processing…")
+                .LockWhileSaving(licenseLookup)
+                .OnSavingChanged(isSaving =>
+                {
+                    txtFineAmount.Enabled = !isSaving && _canEditInputs && !_isReleaseMode;
+                    txtReasonNotes.Enabled = !isSaving && _canEditInputs;
+                });
+
             LayoutSummaryTiles();
         }
 
@@ -75,14 +84,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
 
         public void ClearSearchError() => licenseLookup.ClearSearchError();
 
-        public void SetSaving(bool isSaving)
-        {
-            _isSaving = isSaving;
-            licenseLookup.Enabled = !isSaving;
-            txtFineAmount.Enabled = !isSaving && _canEditInputs && !_isReleaseMode;
-            txtReasonNotes.Enabled = !isSaving && _canEditInputs;
-            pageActionFooter.SetBusy(isSaving, "Processing…");
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void DisplayLicense(GetLicenseDetailResponse license) => licenseLookup.Bind(license);
 

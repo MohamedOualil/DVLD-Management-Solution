@@ -14,6 +14,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
         private const string DefaultFooterHint = "Fields marked with * are required to save a citizen record.";
 
         private readonly FormErrorComponent _errors;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? LoadRequested;
         public event EventHandler? SaveRequested;
@@ -35,7 +36,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
 
             _errors = new FormErrorComponent(this)
                 .UseGlobalErrorPanel(pnlGlobalError, lblGlobalErrorText, globalErrorToolTip)
-                .UseFooter(pageActionFooter, () => DefaultFooterHint)
                 .RegisterFields(
                     (nameof(PersonEditorData.FirstName), txtFirstName),
                     (nameof(PersonEditorData.SecondName), txtSecondName),
@@ -49,6 +49,16 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
                     (nameof(PersonEditorData.City), txtCity),
                     (nameof(PersonEditorData.Street), txtStreet))
                 .RegisterField("Photo", photoFrame, lblPhotoError);
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(
+                    pageActionFooter,
+                    loadingText: "Loading...",
+                    savingText: "Saving...",
+                    loadingHint: "Loading citizen profile...",
+                    allowCancelWhileLoading: true)
+                .LockWhileLoading(formCard)
+                .LockWhileSaving(formCard, pageHeader, btnSelectPhoto, btnRemovePhoto);
 
             Load += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
             Shown += (_, _) =>
@@ -89,27 +99,24 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
         {
             ArgumentNullException.ThrowIfNull(data);
 
-            using (_errors.SuppressUpdates())
-            {
-                txtFirstName.Text = data.FirstName ?? string.Empty;
-                txtSecondName.Text = data.SecondName ?? string.Empty;
-                txtThirdName.Text = data.ThirdName ?? string.Empty;
-                txtLastName.Text = data.LastName ?? string.Empty;
-                txtNationalNo.Text = data.NationalNo ?? string.Empty;
-                txtPhone.Text = data.Phone ?? string.Empty;
-                txtEmail.Text = data.Email ?? string.Empty;
-                txtCity.Text = data.City ?? string.Empty;
-                txtStreet.Text = data.Street ?? string.Empty;
-                cmbGender.SelectedIndex = data.Gender == Gender.Female ? 1 : 0;
+            txtFirstName.Text = data.FirstName ?? string.Empty;
+            txtSecondName.Text = data.SecondName ?? string.Empty;
+            txtThirdName.Text = data.ThirdName ?? string.Empty;
+            txtLastName.Text = data.LastName ?? string.Empty;
+            txtNationalNo.Text = data.NationalNo ?? string.Empty;
+            txtPhone.Text = data.Phone ?? string.Empty;
+            txtEmail.Text = data.Email ?? string.Empty;
+            txtCity.Text = data.City ?? string.Empty;
+            txtStreet.Text = data.Street ?? string.Empty;
+            cmbGender.SelectedIndex = data.Gender == Gender.Female ? 1 : 0;
 
-                if (data.DateOfBirth != default)
-                {
-                    if (data.DateOfBirth < dtpDateOfBirth.MinDate)
-                        dtpDateOfBirth.MinDate = data.DateOfBirth.Date;
-                    if (data.DateOfBirth > dtpDateOfBirth.MaxDate)
-                        dtpDateOfBirth.MaxDate = data.DateOfBirth.Date;
-                    dtpDateOfBirth.Value = data.DateOfBirth;
-                }
+            if (data.DateOfBirth != default)
+            {
+                if (data.DateOfBirth < dtpDateOfBirth.MinDate)
+                    dtpDateOfBirth.MinDate = data.DateOfBirth.Date;
+                if (data.DateOfBirth > dtpDateOfBirth.MaxDate)
+                    dtpDateOfBirth.MaxDate = data.DateOfBirth.Date;
+                dtpDateOfBirth.Value = data.DateOfBirth;
             }
         }
 
@@ -176,40 +183,17 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             btnRemovePhoto.Visible = visible;
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            formCard.Enabled = !isLoading;
-            pageActionFooter.SetBusy(isLoading, "Loading...");
-            if (isLoading)
-            {
-                pageActionFooter.SecondaryButtonEnabled = true;
-                pageActionFooter.SetState(false, "Loading citizen profile...", isWarningOrError: false);
-            }
-            else
-            {
-                pageActionFooter.PrimaryButtonEnabled = true;
-            }
-        }
+        public void SetFooterHint(string message) => pageActionFooter.SetState(true, message);
+
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void SetLoadFailed(string message)
         {
-            pageActionFooter.SetBusy(false);
-            formCard.Enabled = false;
+            _screenState.SetLoadFailed();
             _errors.ShowGlobalError(message);
-            pageActionFooter.SetState(false, message, isWarningOrError: true);
         }
 
-        public void SetSaving(bool isSaving)
-        {
-            formCard.Enabled = !isSaving;
-            pageHeader.Enabled = !isSaving;
-            pageActionFooter.SetBusy(isSaving, "Saving...");
-            if (!isSaving)
-                pageActionFooter.PrimaryButtonEnabled = true;
-
-            btnSelectPhoto.Enabled = !isSaving;
-            btnRemovePhoto.Enabled = !isSaving;
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void CloseWithSuccess()
         {

@@ -7,27 +7,25 @@ using DVLD.WinForms.Features.Dashboard;
 using System;
 using System.Threading.Tasks;
 
-using DVLD.WinForms.Shared.Validation;
-
 namespace DVLD.WinForms.Features.Auth
 {
     public class LoginPresenter : BasePresenter<ILoginView>
     {
         private readonly IAuthService _authService;
-        private readonly IValidationService _validation;
+        private readonly IFormFeedback _feedback;
         private readonly IRememberMeService _rememberMeService;
 
         public LoginPresenter(
             ILoginView view,
             IAuthService authService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService,
             IRememberMeService? rememberMeService = null)
             : base(view, session, navigationService)
         {
             _authService = authService;
-            _validation = validation;
+            _feedback = feedback;
             _rememberMeService = rememberMeService ?? new RememberMeService();
 
             View.LoginRequested += OnLoginRequested;
@@ -81,41 +79,23 @@ namespace DVLD.WinForms.Features.Auth
                 Password = View.Password
             };
 
-            if (!TryValidate(_validation, request, actionVerb: "signing in"))
+            if (!_feedback.Validate(request, View.Errors))
                 return;
 
             View.SetLoading(true);
-
-            ApiResponse<LoginResponse> result;
-            try
-            {
-                result = await _authService.LoginAsync(View.Username, View.Password);
-            }
-            catch
-            {
-                if (!IsDisposed)
-                {
-                    View.Errors.ShowGlobalError("Unable to reach the authentication server. Please check your connection and try again.");
-                }
-
-                return;
-            }
-            finally
-            {
-                if (!IsDisposed)
-                {
-                    View.SetLoading(false);
-                }
-            }
-
+            ApiResponse<LoginResponse> response = await _authService.LoginAsync(View.Username, View.Password);
             if (IsDisposed)
-            {
                 return;
-            }
 
-            if (!result.IsSuccess || result.Data is null)
+            View.SetLoading(false);
+
+            if (!response.IsSuccess || response.Data is null)
             {
-                ApplyApiError(result.Error, "Login failed.", actionVerb: "signing in");
+                _feedback.ShowApiError(
+                    response,
+                    View.Errors,
+                    fallbackError: "Login failed.",
+                    networkError: "Unable to reach the authentication server. Please check your connection and try again.");
                 return;
             }
 
@@ -128,11 +108,11 @@ namespace DVLD.WinForms.Features.Auth
                 _rememberMeService.ClearCredentials();
             }
 
-            _session.UpdateTokens(result.Data.Token);
-            _session.Role = result.Data.Role;
-            _session.PersonId = result.Data.PersonId;
-            _session.UserId = result.Data.UserId;
-            _session.Username = result.Data.Username;
+            _session.UpdateTokens(response.Data.Token);
+            _session.Role = response.Data.Role;
+            _session.PersonId = response.Data.PersonId;
+            _session.UserId = response.Data.UserId;
+            _session.Username = response.Data.Username;
 
             View.HideView();
             _navigationService.ShowForm<AdminDashboardPresenter, IAdminDashboardView>();

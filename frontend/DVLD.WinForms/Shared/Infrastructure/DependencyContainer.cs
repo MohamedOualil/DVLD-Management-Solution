@@ -32,7 +32,9 @@ using DVLD.Contracts.Persons;
 using DVLD.Contracts.Validation;
 using DVLD.WinForms.Features.Tests.Appointments;
 using DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments;
+using DVLD.WinForms.Shared.Notifications;
 using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Validation.Validators;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -162,8 +164,15 @@ namespace DVLD.WinForms.Shared.Infrastructure
             services.AddTransient<LicenseCardForm>();
 
             RegisterValidators(services);
+            RegisterFeedback(services);
 
             return services.BuildServiceProvider();
+        }
+
+        private static void RegisterFeedback(IServiceCollection services)
+        {
+            services.AddSingleton<INotificationService, ToastNotificationService>();
+            services.AddSingleton<IFormFeedback, FormFeedback>();
         }
 
         private static void RegisterValidators(IServiceCollection services)

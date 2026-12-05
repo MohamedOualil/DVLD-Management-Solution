@@ -1,5 +1,4 @@
 using DVLD.Contracts.Auth;
-using DVLD.WinForms.Shared.Validation;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 using System;
@@ -122,54 +121,48 @@ namespace DVLD.WinForms.Shared.Infrastructure
             return response;
         }
 
-        public async Task<ApiResponse<T>> GetAsync<T>(string endpoint, CancellationToken cancellationToken = default)
+        private async Task<ApiResponse<T>> ExecuteAsync<T>(
+            Func<HttpRequestMessage> requestFactory,
+            CancellationToken cancellationToken)
         {
-            using var response = await SendWithRefreshAsync(
-                () => new HttpRequestMessage(HttpMethod.Get, endpoint),
-                cancellationToken);
-            return await ProcessResponse<T>(response, cancellationToken);
+            try
+            {
+                using var response = await SendWithRefreshAsync(requestFactory, cancellationToken);
+                return await ProcessResponse<T>(response, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return ApiResponse<T>.Cancelled();
+            }
+            catch
+            {
+                return ApiResponse<T>.NetworkFailure();
+            }
         }
 
-        public async Task<ApiResponse<T>> PostAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default)
-        {
-            using var response = await SendWithRefreshAsync(
-                () => new HttpRequestMessage(HttpMethod.Post, endpoint)
-                {
-                    Content = data is null ? null : JsonContent.Create(data)
-                },
-                cancellationToken);
-            return await ProcessResponse<T>(response, cancellationToken);
-        }
+        public Task<ApiResponse<T>> GetAsync<T>(string endpoint, CancellationToken cancellationToken = default) =>
+            ExecuteAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, endpoint), cancellationToken);
 
-        public async Task<ApiResponse<T>> PutAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default)
-        {
-            using var response = await SendWithRefreshAsync(
-                () => new HttpRequestMessage(HttpMethod.Put, endpoint)
-                {
-                    Content = data is null ? null : JsonContent.Create(data)
-                },
-                cancellationToken);
-            return await ProcessResponse<T>(response, cancellationToken);
-        }
+        public Task<ApiResponse<T>> PostAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default) =>
+            ExecuteAsync<T>(() => new HttpRequestMessage(HttpMethod.Post, endpoint)
+            {
+                Content = data is null ? null : JsonContent.Create(data)
+            }, cancellationToken);
 
-        public async Task<ApiResponse<T>> PatchAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default)
-        {
-            using var response = await SendWithRefreshAsync(
-                () => new HttpRequestMessage(HttpMethod.Patch, endpoint)
-                {
-                    Content = data is null ? null : JsonContent.Create(data)
-                },
-                cancellationToken);
-            return await ProcessResponse<T>(response, cancellationToken);
-        }
+        public Task<ApiResponse<T>> PutAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default) =>
+            ExecuteAsync<T>(() => new HttpRequestMessage(HttpMethod.Put, endpoint)
+            {
+                Content = data is null ? null : JsonContent.Create(data)
+            }, cancellationToken);
 
-        public async Task<ApiResponse<T>> DeleteAsync<T>(string endpoint, CancellationToken cancellationToken = default)
-        {
-            using var response = await SendWithRefreshAsync(
-                () => new HttpRequestMessage(HttpMethod.Delete, endpoint),
-                cancellationToken);
-            return await ProcessResponse<T>(response, cancellationToken);
-        }
+        public Task<ApiResponse<T>> PatchAsync<T>(string endpoint, object? data = null, CancellationToken cancellationToken = default) =>
+            ExecuteAsync<T>(() => new HttpRequestMessage(HttpMethod.Patch, endpoint)
+            {
+                Content = data is null ? null : JsonContent.Create(data)
+            }, cancellationToken);
+
+        public Task<ApiResponse<T>> DeleteAsync<T>(string endpoint, CancellationToken cancellationToken = default) =>
+            ExecuteAsync<T>(() => new HttpRequestMessage(HttpMethod.Delete, endpoint), cancellationToken);
 
         public Task<ApiResponse<T>> PostMultipartFormAsync<T>(
             string endpoint,
@@ -201,50 +194,61 @@ namespace DVLD.WinForms.Shared.Infrastructure
             string? providedFileName,
             CancellationToken cancellationToken)
         {
-            var materializedFields = fields.ToList();
-            byte[]? fileBytes = providedBytes;
-            string? fileName = providedFileName;
-            string? fileContentType = null;
-
-            if (!string.IsNullOrWhiteSpace(fileFieldName))
+            try
             {
-                if (fileBytes is null && !string.IsNullOrWhiteSpace(filePath))
+                var materializedFields = fields.ToList();
+                byte[]? fileBytes = providedBytes;
+                string? fileName = providedFileName;
+                string? fileContentType = null;
+
+                if (!string.IsNullOrWhiteSpace(fileFieldName))
                 {
-                    fileBytes = await File.ReadAllBytesAsync(filePath, cancellationToken);
-                    fileName ??= Path.GetFileName(filePath);
+                    if (fileBytes is null && !string.IsNullOrWhiteSpace(filePath))
+                    {
+                        fileBytes = await File.ReadAllBytesAsync(filePath, cancellationToken);
+                        fileName ??= Path.GetFileName(filePath);
+                    }
+
+                    if (fileBytes is not null)
+                    {
+                        fileName ??= "upload.bin";
+                        fileContentType = ResolveContentType(fileName);
+                    }
                 }
 
-                if (fileBytes is not null)
+                using var response = await SendWithRefreshAsync(() =>
                 {
-                    fileName ??= "upload.bin";
-                    fileContentType = PhotoFileValidator.GetMediaType(fileName);
-                }
+                    var content = new MultipartFormDataContent();
+                    foreach (var field in materializedFields)
+                    {
+                        if (field.Value is not null)
+                            content.Add(new StringContent(field.Value), field.Key);
+                    }
+
+                    if (fileBytes is not null && fileFieldName is not null && fileName is not null)
+                    {
+                        var fileContent = new ByteArrayContent(fileBytes);
+                        if (fileContentType is not null)
+                            fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileContentType);
+                        content.Add(fileContent, fileFieldName, fileName);
+                    }
+
+                    return new HttpRequestMessage(method, endpoint)
+                    {
+                        Content = content
+                    };
+                }, cancellationToken);
+
+                return await ProcessResponse<T>(response, cancellationToken);
             }
-
-            using var response = await SendWithRefreshAsync(() =>
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                var content = new MultipartFormDataContent();
-                foreach (var field in materializedFields)
-                {
-                    if (field.Value is not null)
-                        content.Add(new StringContent(field.Value), field.Key);
-                }
-
-                if (fileBytes is not null && fileFieldName is not null && fileName is not null)
-                {
-                    var fileContent = new ByteArrayContent(fileBytes);
-                    if (fileContentType is not null)
-                        fileContent.Headers.ContentType = new MediaTypeHeaderValue(fileContentType);
-                    content.Add(fileContent, fileFieldName, fileName);
-                }
-
-                return new HttpRequestMessage(method, endpoint)
-                {
-                    Content = content
-                };
-            }, cancellationToken);
-
-            return await ProcessResponse<T>(response, cancellationToken);
+                return ApiResponse<T>.Cancelled();
+            }
+            catch
+            {
+                return ApiResponse<T>.NetworkFailure();
+            }
         }
 
         public async Task<byte[]?> GetBytesAsync(string endpoint, CancellationToken cancellationToken = default)
@@ -266,20 +270,9 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
             if (response.IsSuccessStatusCode)
             {
-                if (string.IsNullOrWhiteSpace(json))
-                {
-                    return new ApiResponse<T>
-                    {
-                        IsSuccess = true,
-                        Data = default
-                    };
-                }
-
-                return new ApiResponse<T>
-                {
-                    IsSuccess = true,
-                    Data = JsonSerializer.Deserialize<T>(json, JsonOptions)
-                };
+                return string.IsNullOrWhiteSpace(json)
+                    ? ApiResponse<T>.Success(default)
+                    : ApiResponse<T>.Success(JsonSerializer.Deserialize<T>(json, JsonOptions));
             }
 
             ErrorResponse? errorResponse = null;
@@ -308,10 +301,21 @@ namespace DVLD.WinForms.Shared.Infrastructure
                 errorResponse = CreateFallbackError(response.StatusCode, json);
             }
 
-            return new ApiResponse<T>
+            return ApiResponse<T>.ApiFailure(errorResponse);
+        }
+
+        private static string ResolveContentType(string? fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return "application/octet-stream";
+
+            return Path.GetExtension(fileName).ToLowerInvariant() switch
             {
-                IsSuccess = false,
-                Error = errorResponse
+                ".png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".webp" => "image/webp",
+                ".bmp" => "image/bmp",
+                _ => "application/octet-stream"
             };
         }
 

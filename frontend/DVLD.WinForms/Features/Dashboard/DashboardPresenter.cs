@@ -51,81 +51,35 @@ namespace DVLD.WinForms.Features.Dashboard
             CancellationToken ct = ResetLoadToken();
             View.SetLoading(true);
 
-            int totalApplications = 0;
-            int pendingApplications = 0;
-            int completedApplications = 0;
-            int cancelledApplications = 0;
-            int activeUsers = 0;
+            ApiResponse<DashboardOverviewResponse> response = await _dashboardService.GetOverviewAsync(ct);
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+                return;
 
-            int awaitingVision = 0;
-            int awaitingWritten = 0;
-            int awaitingStreet = 0;
-            int readyToIssue = 0;
-            double completionRatePercent = 0;
-            string topLicenseClass = "—";
-            bool loadFailed = false;
-            string? loadError = null;
+            View.SetLoading(false);
 
-            try
+            if (!response.IsSuccess || response.Data is null)
             {
-                var response = await _dashboardService.GetOverviewAsync(ct);
-                if (IsDisposed || ct.IsCancellationRequested) return;
-
-                if (response.IsSuccess && response.Data is not null)
-                {
-                    DashboardOverviewResponse data = response.Data;
-                    totalApplications = data.TotalApplications;
-                    pendingApplications = data.PendingApplications;
-                    completedApplications = data.CompletedApplications;
-                    cancelledApplications = data.CancelledApplications;
-                    activeUsers = data.ActiveSystemOperators;
-
-                    awaitingVision = data.AwaitingVisionCount;
-                    awaitingWritten = data.AwaitingWrittenCount;
-                    awaitingStreet = data.AwaitingStreetCount;
-                    readyToIssue = data.ReadyToIssueCount;
-                    completionRatePercent = data.CompletionRatePercent;
-                    topLicenseClass = FormatLicenseClassDisplayName(data.TopLicenseClassName);
-
-                    View.DisplayRecentApplications(data.RecentApplications ?? Array.Empty<GetAllLocalApplicationsResponse>());
-                }
-                else
-                {
-                    loadFailed = true;
-                    loadError = response.GetErrorMessage("Unable to load dashboard overview.");
-                    View.DisplayRecentApplications(Array.Empty<GetAllLocalApplicationsResponse>());
-                }
-            }
-            catch (Exception ex) when (IsCallerCancellation(ex, ct))
-            {
+                View.DisplayRecentApplications(Array.Empty<GetAllLocalApplicationsResponse>());
+                View.SetKpiMetrics(0, 0, 0, 0);
+                View.SetPipelineOverview(0, 0, 0, 0);
+                View.SetDepartmentOverview(0, "0%", "—");
+                View.ShowError(response.GetErrorMessage(
+                    "Unable to load dashboard overview.",
+                    "Unable to reach the dashboard service."));
                 return;
             }
-            catch
-            {
-                if (!IsDisposed && !ct.IsCancellationRequested)
-                {
-                    loadFailed = true;
-                    loadError = "Unable to reach the dashboard service.";
-                    View.DisplayRecentApplications(Array.Empty<GetAllLocalApplicationsResponse>());
-                }
-            }
-            finally
-            {
-                if (!IsDisposed && !ct.IsCancellationRequested)
-                {
-                    string completionRateText = totalApplications > 0
-                        ? $"{(int)Math.Round(completionRatePercent)}% ({completedApplications}/{totalApplications})"
-                        : "0%";
 
-                    View.SetKpiMetrics(totalApplications, pendingApplications, completedApplications, activeUsers);
-                    View.SetPipelineOverview(awaitingVision, awaitingWritten, awaitingStreet, readyToIssue);
-                    View.SetDepartmentOverview(cancelledApplications, completionRateText, topLicenseClass);
-                    View.SetLoading(false);
+            DashboardOverviewResponse data = response.Data;
+            int totalApplications = data.TotalApplications;
+            int completedApplications = data.CompletedApplications;
+            string completionRateText = totalApplications > 0
+                ? $"{(int)Math.Round(data.CompletionRatePercent)}% ({completedApplications}/{totalApplications})"
+                : "0%";
 
-                    if (loadFailed && !string.IsNullOrWhiteSpace(loadError))
-                        View.ShowError(loadError);
-                }
-            }
+            View.DisplayRecentApplications(data.RecentApplications ?? Array.Empty<GetAllLocalApplicationsResponse>());
+            View.SetKpiMetrics(totalApplications, data.PendingApplications, completedApplications, data.ActiveSystemOperators);
+            View.SetPipelineOverview(data.AwaitingVisionCount, data.AwaitingWrittenCount, data.AwaitingStreetCount, data.ReadyToIssueCount);
+            View.SetDepartmentOverview(data.CancelledApplications, completionRateText, FormatLicenseClassDisplayName(data.TopLicenseClassName));
         }
 
         private static string FormatLicenseClassDisplayName(string? className)

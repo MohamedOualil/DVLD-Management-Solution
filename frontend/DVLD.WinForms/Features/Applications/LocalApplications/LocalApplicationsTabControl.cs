@@ -19,6 +19,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
         private static readonly Image SearchIcon = Properties.Resources.icons8_search_32;
 
         private SearchDebounceHelper _searchDebounce = null!;
+        private readonly ScreenStateComponent _screenState;
         private int _displayedPage = 1;
         private int _displayedTotalPages = 1;
         private int _totalRecordCount;
@@ -91,6 +92,9 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             ApplyActionMenuIcons();
             LoadStatusComboBox();
             WireEvents();
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationFooter, useWaitCursor: false);
         }
 
         private void ApplyActionMenuIcons()
@@ -180,10 +184,7 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
                 "applications");
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            paginationFooter.SetLoading(isLoading);
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowError(string message)
         {

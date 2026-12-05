@@ -28,6 +28,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageLayout = new TableLayoutPanel();
             pageHeader = new DVLD.WinForms.Shared.Controls.PageHeaderControl();
             applicantBanner = new DVLD.WinForms.Shared.Controls.ApplicantBannerControl();
+            statusBanner = new DVLD.WinForms.Shared.Controls.StatusBannerControl();
             contentLayout = new TableLayoutPanel();
             applicationMetadataCard = new DVLD.WinForms.Shared.Controls.ApplicationMetadataCardControl();
             appointmentCard = new Guna.UI2.WinForms.Guna2Panel();
@@ -63,19 +64,21 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(pageHeader, 0, 0);
             pageLayout.Controls.Add(applicantBanner, 0, 2);
-            pageLayout.Controls.Add(contentLayout, 0, 4);
-            pageLayout.Controls.Add(pageActionFooter, 0, 6);
+            pageLayout.Controls.Add(statusBanner, 0, 4);
+            pageLayout.Controls.Add(contentLayout, 0, 5);
+            pageLayout.Controls.Add(pageActionFooter, 0, 7);
             pageLayout.Dock = DockStyle.Top;
             pageLayout.Location = new Point(0, 0);
             pageLayout.Margin = new Padding(0);
             pageLayout.MinimumSize = new Size(760, 0);
             pageLayout.Name = "pageLayout";
             pageLayout.Padding = new Padding(16);
-            pageLayout.RowCount = 7;
+            pageLayout.RowCount = 8;
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 289F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
@@ -111,6 +114,21 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             applicantBanner.Size = new Size(971, 96);
             applicantBanner.TabIndex = 1;
             // 
+            // statusBanner
+            // 
+            statusBanner.BackColor = Color.Transparent;
+            statusBanner.Description = string.Empty;
+            statusBanner.Dock = DockStyle.Fill;
+            statusBanner.Font = new Font("Segoe UI", 9F);
+            statusBanner.Margin = new Padding(0, 0, 0, 10);
+            statusBanner.MinimumSize = new Size(0, 60);
+            statusBanner.Name = "statusBanner";
+            statusBanner.Size = new Size(971, 60);
+            statusBanner.TabIndex = 2;
+            statusBanner.Title = "Scheduling Error";
+            statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Danger;
+            statusBanner.Visible = false;
+            // 
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
@@ -125,7 +143,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             contentLayout.RowCount = 1;
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 289);
-            contentLayout.TabIndex = 2;
+            contentLayout.TabIndex = 3;
             // 
             // applicationMetadataCard
             // 
@@ -405,7 +423,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageActionFooter.SecondaryButtonText = "Cancel";
             pageActionFooter.ShowSecondaryButton = false;
             pageActionFooter.Size = new Size(971, 56);
-            pageActionFooter.TabIndex = 3;
+            pageActionFooter.TabIndex = 4;
             // 
             // ScheduleTestControl
             // 
@@ -435,6 +453,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
         private TableLayoutPanel pageLayout;
         private Shared.Controls.PageHeaderControl pageHeader;
         private Shared.Controls.ApplicantBannerControl applicantBanner;
+        private Shared.Controls.StatusBannerControl statusBanner;
         private TableLayoutPanel contentLayout;
         private Shared.Controls.ApplicationMetadataCardControl applicationMetadataCard;
         private Guna.UI2.WinForms.Guna2Panel appointmentCard;

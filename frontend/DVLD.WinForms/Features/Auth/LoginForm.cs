@@ -91,7 +91,7 @@ namespace DVLD.WinForms.Features.Auth
                 _spinnerTimer.Dispose();
             };
 
-            _errors = new FormErrorComponent(this, actionVerb: "signing in")
+            _errors = new FormErrorComponent(this)
                 .UseGlobalErrorPanel(pnlErrorBanner, lblErrorMessage)
                 .RegisterFields(
                     ("Username", txtUsername),

@@ -14,7 +14,7 @@ namespace DVLD.WinForms.Features.Drivers
     {
         private static readonly Font ActiveBadgeFont = new("Segoe UI Semibold", 8.25F, FontStyle.Bold);
 
-        private bool _isLoading;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? LoadRequested;
         public event EventHandler? RefreshRequested;
@@ -45,6 +45,18 @@ namespace DVLD.WinForms.Features.Drivers
                 UITheme.HoverRowBg,
                 Color.White,
                 UITheme.RowHoverSubtle);
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationBar)
+                .OnLoadingChanged(isLoading =>
+                {
+                    filterBar.PrimaryButtonEnabled = !isLoading;
+                    if (isLoading && driversGrid.Rows.Count == 0)
+                    {
+                        lblEmptyState.Text = "Loading drivers…";
+                        lblEmptyState.Visible = true;
+                    }
+                });
         }
 
         private void DriversControl_Load(object? sender, EventArgs e)
@@ -93,19 +105,7 @@ namespace DVLD.WinForms.Features.Drivers
             filterBar.CountText = $"{totalCount} {(totalCount == 1 ? "driver" : "drivers")}";
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            _isLoading = isLoading;
-            paginationBar.SetLoading(isLoading);
-            filterBar.PrimaryButtonEnabled = !isLoading;
-            UseWaitCursor = isLoading;
-
-            if (isLoading && driversGrid.Rows.Count == 0)
-            {
-                lblEmptyState.Text = "Loading drivers…";
-                lblEmptyState.Visible = true;
-            }
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowError(string message)
         {
@@ -120,14 +120,14 @@ namespace DVLD.WinForms.Features.Drivers
 
         private void OnGridKeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.F5 && !_isLoading)
+            if (e.KeyCode == Keys.F5 && !_screenState.IsLoading)
             {
                 e.Handled = true;
                 RefreshRequested?.Invoke(this, EventArgs.Empty);
                 return;
             }
 
-            if (e.KeyCode == Keys.Enter && !_isLoading && driversGrid.SelectedRows.Count > 0)
+            if (e.KeyCode == Keys.Enter && !_screenState.IsLoading && driversGrid.SelectedRows.Count > 0)
             {
                 if (int.TryParse(driversGrid.SelectedRows[0].Cells["PersonId"].Value?.ToString(), out int personId) && personId > 0)
                 {
@@ -139,7 +139,7 @@ namespace DVLD.WinForms.Features.Drivers
 
         private void OnGridCellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (_isLoading || e.RowIndex < 0 || e.ColumnIndex < 0)
+            if (_screenState.IsLoading || e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
             string colName = driversGrid.Columns[e.ColumnIndex].Name;
@@ -222,7 +222,7 @@ namespace DVLD.WinForms.Features.Drivers
 
         private void OnGridCellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (_isLoading || e.RowIndex < 0)
+            if (_screenState.IsLoading || e.RowIndex < 0)
                 return;
 
             if (int.TryParse(driversGrid.Rows[e.RowIndex].Cells["PersonId"].Value?.ToString(), out int personId) && personId > 0)

@@ -4,7 +4,6 @@ using DVLD.Contracts.Persons;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Helpers;
-using DVLD.WinForms.Shared.Validation;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -14,7 +13,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
     public class PersonEditorPresenter : EditorDialogPresenterBase<IPersonEditorView>
     {
         private readonly IPersonService _personService;
-        private readonly IValidationService _validation;
         private int? _editingPersonId;
         private string _state = "Central";
         private string _zipCode = "11118";
@@ -30,13 +28,12 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
         public PersonEditorPresenter(
             IPersonEditorView view,
             IPersonService personService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
-            : base(view, session, navigationService)
+            : base(view, feedback, session, navigationService)
         {
             _personService = personService;
-            _validation = validation;
 
             View.SelectPhotoRequested += OnSelectPhotoRequested;
             View.RemovePhotoRequested += OnRemovePhotoRequested;
@@ -96,58 +93,48 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
                 return;
 
             IsLoading = true;
-            try
-            {
-                var response = await _personService.GetPerson(personId);
-                if (IsDisposed)
-                    return;
+            ApiResponse<PersonResponse> response = await _personService.GetPerson(personId);
+            if (IsDisposed)
+                return;
 
-                if (response.IsSuccess && response.Data is not null)
-                {
-                    PersonResponse person = response.Data;
-                    _state = string.IsNullOrWhiteSpace(person.State) ? "Central" : person.State;
-                    _zipCode = string.IsNullOrWhiteSpace(person.ZipCode) ? "11118" : person.ZipCode;
-                    _countryId = person.CountryId > 0 ? person.CountryId : 1;
-                    _hasServerPhoto = person.Photo is { Length: > 0 };
-                    _pendingLocalPhotoPath = null;
-                    _pendingPhotoBytes = null;
-                    _pendingPhotoFileName = null;
-                    _removePhoto = false;
-
-                    View.Populate(new PersonEditorData(
-                        person.FirstName,
-                        person.SecondName ?? string.Empty,
-                        person.ThirdName ?? string.Empty,
-                        person.LastName,
-                        person.NationalNo,
-                        person.DateOfBirth,
-                        (Gender)person.Gender == Gender.Female ? Gender.Female : Gender.Male,
-                        person.Phone,
-                        person.Email ?? string.Empty,
-                        person.City,
-                        person.Street));
-
-                    IsLoaded = true;
-                    View.Errors.ClearErrors();
-                    View.SetLoading(false);
-                    View.SetEditMode(person.PersonId, person.NationalNo);
-                    View.DisplayPhoto(person.Photo);
-                    View.SetRemovePhotoVisible(_hasServerPhoto);
-                }
-                else
-                {
-                    View.SetLoadFailed(response.Error.ToDisplayMessage("Unable to load person details for editing."));
-                }
-            }
-            catch
+            IsLoading = false;
+            if (!response.IsSuccess || response.Data is null)
             {
-                if (!IsDisposed)
-                    View.SetLoadFailed("Unable to reach the server to load person details.");
+                View.SetLoadFailed(response.GetErrorMessage(
+                    "Unable to load person details for editing.",
+                    "Unable to reach the server to load person details."));
+                return;
             }
-            finally
-            {
-                IsLoading = false;
-            }
+
+            PersonResponse person = response.Data;
+            _state = string.IsNullOrWhiteSpace(person.State) ? "Central" : person.State;
+            _zipCode = string.IsNullOrWhiteSpace(person.ZipCode) ? "11118" : person.ZipCode;
+            _countryId = person.CountryId > 0 ? person.CountryId : 1;
+            _hasServerPhoto = person.Photo is { Length: > 0 };
+            _pendingLocalPhotoPath = null;
+            _pendingPhotoBytes = null;
+            _pendingPhotoFileName = null;
+            _removePhoto = false;
+
+            View.Populate(new PersonEditorData(
+                person.FirstName,
+                person.SecondName ?? string.Empty,
+                person.ThirdName ?? string.Empty,
+                person.LastName,
+                person.NationalNo,
+                person.DateOfBirth,
+                (Gender)person.Gender == Gender.Female ? Gender.Female : Gender.Male,
+                person.Phone,
+                person.Email ?? string.Empty,
+                person.City,
+                person.Street));
+
+            IsLoaded = true;
+            View.Errors.ClearErrors();
+            View.SetLoading(false);
+            View.SetEditMode(person.PersonId, person.NationalNo);
+            View.DisplayPhoto(person.Photo);
+            View.SetRemovePhotoVisible(_hasServerPhoto);
         }
 
         private void OnSelectPhotoRequested(object? sender, EventArgs e)
@@ -164,7 +151,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             {
                 string errorMessage = result.ErrorMessage ?? "Unable to load selected photo.";
                 View.Errors.ShowFieldError("Photo", errorMessage);
-                View.Errors.ShowFeedback(errorMessage, isError: true);
                 return;
             }
 
@@ -177,7 +163,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             _removePhoto = false;
             View.SetRemovePhotoVisible(true);
             View.DisplayPhoto(result.Bytes);
-            View.Errors.ShowFeedback("Photo selected. Click 'Save Person' to upload and save.", isError: false);
+            View.SetFooterHint("Photo selected. Click 'Save Person' to upload and save.");
         }
 
         private void OnRemovePhotoRequested(object? sender, EventArgs e)
@@ -192,7 +178,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             _removePhoto = _hasServerPhoto;
             View.DisplayPhoto(null);
             View.SetRemovePhotoVisible(false);
-            View.Errors.ShowFeedback("Photo removed. Click 'Save Person' to apply.", isError: false);
+            View.SetFooterHint("Photo removed. Click 'Save Person' to apply.");
         }
 
         protected override async Task OnSaveRequestedAsync()
@@ -202,38 +188,63 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             if (_editingPersonId is int personId)
             {
                 UpdatePersonRequest updateRequest = BuildUpdateRequest(personId, formData);
-                if (!TryValidate(_validation, updateRequest))
+                if (!Feedback.Validate(updateRequest, View.Errors))
                     return;
 
-                await RunSaveAsync(
-                    () => _personService.UpdatePersonAsync(
-                        personId,
-                        updateRequest,
-                        _pendingLocalPhotoPath,
-                        _pendingPhotoBytes,
-                        _pendingPhotoFileName),
-                    savingMessage: "Updating citizen record...",
-                    fallbackError: "Unable to update person record.",
-                    networkError: "Unable to reach the server to update person record.",
-                    onSuccess: () => SavedPersonId = personId);
+                SetSaving(true);
+                ApiResponse<object> updateResponse = await _personService.UpdatePersonAsync(
+                    personId,
+                    updateRequest,
+                    _pendingLocalPhotoPath,
+                    _pendingPhotoBytes,
+                    _pendingPhotoFileName);
+
+                if (IsDisposed)
+                    return;
+
+                if (!updateResponse.IsSuccess)
+                {
+                    SetSaving(false);
+                    Feedback.ShowApiError(
+                        updateResponse,
+                        View.Errors,
+                        "Unable to update person record.",
+                        "Unable to reach the server to update person record.");
+                    return;
+                }
+
+                SavedPersonId = personId;
+                View.CloseWithSuccess();
                 return;
             }
 
             CreatePersonRequest createRequest = BuildCreateRequest(formData);
-            if (!TryValidate(_validation, createRequest))
+            if (!Feedback.Validate(createRequest, View.Errors))
                 return;
 
-            await RunSaveAsync(
-                () => _personService.CreatePersonAsync(
-                    createRequest,
-                    _pendingLocalPhotoPath,
-                    _pendingPhotoBytes,
-                    _pendingPhotoFileName),
-                isValidResult: createdId => createdId > 0,
-                onSuccess: createdId => SavedPersonId = createdId,
-                savingMessage: "Creating citizen record...",
-                fallbackError: "Unable to create person record.",
-                networkError: "Unable to reach the server to create person record.");
+            SetSaving(true);
+            ApiResponse<int> createResponse = await _personService.CreatePersonAsync(
+                createRequest,
+                _pendingLocalPhotoPath,
+                _pendingPhotoBytes,
+                _pendingPhotoFileName);
+
+            if (IsDisposed)
+                return;
+
+            if (!createResponse.IsSuccess || createResponse.Data <= 0)
+            {
+                SetSaving(false);
+                Feedback.ShowApiError(
+                    createResponse,
+                    View.Errors,
+                    "Unable to create person record.",
+                    "Unable to reach the server to create person record.");
+                return;
+            }
+
+            SavedPersonId = createResponse.Data;
+            View.CloseWithSuccess();
         }
 
         private CreatePersonRequest BuildCreateRequest(PersonEditorData data) => new()

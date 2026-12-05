@@ -1,25 +1,31 @@
 #nullable enable
+using DVLD.WinForms.Shared.Infrastructure;
 using System;
 using System.Threading.Tasks;
-using DVLD.WinForms.Shared.Infrastructure;
 
 namespace DVLD.WinForms.Shared.Base
 {
-    public abstract class EditorDialogPresenterBase<TView> : EditorPresenterBase<TView>
+    public abstract class EditorDialogPresenterBase<TView> : BasePresenter<TView>
         where TView : class, IEditorDialogView
     {
+        protected IFormFeedback Feedback { get; }
+
         protected EditorDialogPresenterBase(
             TView view,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
         {
+            Feedback = feedback ?? throw new ArgumentNullException(nameof(feedback));
             View.LoadRequested += OnLoadRequested;
             View.SaveRequested += OnSaveRequested;
             View.CancelRequested += OnCancelRequested;
         }
 
-        protected override bool ClearDirtyOnDispose => false;
+        protected bool IsLoading { get; set; }
+        protected bool IsLoaded { get; set; } = true;
+        protected bool IsSaving { get; set; }
 
         protected virtual string LoadUnexpectedErrorMessage => "Unable to load record details for editing.";
         protected virtual string SaveUnexpectedErrorMessage => "An unexpected error occurred while saving.";
@@ -30,101 +36,10 @@ namespace DVLD.WinForms.Shared.Base
 
         protected virtual void OnEditorDisposing() { }
 
-        protected Task RunSaveAsync(
-            Func<Task<ApiResponse>> callAsync,
-            string savingMessage,
-            string fallbackError,
-            string networkError,
-            Action? onSuccess = null,
-            string actionVerb = "saving") =>
-            RunSaveCoreAsync(
-                callAsync,
-                response => response.IsSuccess,
-                _ => onSuccess?.Invoke(),
-                savingMessage,
-                fallbackError,
-                networkError,
-                actionVerb);
-
-        protected Task RunSaveAsync<TResult>(
-            Func<Task<ApiResponse<TResult>>> callAsync,
-            string savingMessage,
-            string fallbackError,
-            string networkError,
-            Action? onSuccess = null,
-            string actionVerb = "saving") =>
-            RunSaveCoreAsync(
-                callAsync,
-                response => response.IsSuccess,
-                _ => onSuccess?.Invoke(),
-                savingMessage,
-                fallbackError,
-                networkError,
-                actionVerb);
-
-        protected Task RunSaveAsync<TResult>(
-            Func<Task<ApiResponse<TResult>>> callAsync,
-            Func<TResult, bool> isValidResult,
-            Action<TResult> onSuccess,
-            string savingMessage,
-            string fallbackError,
-            string networkError,
-            string actionVerb = "saving") =>
-            RunSaveCoreAsync(
-                callAsync,
-                response => response.IsSuccess && response.Data is not null && isValidResult(response.Data),
-                response => onSuccess(response.Data!),
-                savingMessage,
-                fallbackError,
-                networkError,
-                actionVerb);
-
-        private async Task RunSaveCoreAsync<TResponse>(
-            Func<Task<TResponse>> callAsync,
-            Func<TResponse, bool> isSuccess,
-            Action<TResponse> onSuccess,
-            string savingMessage,
-            string fallbackError,
-            string networkError,
-            string actionVerb)
-            where TResponse : ApiResponse
+        protected void SetSaving(bool isSaving)
         {
-            IsSaving = true;
-            bool savedSuccessfully = false;
-            View.SetSaving(true);
-            View.Errors.ShowFeedback(savingMessage, isError: false);
-
-            try
-            {
-                TResponse response = await callAsync();
-                if (IsDisposed)
-                    return;
-
-                if (isSuccess(response))
-                {
-                    onSuccess(response);
-                    savedSuccessfully = true;
-                    View.CloseWithSuccess();
-                }
-                else
-                {
-                    ApplyApiError(response.Error, fallbackError, actionVerb: actionVerb);
-                }
-            }
-            catch
-            {
-                if (!IsDisposed)
-                {
-                    View.Errors.ShowGlobalError(networkError);
-                    View.Errors.ShowFeedback(networkError, isError: true);
-                }
-            }
-            finally
-            {
-                IsSaving = false;
-                if (!IsDisposed && !savedSuccessfully)
-                    View.SetSaving(false);
-            }
+            IsSaving = isSaving;
+            View.SetSaving(isSaving);
         }
 
         private async void OnLoadRequested(object? sender, EventArgs e)

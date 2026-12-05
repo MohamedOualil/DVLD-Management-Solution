@@ -60,11 +60,6 @@ namespace DVLD.WinForms.Features.Settings
                 if (_activeTabIndex == 0)
                     statusBanner.SetBanner(e.Title, e.Message, e.Tone);
             };
-            _profileSettingsControl.BannerResetRequested += (_, _) =>
-            {
-                if (_activeTabIndex == 0 && !_profileLoadFailed && !_isLoadingProfile)
-                    ResetDefaultBannerForTab(0);
-            };
 
             _passwordSecurityControl.SaveRequested += (_, e) => ChangePasswordRequested?.Invoke(this, e);
             _passwordSecurityControl.InputChanged += (_, e) => PasswordInputChanged?.Invoke(this, e);
@@ -72,11 +67,6 @@ namespace DVLD.WinForms.Features.Settings
             {
                 if (_activeTabIndex == 1)
                     statusBanner.SetBanner(e.Title, e.Message, e.Tone);
-            };
-            _passwordSecurityControl.BannerResetRequested += (_, _) =>
-            {
-                if (_activeTabIndex == 1)
-                    ResetDefaultBannerForTab(1);
             };
         }
 
@@ -270,6 +260,9 @@ namespace DVLD.WinForms.Features.Settings
             _passwordSecurityControl.SetEditable(_isAdmin && !isSaving);
             UpdateTabButtonsState();
         }
+
+        public void SetStatusBanner(string title, string message, HeaderBadgeTone tone) =>
+            statusBanner.SetBanner(title, message, tone);
 
         public string? BrowsePhotoFile(string title) =>
             PersonPhotoHelper.BrowsePhotoFile(FindForm(), title);

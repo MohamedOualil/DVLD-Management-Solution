@@ -15,7 +15,6 @@ namespace DVLD.WinForms.Features.Settings
         public event EventHandler? SaveRequested;
         public event EventHandler? InputChanged;
         internal event EventHandler<SettingsBannerEventArgs>? BannerChanged;
-        public event EventHandler? BannerResetRequested;
 
         private readonly FormErrorComponent _errors;
         private bool _suppressDirtyEvents;
@@ -34,13 +33,8 @@ namespace DVLD.WinForms.Features.Settings
 
             _errors = SettingsSectionErrorBinder.Create(
                     this,
-                    _lblFeedback,
                     args => BannerChanged?.Invoke(this, args),
-                    () => BannerResetRequested?.Invoke(this, EventArgs.Empty),
-                    globalErrorTitle: "Profile Validation Error",
-                    validationErrorTitle: "Profile Validation Error",
-                    progressTitle: "Saving Operator Profile",
-                    successTitle: "Profile Updated")
+                    globalErrorTitle: "Profile Validation Error")
                 .RegisterFields(
                     ("FirstName", _txtFirstName),
                     ("SecondName", _txtSecondName),
@@ -93,25 +87,22 @@ namespace DVLD.WinForms.Features.Settings
             ArgumentNullException.ThrowIfNull(profile);
 
             _suppressDirtyEvents = true;
-            using (_errors.SuppressUpdates())
+            try
             {
-                try
-                {
-                    _txtFirstName.Text = profile.FirstName;
-                    _txtSecondName.Text = profile.SecondName;
-                    _txtThirdName.Text = profile.ThirdName;
-                    _txtLastName.Text = profile.LastName;
-                    _txtNationalNo.Text = profile.NationalNo;
-                    _txtPhone.Text = profile.Phone;
-                    _txtEmail.Text = profile.Email;
-                    _txtCity.Text = profile.City;
-                    _txtState.Text = profile.State;
-                    _txtStreet.Text = profile.Street;
-                }
-                finally
-                {
-                    _suppressDirtyEvents = false;
-                }
+                _txtFirstName.Text = profile.FirstName;
+                _txtSecondName.Text = profile.SecondName;
+                _txtThirdName.Text = profile.ThirdName;
+                _txtLastName.Text = profile.LastName;
+                _txtNationalNo.Text = profile.NationalNo;
+                _txtPhone.Text = profile.Phone;
+                _txtEmail.Text = profile.Email;
+                _txtCity.Text = profile.City;
+                _txtState.Text = profile.State;
+                _txtStreet.Text = profile.Street;
+            }
+            finally
+            {
+                _suppressDirtyEvents = false;
             }
         }
 

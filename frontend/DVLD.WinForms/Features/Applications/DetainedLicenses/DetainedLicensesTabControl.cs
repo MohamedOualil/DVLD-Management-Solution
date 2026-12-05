@@ -18,6 +18,7 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
         private static readonly Image HistoryIcon = Properties.Resources.icons8_history_48;
 
         private readonly SearchDebounceHelper _searchDebounce;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? SearchOrFilterChanged;
         public event EventHandler<int>? PageRequested;
@@ -84,6 +85,9 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
                 _searchDebounce.Dispose();
                 DetainedActionMenu.Dispose();
             };
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(detainedPaginationFooter, useWaitCursor: false);
         }
 
         public void DisplayItems(IEnumerable<DetainedLicenseRowItem> items)
@@ -129,10 +133,7 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
                 "detained licenses");
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            detainedPaginationFooter.SetLoading(isLoading);
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowError(string message)
         {

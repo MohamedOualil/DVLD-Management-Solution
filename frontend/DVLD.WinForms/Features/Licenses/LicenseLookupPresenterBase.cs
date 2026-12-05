@@ -1,9 +1,8 @@
 #nullable enable
 using DVLD.Contracts.Licenses;
-using DVLD.WinForms.Shared.Infrastructure;
-using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Licenses.LicenseDetails;
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Infrastructure;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,19 +13,19 @@ namespace DVLD.WinForms.Features.Licenses
         where TView : class, ILicenseLookupView
     {
         protected readonly ILicensesService LicensesService;
-        protected readonly IValidationService Validation;
+        protected readonly IFormFeedback Feedback;
         private int _searchVersion;
 
         protected LicenseLookupPresenterBase(
             TView view,
             ILicensesService licensesService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
             : base(view, session, navigationService)
         {
             LicensesService = licensesService;
-            Validation = validation;
+            Feedback = feedback;
 
             View.FindLicenseRequested += OnFindLicenseRequested;
             View.ViewLicenseCardRequested += OnViewLicenseCardRequested;
@@ -51,42 +50,29 @@ namespace DVLD.WinForms.Features.Licenses
             CancellationToken ct = ResetLoadToken();
             View.SetSearching(true);
 
-            try
-            {
-                var response = await LicensesService.GetLicenseDetailAsync(licenseId, ct);
-                if (IsDisposed || ct.IsCancellationRequested || thisSearch != _searchVersion)
-                    return;
+            ApiResponse<GetLicenseDetailResponse> response = await LicensesService.GetLicenseDetailAsync(licenseId, ct);
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || thisSearch != _searchVersion)
+                return;
 
-                if (!response.IsSuccess || response.Data is null)
-                {
-                    View.ResetLicenseSelection();
-                    OnLicenseNotFound(
-                        licenseId,
-                        response.Error.ToDisplayMessage($"No local driving license found with ID #{licenseId}."));
-                    return;
-                }
+            View.SetSearching(false);
 
-                CurrentLicense = response.Data;
-                View.DisplayLicense(response.Data);
-                OnLicenseLoaded(response.Data);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
+            if (response.IsNetworkError)
             {
-                // Superseded by newer search or disposed.
+                View.ResetLicenseSelection();
+                OnLicenseLookupFailed();
+                return;
             }
-            catch
+
+            if (!response.IsSuccess || response.Data is null)
             {
-                if (!IsDisposed && thisSearch == _searchVersion)
-                {
-                    View.ResetLicenseSelection();
-                    OnLicenseLookupFailed();
-                }
+                View.ResetLicenseSelection();
+                OnLicenseNotFound(licenseId, response.GetErrorMessage($"No local driving license found with ID #{licenseId}."));
+                return;
             }
-            finally
-            {
-                if (!IsDisposed && thisSearch == _searchVersion)
-                    View.SetSearching(false);
-            }
+
+            CurrentLicense = response.Data;
+            View.DisplayLicense(response.Data);
+            OnLicenseLoaded(response.Data);
         }
 
         protected virtual void OnBeforeLicenseSearch() { }
@@ -105,36 +91,10 @@ namespace DVLD.WinForms.Features.Licenses
 
         protected virtual void OnLookupDisposing() { }
 
-        protected async Task RunSubmitAsync<TResult>(
-            Func<Task<ApiResponse<TResult>>> callAsync,
-            Action<ApiResponse<TResult>> onResponse,
-            Action onException)
+        protected void SetSaving(bool isSaving)
         {
-            IsSaving = true;
-            View.SetSaving(true);
-            try
-            {
-                ApiResponse<TResult> response = await callAsync();
-                if (IsDisposed)
-                    return;
-
-                View.SetSaving(false);
-                onResponse(response);
-            }
-            catch
-            {
-                if (!IsDisposed)
-                {
-                    View.SetSaving(false);
-                    onException();
-                }
-            }
-            finally
-            {
-                IsSaving = false;
-                if (!IsDisposed)
-                    View.SetSaving(false);
-            }
+            IsSaving = isSaving;
+            View.SetSaving(isSaving);
         }
 
         private async void OnFindLicenseRequested(object? sender, string licenseIdText)
@@ -143,14 +103,16 @@ namespace DVLD.WinForms.Features.Licenses
                 return;
 
             View.ClearSearchError();
-            if (!TryValidateMessage(Validation, new LicenseLookupSearchData(licenseIdText), out string errorMessage))
+            string normalizedIdText = licenseIdText ?? string.Empty;
+
+            if (!Feedback.Validate(new LicenseLookupSearchData(normalizedIdText), out string errorMessage))
             {
                 View.ShowSearchError(errorMessage);
                 return;
             }
 
-            int licenseId = int.Parse(licenseIdText.Trim());
-            await LoadLicenseAsync(licenseId);
+            if (int.TryParse(normalizedIdText.Trim(), out int licenseId))
+                await LoadLicenseAsync(licenseId);
         }
 
         private async void OnSaveRequested(object? sender, EventArgs e)

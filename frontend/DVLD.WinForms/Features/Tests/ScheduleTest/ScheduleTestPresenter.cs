@@ -5,41 +5,44 @@ using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Tests.Appointments;
 using DVLD.WinForms.Shared;
-using DVLD.WinForms.Shared.Validation;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 using System;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Tests.ScheduleTest
 {
-    public class ScheduleTestPresenter : EditorPresenterBase<IScheduleTestView>
+    public class ScheduleTestPresenter : BasePresenter<IScheduleTestView>
     {
         private readonly ITestAppointmentsService _testAppointmentsService;
         private readonly ITestService _testService;
-        private readonly IValidationService _validation;
+        private readonly IFormFeedback _feedback;
 
         private int _localApplicationId;
         private TestTypeEnum _testType;
         private bool _isReady;
         private bool _saved;
+        private bool _isSaving;
 
         public ScheduleTestPresenter(
             ITestAppointmentsService testAppointmentsService,
             ITestService testService,
-            IValidationService validation,
+            IFormFeedback feedback,
             IScheduleTestView view,
             AppSession session,
             INavigationService navigationService) : base(view, session, navigationService)
         {
             _testAppointmentsService = testAppointmentsService;
             _testService = testService;
-            _validation = validation;
+            _feedback = feedback;
 
             View.SaveRequested += OnSaveRequested;
             View.HasChangesRequested += OnHasChangesRequested;
+        }
+
+        private void SetSavingState(bool isSaving)
+        {
+            _isSaving = isSaving;
+            View.SetSaving(isSaving);
         }
 
         private void OnHasChangesRequested(object? sender, EventArgs e)
@@ -62,81 +65,32 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             CancellationToken ct = ResetLoadToken();
             View.SetLoading(true);
 
-            try
-            {
-                var response = await _testAppointmentsService.GetScheduleTestContextAsync(
-                    localApplicationId,
-                    testTypeEnum,
-                    ct);
-                if (IsDisposed || ct.IsCancellationRequested) return;
+            ApiResponse<ScheduleTestScreenResponse> response = await _testAppointmentsService.GetScheduleTestContextAsync(
+                localApplicationId,
+                testTypeEnum,
+                ct);
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+                return;
 
-                if (!response.IsSuccess || response.Data is null)
-                {
-                    string err = response.Error.ToDisplayMessage("Could not load the test information.");
-                    View.SetSchedulingAvailability(false, err);
-                    View.ShowError(err);
-                    return;
-                }
+            if (!response.IsSuccess || response.Data is null)
+            {
+                string msg = response.GetErrorMessage(
+                    "Could not load the test information.",
+                    "Could not connect to the API. Please try again.");
+                View.SetSchedulingAvailability(false, msg);
+                View.ShowError(msg);
+                return;
+            }
 
-                ScheduleTestScreenResponse screen = response.Data;
-                View.DisplayTestInfo(screen);
-                _isReady = screen.CanSchedule;
-                SetDirty(false);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded or disposed.
-            }
-            catch (TimeoutRejectedException)
-            {
-                if (!IsDisposed)
-                {
-                    const string msg = "Loading timed out. Please try again.";
-                    View.SetSchedulingAvailability(false, msg);
-                    View.ShowError(msg);
-                }
-            }
-            catch (BrokenCircuitException)
-            {
-                if (!IsDisposed)
-                {
-                    const string msg = "The server is temporarily unavailable. Please try again shortly.";
-                    View.SetSchedulingAvailability(false, msg);
-                    View.ShowError(msg);
-                }
-            }
-            catch (HttpRequestException)
-            {
-                if (!IsDisposed)
-                {
-                    const string msg = "Could not connect to the API. Please try again.";
-                    View.SetSchedulingAvailability(false, msg);
-                    View.ShowError(msg);
-                }
-            }
-            catch (TaskCanceledException)
-            {
-                if (!IsDisposed)
-                {
-                    const string msg = "Loading timed out. Please try again.";
-                    View.SetSchedulingAvailability(false, msg);
-                    View.ShowError(msg);
-                }
-            }
-            catch (Exception)
-            {
-                if (!IsDisposed)
-                {
-                    const string msg = "An unexpected error occurred while loading test information.";
-                    View.SetSchedulingAvailability(false, msg);
-                    View.ShowError(msg);
-                }
-            }
+            ScheduleTestScreenResponse screen = response.Data;
+            View.DisplayTestInfo(screen);
+            _isReady = screen.CanSchedule;
+            SetDirty(false);
         }
 
         private async void OnSaveRequested(object? sender, EventArgs e)
         {
-            if (IsDisposed || IsSaving || _saved)
+            if (IsDisposed || _isSaving || _saved)
                 return;
 
             if (!_isReady)
@@ -146,7 +100,7 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             }
 
             DateTime appointmentDate = View.AppointmentDate;
-            if (!TryValidate(_validation, new ScheduleTestData(appointmentDate)))
+            if (!_feedback.Validate(new ScheduleTestData(appointmentDate), View.Errors))
                 return;
 
             if (!_session.IsLoggedIn || _session.UserId <= 0)
@@ -155,64 +109,39 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
                 return;
             }
 
-            await RunSavingAsync(async () =>
+            var request = new CreateTestRequest
             {
-                try
-                {
-                    var request = new CreateTestRequest
-                    {
-                        LocalApplicationId = _localApplicationId,
-                        AppointmentDate = appointmentDate,
-                        TestType = _testType
-                    };
+                LocalApplicationId = _localApplicationId,
+                AppointmentDate = appointmentDate,
+                TestType = _testType
+            };
 
-                    var response = await _testService.CreateAppointmentAsync(request);
-                    if (IsDisposed) return;
+            SetSavingState(true);
+            ApiResponse<int> response = await _testService.CreateAppointmentAsync(request);
+            if (IsDisposed)
+                return;
 
-                    if (!response.IsSuccess)
-                    {
-                        if (response.Error is { Status: <= 0 or 408 or >= 500 })
-                        {
-                            LockIndeterminateSave("The appointment save could not be confirmed. Refresh the appointments list before trying again.");
-                            return;
-                        }
-
-                        ApplyApiError(response.Error, "Could not save the appointment.");
-                        return;
-                    }
-
-                    _saved = true;
-                    _isReady = false;
-                    SetDirty(false);
-                    View.SetSchedulingAvailability(false, "Appointment saved.");
-                    View.ShowSuccess($"Appointment #{response.Data} saved successfully.");
-                }
-                catch (TimeoutRejectedException)
-                {
-                    LockIndeterminateSave("The request timed out. Refresh the appointments list before trying again to check whether it was saved.");
-                }
-                catch (BrokenCircuitException)
-                {
-                    LockIndeterminateSave("The connection was interrupted. Refresh the appointments list before trying again to verify whether the appointment was saved.");
-                }
-                catch (HttpRequestException)
-                {
-                    LockIndeterminateSave("Could not confirm whether the appointment was saved due to a connection error. Refresh the appointments list before trying again.");
-                }
-                catch (TaskCanceledException)
-                {
-                    LockIndeterminateSave("The request timed out. Refresh the appointments list before trying again to check whether it was saved.");
-                }
-                catch (Exception)
-                {
-                    LockIndeterminateSave("An unexpected error occurred. Refresh the appointments list before trying again.");
-                }
-            }, View.SetSaving);
-
-            if (!IsDisposed && _saved)
+            if (response.IsUncertain || (response.IsSuccess && response.Data <= 0))
             {
-                ReturnToAppointments();
+                LockIndeterminateSave("Could not confirm whether the appointment was saved. Refresh the appointments list before trying again.");
+                SetSavingState(false);
+                return;
             }
+
+            if (!response.IsSuccess)
+            {
+                SetSavingState(false);
+                _feedback.ShowApiError(response, View.Errors, "Could not save the appointment.");
+                return;
+            }
+
+            _isSaving = false;
+            _saved = true;
+            _isReady = false;
+            SetDirty(false);
+            View.SetSchedulingAvailability(false, "Appointment saved.");
+            View.ShowSuccess($"Appointment #{response.Data} saved successfully.");
+            ReturnToAppointments();
         }
 
         private void LockIndeterminateSave(string message)

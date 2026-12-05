@@ -179,34 +179,28 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         private async Task<UserResponse?> ResolveUserAsync(int userId)
         {
-            try
-            {
-                var response = await _settingsService.GetUserAsync(userId);
-                if (response.IsSuccess && response.Data is not null)
-                    return response.Data;
+            ApiResponse<UserResponse> response = await _settingsService.GetUserAsync(userId);
+            if (IsDisposed || response.IsCancelled)
+                return null;
 
-                var cached = _loadedUsers.FirstOrDefault(u => u.UserId == userId);
-                if (cached is not null)
+            if (response.IsSuccess && response.Data is not null)
+                return response.Data;
+
+            var cached = _loadedUsers.FirstOrDefault(u => u.UserId == userId);
+            if (cached is not null)
+            {
+                return new UserResponse
                 {
-                    return new UserResponse
-                    {
-                        UserId = cached.UserId,
-                        PersonId = cached.PersonId,
-                        FullName = cached.FullName,
-                        UserName = cached.UserName,
-                        Role = cached.Role,
-                        IsActive = cached.IsActive
-                    };
-                }
-
-                View.ShowError(response.Error.ToDisplayMessage($"Unable to load user #{userId}."));
-            }
-            catch
-            {
-                if (!IsDisposed)
-                    View.ShowError($"Unable to load user #{userId}.");
+                    UserId = cached.UserId,
+                    PersonId = cached.PersonId,
+                    FullName = cached.FullName,
+                    UserName = cached.UserName,
+                    Role = cached.Role,
+                    IsActive = cached.IsActive
+                };
             }
 
+            View.ShowError(response.GetErrorMessage($"Unable to load user #{userId}."));
             return null;
         }
 

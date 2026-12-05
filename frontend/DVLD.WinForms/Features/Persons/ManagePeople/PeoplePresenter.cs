@@ -136,31 +136,20 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             await RunActionAsync(async () =>
             {
                 View.SetLoading(true);
-                try
-                {
-                    var response = await _personService.DeletePersonAsync(personId);
-                    if (IsDisposed) return;
+                ApiResponse<object> response = await _personService.DeletePersonAsync(personId);
+                if (IsDisposed) return;
+                View.SetLoading(false);
 
-                    if (response.IsSuccess)
-                    {
-                        View.ShowSuccess($"Citizen record #{personId} deleted successfully.");
-                        await LoadPageAsync(CurrentPage);
-                    }
-                    else
-                    {
-                        View.ShowError(response.Error.ToDisplayMessage("Unable to delete person record."));
-                    }
-                }
-                catch
+                if (!response.IsSuccess)
                 {
-                    if (!IsDisposed)
-                        View.ShowError("Unable to reach the server to delete person record.");
+                    View.ShowError(response.GetErrorMessage(
+                        "Unable to delete person record.",
+                        "Unable to reach the server to delete person record."));
+                    return;
                 }
-                finally
-                {
-                    if (!IsDisposed)
-                        View.SetLoading(false);
-                }
+
+                View.ShowSuccess($"Citizen record #{personId} deleted successfully.");
+                await LoadPageAsync(CurrentPage);
             });
         }
 

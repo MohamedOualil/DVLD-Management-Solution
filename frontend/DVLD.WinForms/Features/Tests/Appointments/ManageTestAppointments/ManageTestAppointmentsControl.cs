@@ -25,6 +25,7 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
         private static readonly Image s_iconHistory = Properties.Resources.icons8_history_48;
 
         private readonly SearchDebounceHelper _searchDebounce;
+        private readonly ScreenStateComponent _screenState;
         private bool _suppressFilterEvents;
 
         public event EventHandler? LoadRequested;
@@ -129,6 +130,9 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 
             pnlToolbar.SizeChanged += (_, _) => ArrangeToolbarLayout();
             ArrangeToolbarLayout();
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationFooter);
         }
 
         private void ArrangeToolbarLayout()
@@ -201,11 +205,7 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
                 "exam applications");
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            paginationFooter.SetLoading(isLoading);
-            UseWaitCursor = isLoading;
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void SetKpiSummary(int totalActiveExams, int visionQueue, int writtenQueue, int streetQueue)
         {

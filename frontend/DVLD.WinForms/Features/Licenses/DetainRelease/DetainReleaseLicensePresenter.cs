@@ -2,7 +2,7 @@
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Controls;
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Helpers;
 using System;
 using System.Threading.Tasks;
 
@@ -17,10 +17,10 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
         public DetainReleaseLicensePresenter(
             IDetainReleaseLicenseView view,
             ILicensesService licensesService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService)
-            : base(view, licensesService, validation, session, navigationService)
+            : base(view, licensesService, feedback, session, navigationService)
         {
             View.ResetView();
         }
@@ -92,63 +92,67 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            decimal fineAmount = 0m;
             if (_isReleaseMode)
             {
                 View.Errors.ClearErrors();
-            }
-            else
-            {
-                if (!TryValidate(Validation, new DetainLicenseData(View.FineAmountText, View.Notes), actionVerb: "detaining"))
+                SetSaving(true);
+                ApiResponse<int> releaseResponse = await LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes);
+                if (IsDisposed)
                     return;
 
-                FluentValidationExtensions.TryParseStrictNonNegativeDecimal(View.FineAmountText, out fineAmount);
+                SetSaving(false);
+
+                if (releaseResponse.IsNetworkError)
+                {
+                    View.SetEligibility(true, "Release License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger);
+                    return;
+                }
+
+                if (!releaseResponse.IsSuccess || releaseResponse.Data <= 0)
+                {
+                    Feedback.ShowApiError(releaseResponse, View.Errors, "Unable to release detained license.");
+                    return;
+                }
+
+                CanSubmit = false;
+                decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
+                    ? license.ReleaseDetainedApplicationFee
+                    : DefaultReleaseApplicationFee;
+
+                View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, releaseResponse.Data, license.FineFees);
+                View.SetEligibility(false, "Release License", "Detention Released", $"License #{license.LicenseId} has been released (Application #{releaseResponse.Data}).", HeaderBadgeTone.Success);
+                View.ShowSuccess($"License #{license.LicenseId} released successfully.");
+                return;
             }
 
-            if (_isReleaseMode)
-            {
-                await RunSubmitAsync(
-                    () => LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes),
-                    response =>
-                    {
-                        if (response.IsSuccess && response.Data > 0)
-                        {
-                            CanSubmit = false;
-                            decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
-                                ? license.ReleaseDetainedApplicationFee
-                                : DefaultReleaseApplicationFee;
+            var input = new DetainLicenseData(View.FineAmountText, View.Notes);
+            if (!Feedback.Validate(input, View.Errors))
+                return;
 
-                            View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, response.Data, license.FineFees);
-                            View.SetEligibility(false, "Release License", "Detention Released", $"License #{license.LicenseId} has been released (Application #{response.Data}).", HeaderBadgeTone.Success);
-                            View.ShowSuccess($"License #{license.LicenseId} released successfully.");
-                        }
-                        else
-                        {
-                            ApplyApiError(response.Error, "Unable to release detained license.", actionVerb: "releasing");
-                        }
-                    },
-                    () => View.SetEligibility(true, "Release License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger));
-            }
-            else
+            DecimalInputParser.TryParseNonNegative(input.FineFees, out decimal fineAmount);
+            SetSaving(true);
+            ApiResponse<int> detainResponse = await LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, input.Notes);
+            if (IsDisposed)
+                return;
+
+            SetSaving(false);
+
+            if (detainResponse.IsNetworkError)
             {
-                await RunSubmitAsync(
-                    () => LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, View.Notes),
-                    response =>
-                    {
-                        if (response.IsSuccess && response.Data > 0)
-                        {
-                            CanSubmit = false;
-                            View.ConfigureDetainMode(DateTime.Today, _session.Username, response.Data);
-                            View.SetEligibility(false, "Detain License", "License Detained", $"License #{license.LicenseId} has been detained (Detain ID #{response.Data}).", HeaderBadgeTone.Warning);
-                            View.ShowSuccess($"License #{license.LicenseId} detained successfully (Detain ID #{response.Data}).");
-                        }
-                        else
-                        {
-                            ApplyApiError(response.Error, "Unable to detain license.", actionVerb: "detaining");
-                        }
-                    },
-                    () => View.SetEligibility(true, "Detain License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger));
+                View.SetEligibility(true, "Detain License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger);
+                return;
             }
+
+            if (!detainResponse.IsSuccess || detainResponse.Data <= 0)
+            {
+                Feedback.ShowApiError(detainResponse, View.Errors, "Unable to detain license.");
+                return;
+            }
+
+            CanSubmit = false;
+            View.ConfigureDetainMode(DateTime.Today, _session.Username, detainResponse.Data);
+            View.SetEligibility(false, "Detain License", "License Detained", $"License #{license.LicenseId} has been detained (Detain ID #{detainResponse.Data}).", HeaderBadgeTone.Warning);
+            View.ShowSuccess($"License #{license.LicenseId} detained successfully (Detain ID #{detainResponse.Data}).");
         }
 
         protected override void OnBeforeReset()

@@ -15,6 +15,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
     public partial class AuditLogsControl : UserControl, IAuditLogsView
     {
         private const int DefaultDateRangeDays = 7;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? LoadRequested;
         public event EventHandler<int>? PageRequested;
@@ -55,6 +56,9 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             auditGrid.CellPainting += OnCellPainting;
 
             ApplyFilterBarHeight();
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationBar);
         }
 
         private void AuditLogsControl_Load(object? sender, EventArgs e)
@@ -113,11 +117,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             statusBanner.SetBanner(title, description, tone);
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            paginationBar.SetLoading(isLoading);
-            UseWaitCursor = isLoading;
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void ShowError(string message)
         {

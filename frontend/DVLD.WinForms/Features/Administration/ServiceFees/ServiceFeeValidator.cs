@@ -1,6 +1,6 @@
 #nullable enable
 using DVLD.Contracts.Enums;
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Helpers;
 using FluentValidation;
 
 namespace DVLD.WinForms.Features.Administration.ServiceFees
@@ -20,7 +20,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 .WithMessage("Display title cannot exceed 100 characters.");
 
             RuleFor(x => x.Amount)
-                .Must(v => FluentValidationExtensions.TryParseStrictNonNegativeDecimal(v, out _))
+                .Must(v => DecimalInputParser.TryParseNonNegative(v, out _))
                 .WithErrorCode("Fees.InvalidAmount")
                 .WithMessage("Enter a valid non-negative decimal amount (for example 15.00).");
 

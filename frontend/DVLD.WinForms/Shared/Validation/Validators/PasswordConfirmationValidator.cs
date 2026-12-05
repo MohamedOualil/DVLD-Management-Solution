@@ -3,7 +3,7 @@ using DVLD.Contracts.Validation;
 using FluentValidation;
 using System;
 
-namespace DVLD.WinForms.Shared.Validation
+namespace DVLD.WinForms.Shared.Validation.Validators
 {
     public sealed record PasswordConfirmationInput(
         string? CurrentPassword,

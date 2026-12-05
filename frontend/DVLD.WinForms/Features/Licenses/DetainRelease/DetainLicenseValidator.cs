@@ -1,5 +1,5 @@
 #nullable enable
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Helpers;
 using FluentValidation;
 
 namespace DVLD.WinForms.Features.Licenses.DetainRelease
@@ -13,10 +13,10 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             RuleLevelCascadeMode = CascadeMode.Stop;
 
             RuleFor(x => x.FineFees)
-                .Must(v => FluentValidationExtensions.TryParseStrictNonNegativeDecimal(v, out _))
+                .Must(v => DecimalInputParser.TryParseNonNegative(v, out _))
                 .WithErrorCode("Detain.FineAmountInvalid")
                 .WithMessage("Enter a valid numeric fine amount.")
-                .Must(v => FluentValidationExtensions.TryParseStrictNonNegativeDecimal(v, out decimal amount) && amount > 0m)
+                .Must(v => DecimalInputParser.TryParseNonNegative(v, out decimal amount) && amount > 0m)
                 .WithErrorCode("Detain.FineAmountNonPositive")
                 .WithMessage("Fine amount must be greater than zero.");
         }

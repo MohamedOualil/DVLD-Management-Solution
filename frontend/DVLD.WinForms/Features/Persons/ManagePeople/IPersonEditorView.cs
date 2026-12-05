@@ -46,5 +46,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
         string? BrowsePhotoFile(string title);
         void DisplayPhoto(byte[]? photoBytes);
         void SetRemovePhotoVisible(bool visible);
+        void SetFooterHint(string message);
     }
 }

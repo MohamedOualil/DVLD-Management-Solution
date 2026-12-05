@@ -4,7 +4,6 @@ using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Features.Persons.SelectPerson;
 using DVLD.WinForms.Shared.Enums;
-using DVLD.WinForms.Shared.Validation;
 
 using System;
 using System.Threading;
@@ -22,7 +21,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
     {
         private readonly IApplicationsService _applicationsService;
         private readonly SelectPersonPresenter _selectPersonPresenter;
-        private readonly IValidationService _validation;
+        private readonly IFormFeedback _feedback;
 
         private int? _selectedPersonId = null;
         private int? _selectedLicenseClassId = null;
@@ -38,14 +37,14 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
         public NewLocalDrivingLicensePresenter(
             IApplicationsService applicationsService,
             SelectPersonPresenter selectPersonPresenter,
-            IValidationService validation,
+            IFormFeedback feedback,
             INewLocalDrivingLicenseView view,
             AppSession session,
             INavigationService navigationService) : base(view, session, navigationService)
         {
             _applicationsService = applicationsService;
             _selectPersonPresenter = selectPersonPresenter;
-            _validation = validation;
+            _feedback = feedback;
             _createdBy = session.Username;
 
             View.NextStepRequested += OnNextStepRequested;
@@ -86,67 +85,41 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
 
         }
 
+        private void SetLoadingState(bool isLoading)
+        {
+            _isLoading = isLoading;
+            View.SetLoading(isLoading);
+            if (!isLoading)
+                RefreshNextButton();
+        }
+
         private async void OnNextStepRequested(object? sender, EventArgs e)
         {
             if (IsDisposed || _isLoading)
                 return;
 
-            bool saving = _step == ApplicationWizardStep.ApplicantInfoStep;
+            if (_step == ApplicationWizardStep.CreateApplication)
+            {
+                _navigationService.GoBack();
+                return;
+            }
+
+            if (_saveUncertain)
+                return;
+
+            View.ClearErrors();
             CancellationToken ct = ResetLoadToken();
 
-            try
+            switch (_step)
             {
-                if (_step == ApplicationWizardStep.CreateApplication)
-                {
-                    _navigationService.GoBack();
-                    return;
-                }
+                case ApplicationWizardStep.PersonInfoStep:
+                    await LoadApplicantInfoStepAsync(ct);
+                    break;
 
-                if (_saveUncertain)
-                    return;
-
-                _isLoading = true;
-
-                View.SetLoading(true);
-                View.ClearErrors();
-
-                switch (_step)
-                {
-                    case ApplicationWizardStep.PersonInfoStep:
-                        await LoadApplicantInfoStepAsync(ct);
-                        break;
-
-                    case ApplicationWizardStep.ApplicantInfoStep:
-                        await CreateApplicationAsync();
-                        break;
-                }
+                case ApplicationWizardStep.ApplicantInfoStep:
+                    await CreateApplicationAsync();
+                    break;
             }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Disposed or navigated away.
-            }
-            catch (Exception)
-            {
-                if (IsDisposed)
-                    return;
-
-                if (saving)
-                    ShowUncertainSave();
-                else
-                    View.ShowError(
-                        "Unable to load applicant information. Please try again.");
-            }
-            finally
-            {
-                _isLoading = false;
-
-                if (!IsDisposed)
-                {
-                    View.SetLoading(false);
-                    RefreshNextButton();
-                }
-            }
-
         }
 
         private async Task CreateApplicationAsync()
@@ -154,7 +127,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             int personId = _selectedPersonId.GetValueOrDefault();
             int classId = _selectedLicenseClassId.GetValueOrDefault();
 
-            if (!TryValidateMessage(_validation, new NewLocalDrivingLicenseData(personId, classId), out string errorMessage))
+            if (!_feedback.Validate(new NewLocalDrivingLicenseData(personId, classId), out string errorMessage))
             {
                 View.ShowError(errorMessage);
                 return;
@@ -166,37 +139,28 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 LicensesClassId = classId
             };
 
-            var response =
-                await _applicationsService.CreateApplication(request);
-
+            SetLoadingState(true);
+            ApiResponse<int> response = await _applicationsService.CreateApplication(request);
             if (IsDisposed)
                 return;
 
-            if (!response.IsSuccess)
+            if (response.IsUncertain || (response.IsSuccess && response.Data <= 0))
             {
-                // These failures may leave the save outcome unknown.
-                int status = response.Error?.Status ?? 0;
-
-                if (status <= 0 || status == 408 || status >= 500)
-                {
-                    ShowUncertainSave();
-                    return;
-                }
-
-                View.ShowError(response.GetErrorMessage(
-                    "Unable to create the application."));
-
+                ShowUncertainSave();
+                SetLoadingState(false);
                 return;
             }
 
-            if (response.Data <= 0)
+            SetLoadingState(false);
+
+            if (!response.IsSuccess)
             {
-                ShowUncertainSave();
+                View.ShowError(response.GetErrorMessage("Unable to create the application."));
                 return;
             }
 
             // Update both presenter state and UI.
-            _navigationService.HasChanges = false;
+            SetDirty(false);
             SetStep(ApplicationWizardStep.CreateApplication);
             View.ShowCreatedApplication(
                 response.Data,
@@ -219,7 +183,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             _selectedApplicant = null;
             _selectedLicenseClassName = string.Empty;
             _saveUncertain = false;
-            _navigationService.HasChanges = false;
+            SetDirty(false);
 
             _selectPersonPresenter.Reset();
             View.ShowPersonSelector(_selectPersonPresenter.ViewInstance);
@@ -235,7 +199,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             _selectedLicenseClassId = null;
             _selectedApplicant = null;
             _selectedLicenseClassName = string.Empty;
-            _navigationService.HasChanges = false;
+            SetDirty(false);
 
             RefreshNextButton();
 
@@ -251,19 +215,22 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 return;
             }
 
-            var response = await _applicationsService.GetApplicantSummary(
+            SetLoadingState(true);
+            ApiResponse<ApplicantSummaryRespond> response = await _applicationsService.GetApplicantSummary(
                 personId,
                 (int)ApplicationTypeEnum.NewLocalDrivingLicenseService,
                 ct);
 
-            if (IsDisposed || ct.IsCancellationRequested)
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
                 return;
+
+            SetLoadingState(false);
 
             if (!response.IsSuccess || response.Data is null)
             {
                 View.ShowError(response.GetErrorMessage(
-                    "Unable to load applicant information."));
-
+                    "Unable to load applicant information.",
+                    "Unable to load applicant information. Please try again."));
                 return;
             }
 
@@ -303,7 +270,7 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 ? View.SelectedLicenseClassName
                 : string.Empty;
 
-            _navigationService.HasChanges = _selectedLicenseClassId.HasValue;
+            SetDirty(_selectedLicenseClassId.HasValue);
             View.ClearErrors();
             RefreshNextButton();
         }
@@ -328,8 +295,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
 
         protected override void OnDisposing()
         {
-            _navigationService.HasChanges = false;
-
             View.NextStepRequested -= OnNextStepRequested;
             View.GoBackRequested -= OnGoBackRequested;
             View.LicenseClassSelected -= OnLicenseClassSelected;

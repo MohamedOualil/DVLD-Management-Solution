@@ -15,7 +15,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
     public partial class PeopleControl : UserControl, IPeopleView
     {
         private bool _canDelete;
-        private bool _isLoading;
+        private readonly ScreenStateComponent _screenState;
 
         public event EventHandler? LoadRequested;
         public event EventHandler<int>? PageRequested;
@@ -47,6 +47,18 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
                 UITheme.HoverRowBg,
                 Color.White,
                 UITheme.RowHoverSubtle);
+
+            _screenState = new ScreenStateComponent(this)
+                .UsePagination(paginationBar)
+                .OnLoadingChanged(isLoading =>
+                {
+                    filterBar.PrimaryButtonEnabled = !isLoading;
+                    if (isLoading && peopleGrid.Rows.Count == 0)
+                    {
+                        lblEmptyState.Text = "Loading people directory…";
+                        lblEmptyState.Visible = true;
+                    }
+                });
         }
 
         private void PeopleControl_Load(object? sender, EventArgs e)
@@ -99,19 +111,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             filterBar.CountText = $"{totalCount} {(totalCount == 1 ? "person" : "people")}";
         }
 
-        public void SetLoading(bool isLoading)
-        {
-            _isLoading = isLoading;
-            paginationBar.SetLoading(isLoading);
-            filterBar.PrimaryButtonEnabled = !isLoading;
-            UseWaitCursor = isLoading;
-
-            if (isLoading && peopleGrid.Rows.Count == 0)
-            {
-                lblEmptyState.Text = "Loading people directory…";
-                lblEmptyState.Visible = true;
-            }
-        }
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
 
         public void SetCanDelete(bool canDelete)
         {
@@ -162,7 +162,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
                 return;
             }
 
-            if (peopleGrid.SelectedRows.Count == 0 || _isLoading)
+            if (peopleGrid.SelectedRows.Count == 0 || _screenState.IsLoading)
                 return;
 
             if (!int.TryParse(peopleGrid.SelectedRows[0].Cells[colPersonId.Name].Value?.ToString(), out int personId) || personId <= 0)
@@ -182,7 +182,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
 
         private void OnGridCellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (_isLoading || e.RowIndex < 0 || e.ColumnIndex < 0)
+            if (_screenState.IsLoading || e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
             string colName = peopleGrid.Columns[e.ColumnIndex].Name;
@@ -202,7 +202,7 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
 
         private void OnGridCellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (_isLoading || e.RowIndex < 0)
+            if (_screenState.IsLoading || e.RowIndex < 0)
                 return;
 
             if (int.TryParse(peopleGrid.Rows[e.RowIndex].Cells[colPersonId.Name].Value?.ToString(), out int personId) && personId > 0)

@@ -40,7 +40,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             txtSearch.IconLeft = SearchIcon;
             txtSearch.IconLeftSize = new Size(16, 16);
             txtSearch.TextOffset = new Point(0, 0);
-            _errors = new FormErrorComponent(this, actionVerb: "searching")
+            _errors = new FormErrorComponent(this)
                 .UseStatusBanner(statusBanner, "Search error", hideOnClear: true)
                 .RegisterField("SearchTerm", txtSearch);
             LoadSearchByComboBox();

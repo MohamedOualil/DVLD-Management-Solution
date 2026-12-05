@@ -1,5 +1,5 @@
 #nullable enable
-using DVLD.WinForms.Shared.Validation;
+using DVLD.WinForms.Shared.Validation.Validators;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -28,6 +28,7 @@ namespace DVLD.WinForms.Shared.Helpers
     {
         public const long MaxFileSizeBytes = 2 * 1024 * 1024;
         public const string FileDialogFilter = "Image Files (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp";
+        private const string InvalidImageContentMessage = "Selected file is not a valid image.";
 
         private static readonly PhotoFileValidator PhotoValidator = new();
 
@@ -65,19 +66,34 @@ namespace DVLD.WinForms.Shared.Helpers
 
             byte[]? bytes = TryReadFileBytes(filePath);
             if (bytes is null || bytes.Length == 0)
-                return PhotoSelectionResult.Failure(ValidationErrors.Photo.UnreadableOrEmpty.Message);
+                return PhotoSelectionResult.Failure(PhotoFileValidator.UnreadableOrEmptyMessage);
 
-            if (!PhotoFileValidator.IsValidImageBytes(bytes, Path.GetExtension(filePath)))
-                return PhotoSelectionResult.Failure(ValidationErrors.Photo.InvalidImageContent.Message);
+            if (!IsValidImageBytes(bytes, Path.GetExtension(filePath)))
+                return PhotoSelectionResult.Failure(InvalidImageContentMessage);
 
             return PhotoSelectionResult.Success(filePath!, bytes);
         }
 
-        public static bool IsSupportedExtension(string? filePath) =>
-            PhotoFileValidator.IsSupportedExtension(filePath);
+        private static bool IsValidImageBytes(byte[] bytes, string? extension)
+        {
+            if (string.Equals(extension, ".webp", StringComparison.OrdinalIgnoreCase))
+            {
+                return bytes.Length >= 12 &&
+                       bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F' &&
+                       bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+            }
 
-        public static string GetMediaType(string? fileNameOrPath) =>
-            PhotoFileValidator.GetMediaType(fileNameOrPath);
+            try
+            {
+                using var ms = new MemoryStream(bytes);
+                using var img = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: true);
+                return img.Width > 0 && img.Height > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         public static void LoadFromBytes(
             PictureBox pictureBox,

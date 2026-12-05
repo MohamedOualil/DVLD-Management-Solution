@@ -12,6 +12,8 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
 {
     public partial class InternationalPermitControl : UserControl, IInternationalPermitView
     {
+        private readonly ScreenStateComponent _screenState;
+
         public event EventHandler<string>? FindLicenseRequested;
         public event EventHandler<GetLicenseDetailResponse>? ViewLicenseCardRequested;
         public event EventHandler? SaveRequested;
@@ -28,6 +30,10 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             pageActionFooter.SecondaryActionRequested += (_, _) => ResetRequested?.Invoke(this, EventArgs.Empty);
             permitCard.SizeChanged += (_, _) => LayoutSummaryTiles();
             LayoutSummaryTiles();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Issuing…")
+                .LockWhileSaving(licenseLookup);
         }
 
         private void LayoutSummaryTiles()
@@ -56,11 +62,7 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
 
         public void ClearSearchError() => licenseLookup.ClearSearchError();
 
-        public void SetSaving(bool isSaving)
-        {
-            licenseLookup.Enabled = !isSaving;
-            pageActionFooter.SetBusy(isSaving, "Issuing…");
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void DisplayLicense(GetLicenseDetailResponse license) => licenseLookup.Bind(license);
 

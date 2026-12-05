@@ -1,7 +1,6 @@
 using DVLD.Contracts.Persons;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
-using DVLD.WinForms.Shared.Validation;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +10,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
     public class SelectPersonPresenter : BasePresenter<ISelectPersonView>
     {
         private readonly IPersonService _personService;
-        private readonly IValidationService _validation;
+        private readonly IFormFeedback _feedback;
 
         private bool _isSearching;
         private bool _hasSelectedPerson;
@@ -28,13 +27,13 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
         public SelectPersonPresenter(
             ISelectPersonView view,
             IPersonService personService,
-            IValidationService validation,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService) :
             base(view, session, navigationService)
         {
             _personService = personService;
-            _validation = validation;
+            _feedback = feedback;
 
             View.SearchRequested += View_SearchRequested;
             View.SearchCriteriaChanged += View_SearchCriteriaChanged;
@@ -72,61 +71,43 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             string searchTerm = View.SearchTerm?.Trim() ?? string.Empty;
             var searchBy = (SearchBy)View.SelectedFilterIndex;
 
-            if (!TryValidate(_validation, new SelectPersonQueryData(searchTerm, searchBy), actionVerb: "searching"))
+            if (!_feedback.Validate(new SelectPersonQueryData(searchTerm, searchBy), View.Errors))
                 return;
 
             _ = int.TryParse(searchTerm, out int parsedPersonId);
 
-            _isSearching = true;
             CancellationToken ct = ResetLoadToken();
+            _isSearching = true;
             View.SetLoading(true);
-            try
+
+            ApiResponse<PersonResponse> response = searchBy == SearchBy.PersonId
+                ? await _personService.GetPerson(parsedPersonId, ct)
+                : await _personService.GetPersonByNationalNo(searchTerm, ct);
+
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+                return;
+
+            _isSearching = false;
+            View.SetLoading(false);
+
+            if (!response.IsSuccess || response.Data is null)
             {
-                ApiResponse<PersonResponse> response = searchBy == SearchBy.PersonId
-                    ? await _personService.GetPerson(parsedPersonId, ct)
-                    : await _personService.GetPersonByNationalNo(searchTerm, ct);
-
-                if (IsDisposed || ct.IsCancellationRequested)
-                    return;
-
-                View.SetLoading(false);
-
-                if (!response.IsSuccess)
-                {
-                    View.ShowError(response.GetErrorMessage("Unable to find the applicant."));
-                    return;
-                }
-
-                if (response.Data is null || response.Data.PersonId <= 0)
-                {
-                    View.ShowError("The search returned invalid applicant information.");
-                    return;
-                }
-
-                _hasSelectedPerson = true;
-                View.LoadPersonInfo(response.Data);
-                PersonSelected?.Invoke(response.Data.PersonId);
-            }
-            catch (Exception ex) when (IsCallerCancellation(ex, ct))
-            {
+                ClearSelection();
+                View.ShowError(response.GetErrorMessage(
+                    "Unable to find the applicant.",
+                    "Unable to complete the search. Please try again."));
                 return;
             }
-            catch
-            {
-                if (!IsDisposed)
-                {
-                    View.SetLoading(false);
-                    ClearSelection();
-                    View.ShowError("Unable to complete the search. Please try again.");
-                }
-            }
-            finally
-            {
-                _isSearching = false;
 
-                if (!IsDisposed)
-                    View.SetLoading(false);
+            if (response.Data.PersonId <= 0)
+            {
+                View.ShowError("The search returned invalid applicant information.");
+                return;
             }
+
+            _hasSelectedPerson = true;
+            View.LoadPersonInfo(response.Data);
+            PersonSelected?.Invoke(response.Data.PersonId);
         }
 
         private void ClearSelection()

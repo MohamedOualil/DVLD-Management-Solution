@@ -1,11 +1,10 @@
 #nullable enable
 using DVLD.Contracts.Common;
 using DVLD.WinForms.Shared;
+using DVLD.WinForms.Shared.Infrastructure;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-
-using DVLD.WinForms.Shared.Infrastructure;
 
 namespace DVLD.WinForms.Shared.Base
 {
@@ -51,53 +50,46 @@ namespace DVLD.WinForms.Shared.Base
             View.SetLoading(true);
             try
             {
-                var response = await FetchPageAsync(pageToLoad, PageSize, filterSnapshot, ct);
-                if (IsDisposed || ct.IsCancellationRequested || loadVersion != _loadVersion)
+                ApiResponse<TResponse> response = await FetchPageAsync(pageToLoad, PageSize, filterSnapshot, ct);
+                if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || loadVersion != _loadVersion)
                     return;
 
                 if (!response.IsSuccess || response.Data is null)
                 {
                     HandleLoadFailure(
-                        response.Error.ToDisplayMessage(LoadFailedFallbackMessage),
-                        isNetworkError: false);
+                        response.GetErrorMessage(LoadFailedFallbackMessage, EndpointErrorMessage),
+                        response.IsNetworkError);
                     return;
                 }
 
-                PagedList<TItem> page = ExtractPage(response.Data);
+                TResponse data = response.Data;
+                PagedList<TItem> page = ExtractPage(data);
                 int availablePages = Math.Max(1, page.TotalPages);
                 if (pageToLoad > availablePages)
                 {
                     pageToLoad = availablePages;
                     response = await FetchPageAsync(pageToLoad, PageSize, filterSnapshot, ct);
-                    if (IsDisposed || ct.IsCancellationRequested || loadVersion != _loadVersion)
+                    if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || loadVersion != _loadVersion)
                         return;
 
                     if (!response.IsSuccess || response.Data is null)
                     {
                         HandleLoadFailure(
-                            response.Error.ToDisplayMessage(LoadFailedFallbackMessage),
-                            isNetworkError: false);
+                            response.GetErrorMessage(LoadFailedFallbackMessage, EndpointErrorMessage),
+                            response.IsNetworkError);
                         return;
                     }
 
-                    page = ExtractPage(response.Data);
+                    data = response.Data;
+                    page = ExtractPage(data);
                     availablePages = Math.Max(1, page.TotalPages);
                 }
 
                 CurrentPage = Math.Clamp(page.PageNumber, 1, availablePages);
                 TotalPages = availablePages;
-                OnPageLoaded(response.Data, page);
+                OnPageLoaded(data, page);
                 View.DisplayItems(page.Items);
                 View.DisplayPagination(CurrentPage, TotalPages, page.TotalCount);
-            }
-            catch (OperationCanceledException ex) when (IsCallerCancellation(ex, ct))
-            {
-                // Superseded by newer load or disposed.
-            }
-            catch
-            {
-                if (!IsDisposed && loadVersion == _loadVersion)
-                    HandleLoadFailure(EndpointErrorMessage, isNetworkError: true);
             }
             finally
             {

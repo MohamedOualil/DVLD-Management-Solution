@@ -13,6 +13,7 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
 {
     public partial class RenewLicenseControl : UserControl, IRenewLicenseView
     {
+        private readonly ScreenStateComponent _screenState;
         private bool _canEditInputs;
 
         public event EventHandler<string>? FindLicenseRequested;
@@ -35,6 +36,11 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             pageActionFooter.SecondaryActionRequested += (_, _) => ResetRequested?.Invoke(this, EventArgs.Empty);
             renewalCard.SizeChanged += (_, _) => LayoutSummaryTiles();
             LayoutSummaryTiles();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, savingText: "Renewing…")
+                .LockWhileSaving(licenseLookup)
+                .OnSavingChanged(isSaving => txtNotes.Enabled = !isSaving && _canEditInputs);
         }
 
         private void LayoutSummaryTiles()
@@ -58,12 +64,7 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
 
         public void ClearSearchError() => licenseLookup.ClearSearchError();
 
-        public void SetSaving(bool isSaving)
-        {
-            licenseLookup.Enabled = !isSaving;
-            txtNotes.Enabled = !isSaving && _canEditInputs;
-            pageActionFooter.SetBusy(isSaving, "Renewing…");
-        }
+        public void SetSaving(bool isSaving) => _screenState.SetSaving(isSaving);
 
         public void DisplayLicense(GetLicenseDetailResponse license)
         {
