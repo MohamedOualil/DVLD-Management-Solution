@@ -15,12 +15,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
 
         private void InitializeComponent()
         {
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            components = new System.ComponentModel.Container();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -28,14 +23,12 @@ namespace DVLD.WinForms.Features.Applications.Detail
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             pageLayout = new TableLayoutPanel();
-            headerPanel = new Guna.UI2.WinForms.Guna2Panel();
-            headerIconBadge = new Guna.UI2.WinForms.Guna2Panel();
-            lblHeaderIcon = new Label();
-            statusButton = new Guna.UI2.WinForms.Guna2Button();
-            pageTitle = new Label();
-            pageSubtitle = new Label();
-            CancelButton = new Guna.UI2.WinForms.Guna2Button();
+            actionBarPanel = new Panel();
+            lblOverviewCaption = new Label();
+            btnMoreActions = new Guna.UI2.WinForms.Guna2Button();
             EditButton = new Guna.UI2.WinForms.Guna2Button();
+            moreActionsMenu = new ContextMenuStrip(components);
+            cancelApplicationMenuItem = new ToolStripMenuItem();
             detailsLayout = new TableLayoutPanel();
             applicationMetadataCard = new DVLD.WinForms.Shared.Controls.ApplicationMetadataCardControl();
             applicantPanel = new Guna.UI2.WinForms.Guna2Panel();
@@ -43,8 +36,8 @@ namespace DVLD.WinForms.Features.Applications.Detail
             testRoadmapControl = new DVLD.WinForms.Shared.Controls.TestRoadmapControl();
             pageActionFooter = new DVLD.WinForms.Shared.Controls.PageActionFooterControl();
             pageLayout.SuspendLayout();
-            headerPanel.SuspendLayout();
-            headerIconBadge.SuspendLayout();
+            actionBarPanel.SuspendLayout();
+            moreActionsMenu.SuspendLayout();
             detailsLayout.SuspendLayout();
             applicantPanel.SuspendLayout();
             SuspendLayout();
@@ -55,7 +48,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            pageLayout.Controls.Add(headerPanel, 0, 0);
+            pageLayout.Controls.Add(actionBarPanel, 0, 0);
             pageLayout.Controls.Add(detailsLayout, 0, 1);
             pageLayout.Controls.Add(testRoadmapControl, 0, 3);
             pageLayout.Controls.Add(pageActionFooter, 0, 5);
@@ -66,137 +59,65 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageLayout.Name = "pageLayout";
             pageLayout.Padding = new Padding(16);
             pageLayout.RowCount = 6;
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
+            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 289F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 188F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
-            pageLayout.Size = new Size(1003, 653);
+            pageLayout.Size = new Size(1003, 627);
             pageLayout.TabIndex = 0;
             // 
-            // headerPanel
+            // actionBarPanel
             // 
-            headerPanel.BackColor = Color.Transparent;
-            headerPanel.BorderColor = Color.FromArgb(220, 230, 238);
-            headerPanel.BorderRadius = 12;
-            headerPanel.BorderThickness = 1;
-            headerPanel.Controls.Add(headerIconBadge);
-            headerPanel.Controls.Add(statusButton);
-            headerPanel.Controls.Add(pageTitle);
-            headerPanel.Controls.Add(pageSubtitle);
-            headerPanel.Controls.Add(CancelButton);
-            headerPanel.Controls.Add(EditButton);
-            headerPanel.CustomizableEdges = customizableEdges9;
-            headerPanel.Dock = DockStyle.Fill;
-            headerPanel.FillColor = Color.White;
-            headerPanel.Location = new Point(16, 16);
-            headerPanel.Margin = new Padding(0, 0, 0, 10);
-            headerPanel.Name = "headerPanel";
-            headerPanel.ShadowDecoration.CustomizableEdges = customizableEdges10;
-            headerPanel.Size = new Size(971, 58);
-            headerPanel.TabIndex = 0;
+            actionBarPanel.BackColor = Color.Transparent;
+            actionBarPanel.Controls.Add(lblOverviewCaption);
+            actionBarPanel.Controls.Add(btnMoreActions);
+            actionBarPanel.Controls.Add(EditButton);
+            actionBarPanel.Dock = DockStyle.Fill;
+            actionBarPanel.Location = new Point(16, 16);
+            actionBarPanel.Margin = new Padding(0, 0, 0, 6);
+            actionBarPanel.Name = "actionBarPanel";
+            actionBarPanel.Size = new Size(971, 36);
+            actionBarPanel.TabIndex = 0;
             // 
-            // headerIconBadge
+            // lblOverviewCaption
             // 
-            headerIconBadge.BackColor = Color.Transparent;
-            headerIconBadge.BorderColor = Color.FromArgb(153, 246, 228);
-            headerIconBadge.BorderRadius = 10;
-            headerIconBadge.BorderThickness = 1;
-            headerIconBadge.Controls.Add(lblHeaderIcon);
-            headerIconBadge.CustomizableEdges = customizableEdges1;
-            headerIconBadge.FillColor = Color.FromArgb(240, 253, 250);
-            headerIconBadge.Location = new Point(16, 8);
-            headerIconBadge.Name = "headerIconBadge";
-            headerIconBadge.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            headerIconBadge.Size = new Size(42, 42);
-            headerIconBadge.TabIndex = 0;
+            lblOverviewCaption.AutoSize = true;
+            lblOverviewCaption.BackColor = Color.Transparent;
+            lblOverviewCaption.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            lblOverviewCaption.ForeColor = Color.FromArgb(51, 65, 85);
+            lblOverviewCaption.Location = new Point(2, 8);
+            lblOverviewCaption.Name = "lblOverviewCaption";
+            lblOverviewCaption.Size = new Size(141, 19);
+            lblOverviewCaption.TabIndex = 0;
+            lblOverviewCaption.Text = "Application Overview";
+            lblOverviewCaption.UseMnemonic = false;
             // 
-            // lblHeaderIcon
+            // btnMoreActions
             // 
-            lblHeaderIcon.BackColor = Color.Transparent;
-            lblHeaderIcon.Dock = DockStyle.Fill;
-            lblHeaderIcon.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblHeaderIcon.ForeColor = Color.FromArgb(13, 148, 136);
-            lblHeaderIcon.Location = new Point(0, 0);
-            lblHeaderIcon.Name = "lblHeaderIcon";
-            lblHeaderIcon.Size = new Size(42, 42);
-            lblHeaderIcon.TabIndex = 0;
-            lblHeaderIcon.Text = "AD";
-            lblHeaderIcon.TextAlign = ContentAlignment.MiddleCenter;
-            lblHeaderIcon.UseMnemonic = false;
-            // 
-            // statusButton
-            // 
-            statusButton.BackColor = Color.Transparent;
-            statusButton.BorderColor = Color.FromArgb(153, 246, 228);
-            statusButton.BorderRadius = 13;
-            statusButton.BorderThickness = 1;
-            statusButton.CustomizableEdges = customizableEdges3;
-            statusButton.DisabledState.BorderColor = Color.FromArgb(153, 246, 228);
-            statusButton.DisabledState.FillColor = Color.FromArgb(204, 251, 241);
-            statusButton.DisabledState.ForeColor = Color.FromArgb(15, 118, 110);
-            statusButton.Enabled = false;
-            statusButton.FillColor = Color.FromArgb(204, 251, 241);
-            statusButton.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
-            statusButton.ForeColor = Color.FromArgb(15, 118, 110);
-            statusButton.Location = new Point(268, 16);
-            statusButton.Name = "statusButton";
-            statusButton.ShadowDecoration.CustomizableEdges = customizableEdges4;
-            statusButton.Size = new Size(122, 26);
-            statusButton.TabIndex = 3;
-            statusButton.TabStop = false;
-            statusButton.Text = "● New";
-            // 
-            // pageTitle
-            // 
-            pageTitle.AutoSize = true;
-            pageTitle.BackColor = Color.Transparent;
-            pageTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            pageTitle.ForeColor = Color.FromArgb(15, 23, 42);
-            pageTitle.Location = new Point(70, 11);
-            pageTitle.Name = "pageTitle";
-            pageTitle.Size = new Size(176, 25);
-            pageTitle.TabIndex = 1;
-            pageTitle.Text = "Application details";
-            pageTitle.UseMnemonic = false;
-            // 
-            // pageSubtitle
-            // 
-            pageSubtitle.AutoSize = true;
-            pageSubtitle.BackColor = Color.Transparent;
-            pageSubtitle.Font = new Font("Segoe UI", 8.75F);
-            pageSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
-            pageSubtitle.Location = new Point(71, 38);
-            pageSubtitle.Name = "pageSubtitle";
-            pageSubtitle.Size = new Size(292, 15);
-            pageSubtitle.TabIndex = 2;
-            pageSubtitle.Text = "Local driving licence application & examination status";
-            pageSubtitle.UseMnemonic = false;
-            // 
-            // CancelButton
-            // 
-            CancelButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            CancelButton.BorderColor = Color.FromArgb(254, 202, 202);
-            CancelButton.BorderRadius = 8;
-            CancelButton.BorderThickness = 1;
-            CancelButton.Cursor = Cursors.Hand;
-            CancelButton.CustomizableEdges = customizableEdges5;
-            CancelButton.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
-            CancelButton.DisabledState.FillColor = Color.FromArgb(241, 245, 249);
-            CancelButton.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
-            CancelButton.FillColor = Color.FromArgb(254, 242, 242);
-            CancelButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            CancelButton.ForeColor = Color.FromArgb(185, 28, 28);
-            CancelButton.HoverState.BorderColor = Color.FromArgb(248, 113, 113);
-            CancelButton.HoverState.FillColor = Color.FromArgb(254, 226, 226);
-            CancelButton.Location = new Point(682, 11);
-            CancelButton.Name = "CancelButton";
-            CancelButton.ShadowDecoration.CustomizableEdges = customizableEdges6;
-            CancelButton.Size = new Size(164, 36);
-            CancelButton.TabIndex = 2;
-            CancelButton.Text = "Cancel application";
-            CancelButton.Click += CancelButton_Click;
+            btnMoreActions.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnMoreActions.BackColor = Color.Transparent;
+            btnMoreActions.BorderColor = Color.FromArgb(226, 232, 240);
+            btnMoreActions.BorderRadius = 8;
+            btnMoreActions.BorderThickness = 1;
+            btnMoreActions.Cursor = Cursors.Hand;
+            btnMoreActions.CustomizableEdges = customizableEdges5;
+            btnMoreActions.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
+            btnMoreActions.DisabledState.FillColor = Color.FromArgb(241, 245, 249);
+            btnMoreActions.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
+            btnMoreActions.FillColor = Color.White;
+            btnMoreActions.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnMoreActions.ForeColor = Color.FromArgb(71, 85, 105);
+            btnMoreActions.HoverState.BorderColor = Color.FromArgb(203, 213, 225);
+            btnMoreActions.HoverState.FillColor = Color.FromArgb(248, 250, 252);
+            btnMoreActions.Location = new Point(785, 1);
+            btnMoreActions.Name = "btnMoreActions";
+            btnMoreActions.ShadowDecoration.CustomizableEdges = customizableEdges6;
+            btnMoreActions.Size = new Size(36, 34);
+            btnMoreActions.TabIndex = 2;
+            btnMoreActions.Text = "⋯";
+            btnMoreActions.Click += btnMoreActions_Click;
             // 
             // EditButton
             // 
@@ -210,19 +131,35 @@ namespace DVLD.WinForms.Features.Applications.Detail
             EditButton.DisabledState.FillColor = Color.FromArgb(226, 232, 240);
             EditButton.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
             EditButton.FillColor = Color.FromArgb(13, 148, 136);
-            EditButton.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
+            EditButton.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             EditButton.ForeColor = Color.White;
             EditButton.HoverState.BorderColor = Color.FromArgb(15, 118, 110);
             EditButton.HoverState.FillColor = Color.FromArgb(15, 118, 110);
-            EditButton.Image = Properties.Resources.icons8_edit_30;
-            EditButton.ImageSize = new Size(16, 16);
-            EditButton.Location = new Point(856, 11);
+            EditButton.Image = Properties.Resources.icons8_edit_white_32;
+            EditButton.ImageSize = new Size(15, 15);
+            EditButton.Location = new Point(829, 1);
             EditButton.Name = "EditButton";
             EditButton.ShadowDecoration.CustomizableEdges = customizableEdges8;
-            EditButton.Size = new Size(99, 36);
+            EditButton.Size = new Size(142, 34);
             EditButton.TabIndex = 1;
-            EditButton.Text = "Edit";
+            EditButton.Text = "Edit Application";
+            EditButton.TextOffset = new Point(4, 0);
             EditButton.Click += EditButton_Click;
+            // 
+            // moreActionsMenu
+            // 
+            moreActionsMenu.Items.AddRange(new ToolStripItem[] { cancelApplicationMenuItem });
+            moreActionsMenu.Name = "moreActionsMenu";
+            moreActionsMenu.Size = new Size(195, 48);
+            // 
+            // cancelApplicationMenuItem
+            // 
+            cancelApplicationMenuItem.Image = Properties.Resources.icons8_delete_30;
+            cancelApplicationMenuItem.Name = "cancelApplicationMenuItem";
+            cancelApplicationMenuItem.Size = new Size(194, 22);
+            cancelApplicationMenuItem.Tag = "destructive";
+            cancelApplicationMenuItem.Text = "Cancel Application";
+            cancelApplicationMenuItem.Click += CancelButton_Click;
             // 
             // detailsLayout
             // 
@@ -232,7 +169,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             detailsLayout.Controls.Add(applicationMetadataCard, 0, 0);
             detailsLayout.Controls.Add(applicantPanel, 1, 0);
             detailsLayout.Dock = DockStyle.Fill;
-            detailsLayout.Location = new Point(16, 84);
+            detailsLayout.Location = new Point(16, 58);
             detailsLayout.Margin = new Padding(0);
             detailsLayout.Name = "detailsLayout";
             detailsLayout.RowCount = 1;
@@ -284,7 +221,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             testRoadmapControl.BackColor = Color.Transparent;
             testRoadmapControl.Dock = DockStyle.Fill;
             testRoadmapControl.Font = new Font("Segoe UI", 9F);
-            testRoadmapControl.Location = new Point(16, 383);
+            testRoadmapControl.Location = new Point(16, 357);
             testRoadmapControl.Margin = new Padding(0);
             testRoadmapControl.MinimumSize = new Size(710, 188);
             testRoadmapControl.Name = "testRoadmapControl";
@@ -297,7 +234,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
             pageActionFooter.HintText = "Licence details are available after the application is completed.";
-            pageActionFooter.Location = new Point(16, 581);
+            pageActionFooter.Location = new Point(16, 555);
             pageActionFooter.Margin = new Padding(0);
             pageActionFooter.MinimumSize = new Size(520, 56);
             pageActionFooter.Name = "pageActionFooter";
@@ -317,11 +254,11 @@ namespace DVLD.WinForms.Features.Applications.Detail
             Controls.Add(pageLayout);
             Font = new Font("Segoe UI", 9F);
             Name = "ApplicationDetailControl";
-            Size = new Size(1003, 653);
+            Size = new Size(1003, 627);
             pageLayout.ResumeLayout(false);
-            headerPanel.ResumeLayout(false);
-            headerPanel.PerformLayout();
-            headerIconBadge.ResumeLayout(false);
+            actionBarPanel.ResumeLayout(false);
+            actionBarPanel.PerformLayout();
+            moreActionsMenu.ResumeLayout(false);
             detailsLayout.ResumeLayout(false);
             applicantPanel.ResumeLayout(false);
             ResumeLayout(false);
@@ -331,14 +268,12 @@ namespace DVLD.WinForms.Features.Applications.Detail
         #endregion
 
         private TableLayoutPanel pageLayout;
-        private Guna.UI2.WinForms.Guna2Panel headerPanel;
-        private Guna.UI2.WinForms.Guna2Panel headerIconBadge;
-        private Label lblHeaderIcon;
-        private Label pageTitle;
-        private Label pageSubtitle;
-        private Guna.UI2.WinForms.Guna2Button statusButton;
+        private Panel actionBarPanel;
+        private Label lblOverviewCaption;
+        private Guna.UI2.WinForms.Guna2Button btnMoreActions;
         private Guna.UI2.WinForms.Guna2Button EditButton;
-        private Guna.UI2.WinForms.Guna2Button CancelButton;
+        private ContextMenuStrip moreActionsMenu;
+        private ToolStripMenuItem cancelApplicationMenuItem;
         private TableLayoutPanel detailsLayout;
         private Shared.Controls.ApplicationMetadataCardControl applicationMetadataCard;
         private Guna.UI2.WinForms.Guna2Panel applicantPanel;

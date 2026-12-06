@@ -17,15 +17,16 @@ using DVLD.WinForms.Features.Tests.RecordTestResult;
 using DVLD.WinForms.Features.Tests.ScheduleTest;
 using DVLD.WinForms.Features.Tests.Appointments;
 using DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments;
+using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Shared.Dialogs;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Infrastructure;
 using Guna.UI2.WinForms;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Dashboard
@@ -59,11 +60,9 @@ namespace DVLD.WinForms.Features.Dashboard
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public object MainContentPanel => this.MainPanal;
 
-        private readonly System.Windows.Forms.Timer _clockTimer;
         private readonly ToolTip _toolTip = new();
         private Guna2Button? _activeSidebarButton;
         private bool _isAdmin = true;
-        private bool _isApiOnline = true;
 
         public AdminDashboardForm()
         {
@@ -72,15 +71,8 @@ namespace DVLD.WinForms.Features.Dashboard
             DataGridViewUIHelper.EnableDoubleBuffering(MainPanal);
             InitializeInteractiveChrome();
 
-            _clockTimer = new System.Windows.Forms.Timer { Interval = 5000 };
-            _clockTimer.Tick += (_, _) => UpdateShiftClock();
-            UpdateShiftClock();
-            _clockTimer.Start();
-
             FormClosed += (_, _) =>
             {
-                _clockTimer.Stop();
-                _clockTimer.Dispose();
                 _toolTip.Dispose();
                 ViewClosed?.Invoke(this, EventArgs.Empty);
             };
@@ -137,6 +129,9 @@ namespace DVLD.WinForms.Features.Dashboard
             _toolTip.SetToolTip(btnNavRefresh, "Refresh current page (F5)");
             _toolTip.SetToolTip(btnLogout, "Sign out");
             _toolTip.SetToolTip(guna2GradientButton1, "Create a new local driving license application");
+
+            PanalTop.SizeChanged += (_, _) => UpdateTopHeaderLayout();
+            UpdateTopHeaderLayout();
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -331,48 +326,22 @@ namespace DVLD.WinForms.Features.Dashboard
                 return;
             }
 
-            _isApiOnline = isOnline;
             if (isOnline)
             {
-                lblTopStatus.Text = "Online";
-                lblTopStatus.ForeColor = Color.FromArgb(15, 118, 110);
-                pnlStatusClock.FillColor = Color.FromArgb(248, 250, 252);
-                pnlStatusClock.BorderColor = Color.FromArgb(226, 232, 240);
                 lblApiStatus.Text = "● API connected";
                 lblApiStatus.ForeColor = Color.FromArgb(16, 185, 129);
             }
             else
             {
-                lblTopStatus.Text = "Offline";
-                lblTopStatus.ForeColor = Color.FromArgb(185, 28, 28);
-                pnlStatusClock.FillColor = Color.FromArgb(254, 242, 242);
-                pnlStatusClock.BorderColor = Color.FromArgb(254, 202, 202);
                 lblApiStatus.Text = "● API offline";
                 lblApiStatus.ForeColor = Color.FromArgb(239, 68, 68);
             }
-
-            pnlStatusDot.Invalidate();
-        }
-
-        private void UpdateShiftClock()
-        {
-            string formatted = DateTime.Now.ToString("ddd, MMM d  ·  h:mm tt", CultureInfo.InvariantCulture);
-            if (!string.Equals(lblShiftClock.Text, formatted, StringComparison.Ordinal))
-                lblShiftClock.Text = formatted;
-        }
-
-        private void pnlStatusDot_Paint(object? sender, PaintEventArgs e)
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            Color dotColor = _isApiOnline
-                ? Color.FromArgb(16, 185, 129)
-                : Color.FromArgb(239, 68, 68);
-            using var brush = new SolidBrush(dotColor);
-            e.Graphics.FillEllipse(brush, 1f, 1f, 8f, 8f);
         }
 
         public void SyncActivePage(Type presenterType)
         {
+            pnlPageStatusBadge.Visible = false;
+
             if (presenterType == typeof(DashboardPresenter))
             {
                 SelectNavigationButton(btnDashboard, "DVLD  /  OPERATIONS", "Dashboard");
@@ -442,6 +411,116 @@ namespace DVLD.WinForms.Features.Dashboard
             else if (presenterType == typeof(AuditLogsPresenter))
             {
                 SelectNavigationButton(btnAuditLogs, "DVLD  /  ADMINISTRATION", "Audit Logs");
+            }
+
+            UpdateTopHeaderLayout();
+        }
+
+        public void SetPageHeaderContext(ShellPageHeaderState? header)
+        {
+            if (IsDisposed)
+                return;
+
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(() => SetPageHeaderContext(header)));
+                return;
+            }
+
+            if (header is null)
+            {
+                pnlPageStatusBadge.Visible = false;
+                UpdateTopHeaderLayout();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(header.Breadcrumb))
+                lblPageSubtitle.Text = header.Breadcrumb;
+
+            if (!string.IsNullOrWhiteSpace(header.Title))
+                lblPageTitle.Text = header.Title;
+
+            if (string.IsNullOrWhiteSpace(header.BadgeText))
+            {
+                pnlPageStatusBadge.Visible = false;
+            }
+            else
+            {
+                string trimmed = header.BadgeText.Trim();
+                bool isHollow = trimmed.StartsWith('○') || trimmed.StartsWith('◦');
+                string cleanText = (trimmed.StartsWith('●') || trimmed.StartsWith('•') || isHollow)
+                    ? trimmed[1..].TrimStart()
+                    : trimmed;
+
+                var (fill, border, fore) = UITheme.GetBadgeColors(header.BadgeTone);
+                Color dotColor = header.BadgeTone switch
+                {
+                    HeaderBadgeTone.Success => UITheme.SuccessAccent,
+                    HeaderBadgeTone.Warning => UITheme.WarningAccent,
+                    HeaderBadgeTone.Danger => UITheme.DangerAccent,
+                    HeaderBadgeTone.Neutral => UITheme.MutedInk,
+                    _ => UITheme.PrimaryBlue
+                };
+
+                lblPageStatusText.Text = cleanText;
+                lblPageStatusText.ForeColor = fore;
+                pnlPageStatusBadge.FillColor = fill;
+                pnlPageStatusBadge.BorderColor = border;
+
+                if (isHollow)
+                {
+                    pnlPageStatusDot.FillColor = fill;
+                    pnlPageStatusDot.BorderColor = dotColor;
+                    pnlPageStatusDot.BorderThickness = 1;
+                }
+                else
+                {
+                    pnlPageStatusDot.FillColor = dotColor;
+                    pnlPageStatusDot.BorderThickness = 0;
+                }
+
+                pnlPageStatusBadge.Visible = true;
+            }
+
+            UpdateTopHeaderLayout();
+        }
+
+        private void UpdateTopHeaderLayout()
+        {
+            int rightLimit = guna2GradientButton1.Left - 16;
+            lblPageSubtitle.Width = Math.Max(120, rightLimit - lblPageSubtitle.Left);
+
+            if (pnlPageStatusBadge.Visible)
+            {
+                int textW = TextRenderer.MeasureText(
+                    lblPageStatusText.Text,
+                    lblPageStatusText.Font,
+                    new Size(int.MaxValue, int.MaxValue),
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+
+                int badgeW = Math.Max(68, textW + 32);
+                pnlPageStatusBadge.Size = new Size(badgeW, 24);
+                pnlPageStatusDot.Location = new Point(9, (pnlPageStatusBadge.Height - pnlPageStatusDot.Height) / 2);
+                lblPageStatusText.SetBounds(20, 0, Math.Max(20, badgeW - 26), pnlPageStatusBadge.Height);
+
+                int measuredTitleW = TextRenderer.MeasureText(
+                    lblPageTitle.Text,
+                    lblPageTitle.Font,
+                    new Size(int.MaxValue, int.MaxValue),
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+
+                int maxTitleW = Math.Max(120, rightLimit - lblPageTitle.Left - badgeW - 10);
+                int titleW = Math.Min(measuredTitleW + 4, maxTitleW);
+                lblPageTitle.Width = titleW;
+
+                pnlPageStatusBadge.Location = new Point(
+                    lblPageTitle.Right + 10,
+                    lblPageTitle.Top + (lblPageTitle.Height - pnlPageStatusBadge.Height) / 2);
+                pnlPageStatusBadge.BringToFront();
+            }
+            else
+            {
+                lblPageTitle.Width = Math.Max(120, rightLimit - lblPageTitle.Left);
             }
         }
 

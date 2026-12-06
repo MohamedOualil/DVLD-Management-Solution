@@ -58,6 +58,7 @@ namespace DVLD.WinForms.Features.Dashboard
             View.ViewClosed += OnViewClosed;
 
             _navigationService.HistoryChanged += HandleHistoryChanged;
+            _navigationService.PageHeaderChanged += HandlePageHeaderChanged;
             _navigationService.SetMainContentPanel(View.MainContentPanel);
 
             _refreshTokenService.OnSessionExpired += HandleSessionExpired;
@@ -129,7 +130,15 @@ namespace DVLD.WinForms.Features.Dashboard
             if (_navigationService.CurrentPresenterType is { } presenterType)
             {
                 View.SyncActivePage(presenterType);
+                if (_navigationService.CurrentPageHeader is { } header)
+                    View.SetPageHeaderContext(header);
             }
+        }
+
+        private void HandlePageHeaderChanged(object? sender, ShellPageHeaderState? state)
+        {
+            if (!IsDisposed)
+                View.SetPageHeaderContext(state);
         }
 
         private async void OnLogoutRequested(object? sender, EventArgs e)
@@ -207,6 +216,7 @@ namespace DVLD.WinForms.Features.Dashboard
             View.ViewClosed -= OnViewClosed;
 
             _navigationService.HistoryChanged -= HandleHistoryChanged;
+            _navigationService.PageHeaderChanged -= HandlePageHeaderChanged;
             _refreshTokenService.OnSessionExpired -= HandleSessionExpired;
             _session.ApiConnectionChanged -= HandleApiConnectionChanged;
         }

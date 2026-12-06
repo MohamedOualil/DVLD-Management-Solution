@@ -97,7 +97,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             // 
             pageHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pageHeader.BackColor = Color.Transparent;
-            pageHeader.BackButtonText = "✕ Close";
             pageHeader.BadgeText = "● New User";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
             pageHeader.Font = new Font("Segoe UI", 9F);

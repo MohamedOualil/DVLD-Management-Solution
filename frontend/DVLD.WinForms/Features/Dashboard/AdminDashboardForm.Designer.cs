@@ -41,6 +41,8 @@ namespace DVLD.WinForms.Features.Dashboard
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges55 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges56 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges14 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -95,11 +97,9 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlTopDivider = new Panel();
             lblPageSubtitle = new Label();
             lblPageTitle = new Label();
-            pnlStatusClock = new Guna.UI2.WinForms.Guna2Panel();
-            pnlStatusDot = new Panel();
-            lblTopStatus = new Label();
-            pnlStatusDivider = new Panel();
-            lblShiftClock = new Label();
+            pnlPageStatusBadge = new Guna.UI2.WinForms.Guna2Panel();
+            pnlPageStatusDot = new Guna.UI2.WinForms.Guna2Panel();
+            lblPageStatusText = new Label();
             guna2GradientButton1 = new Guna.UI2.WinForms.Guna2GradientButton();
             pnlWindowDivider = new Panel();
             pnlTopBottomBorder = new Panel();
@@ -137,7 +137,7 @@ namespace DVLD.WinForms.Features.Dashboard
             MainPanal = new Guna.UI2.WinForms.Guna2Panel();
             PanalTop.SuspendLayout();
             pnlNavHistory.SuspendLayout();
-            pnlStatusClock.SuspendLayout();
+            pnlPageStatusBadge.SuspendLayout();
             PanalLeft.SuspendLayout();
             pnlUserProfile.SuspendLayout();
             pnlBrand.SuspendLayout();
@@ -166,7 +166,7 @@ namespace DVLD.WinForms.Features.Dashboard
             PanalTop.Controls.Add(pnlTopDivider);
             PanalTop.Controls.Add(lblPageSubtitle);
             PanalTop.Controls.Add(lblPageTitle);
-            PanalTop.Controls.Add(pnlStatusClock);
+            PanalTop.Controls.Add(pnlPageStatusBadge);
             PanalTop.Controls.Add(guna2GradientButton1);
             PanalTop.Controls.Add(pnlWindowDivider);
             PanalTop.Controls.Add(guna2ControlBox3);
@@ -268,113 +268,96 @@ namespace DVLD.WinForms.Features.Dashboard
             // 
             // lblPageSubtitle
             // 
-            lblPageSubtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblPageSubtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblPageSubtitle.AutoEllipsis = true;
             lblPageSubtitle.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblPageSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
             lblPageSubtitle.Location = new Point(156, 11);
             lblPageSubtitle.Name = "lblPageSubtitle";
-            lblPageSubtitle.Size = new Size(254, 14);
+            lblPageSubtitle.Size = new Size(512, 14);
             lblPageSubtitle.TabIndex = 0;
             lblPageSubtitle.Text = "DVLD  /  OPERATIONS";
             lblPageSubtitle.UseMnemonic = false;
             // 
             // lblPageTitle
             // 
-            lblPageTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblPageTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblPageTitle.AutoEllipsis = true;
             lblPageTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblPageTitle.ForeColor = Color.FromArgb(15, 23, 42);
             lblPageTitle.Location = new Point(154, 26);
             lblPageTitle.Name = "lblPageTitle";
-            lblPageTitle.Size = new Size(256, 26);
+            lblPageTitle.Size = new Size(514, 26);
             lblPageTitle.TabIndex = 1;
             lblPageTitle.Text = "Applications";
             lblPageTitle.UseMnemonic = false;
             // 
-            // pnlStatusClock
+            // pnlPageStatusBadge
             // 
-            pnlStatusClock.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            pnlStatusClock.BackColor = Color.Transparent;
-            pnlStatusClock.BorderColor = Color.FromArgb(226, 232, 240);
-            pnlStatusClock.BorderRadius = 10;
-            pnlStatusClock.BorderThickness = 1;
-            pnlStatusClock.Controls.Add(pnlStatusDot);
-            pnlStatusClock.Controls.Add(lblTopStatus);
-            pnlStatusClock.Controls.Add(pnlStatusDivider);
-            pnlStatusClock.Controls.Add(lblShiftClock);
-            pnlStatusClock.CustomizableEdges = customizableEdges11;
-            pnlStatusClock.FillColor = Color.FromArgb(248, 250, 252);
-            pnlStatusClock.Location = new Point(422, 14);
-            pnlStatusClock.Name = "pnlStatusClock";
-            pnlStatusClock.ShadowDecoration.CustomizableEdges = customizableEdges12;
-            pnlStatusClock.Size = new Size(240, 36);
-            pnlStatusClock.TabIndex = 2;
+            pnlPageStatusBadge.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            pnlPageStatusBadge.BackColor = Color.Transparent;
+            pnlPageStatusBadge.BorderColor = Color.FromArgb(153, 246, 228);
+            pnlPageStatusBadge.BorderRadius = 12;
+            pnlPageStatusBadge.BorderThickness = 1;
+            pnlPageStatusBadge.Controls.Add(pnlPageStatusDot);
+            pnlPageStatusBadge.Controls.Add(lblPageStatusText);
+            pnlPageStatusBadge.CustomizableEdges = customizableEdges11;
+            pnlPageStatusBadge.FillColor = Color.FromArgb(204, 251, 241);
+            pnlPageStatusBadge.Location = new Point(290, 27);
+            pnlPageStatusBadge.Name = "pnlPageStatusBadge";
+            pnlPageStatusBadge.ShadowDecoration.CustomizableEdges = customizableEdges12;
+            pnlPageStatusBadge.Size = new Size(120, 24);
+            pnlPageStatusBadge.TabIndex = 2;
+            pnlPageStatusBadge.Visible = false;
             // 
-            // pnlStatusDot
+            // pnlPageStatusDot
             // 
-            pnlStatusDot.BackColor = Color.Transparent;
-            pnlStatusDot.Location = new Point(12, 13);
-            pnlStatusDot.Name = "pnlStatusDot";
-            pnlStatusDot.Size = new Size(10, 10);
-            pnlStatusDot.TabIndex = 0;
-            pnlStatusDot.Paint += pnlStatusDot_Paint;
+            pnlPageStatusDot.BackColor = Color.Transparent;
+            pnlPageStatusDot.BorderRadius = 3;
+            pnlPageStatusDot.CustomizableEdges = customizableEdges55;
+            pnlPageStatusDot.FillColor = Color.FromArgb(13, 148, 136);
+            pnlPageStatusDot.Location = new Point(9, 9);
+            pnlPageStatusDot.Name = "pnlPageStatusDot";
+            pnlPageStatusDot.ShadowDecoration.CustomizableEdges = customizableEdges56;
+            pnlPageStatusDot.Size = new Size(6, 6);
+            pnlPageStatusDot.TabIndex = 0;
             // 
-            // lblTopStatus
+            // lblPageStatusText
             // 
-            lblTopStatus.BackColor = Color.Transparent;
-            lblTopStatus.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-            lblTopStatus.ForeColor = Color.FromArgb(15, 118, 110);
-            lblTopStatus.Location = new Point(26, 0);
-            lblTopStatus.Name = "lblTopStatus";
-            lblTopStatus.Size = new Size(46, 36);
-            lblTopStatus.TabIndex = 1;
-            lblTopStatus.Text = "Online";
-            lblTopStatus.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // pnlStatusDivider
-            // 
-            pnlStatusDivider.BackColor = Color.FromArgb(203, 213, 225);
-            pnlStatusDivider.Location = new Point(76, 10);
-            pnlStatusDivider.Name = "pnlStatusDivider";
-            pnlStatusDivider.Size = new Size(1, 16);
-            pnlStatusDivider.TabIndex = 2;
-            // 
-            // lblShiftClock
-            // 
-            lblShiftClock.AutoEllipsis = true;
-            lblShiftClock.BackColor = Color.Transparent;
-            lblShiftClock.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-            lblShiftClock.ForeColor = Color.FromArgb(71, 85, 105);
-            lblShiftClock.Location = new Point(86, 0);
-            lblShiftClock.Name = "lblShiftClock";
-            lblShiftClock.Size = new Size(146, 36);
-            lblShiftClock.TabIndex = 3;
-            lblShiftClock.Text = "Fri, Nov 20  ·  10:53 AM";
-            lblShiftClock.TextAlign = ContentAlignment.MiddleLeft;
+            lblPageStatusText.AutoEllipsis = true;
+            lblPageStatusText.BackColor = Color.Transparent;
+            lblPageStatusText.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
+            lblPageStatusText.ForeColor = Color.FromArgb(15, 118, 110);
+            lblPageStatusText.Location = new Point(20, 0);
+            lblPageStatusText.Name = "lblPageStatusText";
+            lblPageStatusText.Size = new Size(92, 24);
+            lblPageStatusText.TabIndex = 1;
+            lblPageStatusText.Text = "";
+            lblPageStatusText.TextAlign = ContentAlignment.MiddleLeft;
+            lblPageStatusText.UseMnemonic = false;
             // 
             // guna2GradientButton1
             // 
             guna2GradientButton1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            guna2GradientButton1.BorderRadius = 10;
+            guna2GradientButton1.BorderRadius = 8;
             guna2GradientButton1.Cursor = Cursors.Hand;
             guna2GradientButton1.CustomizableEdges = customizableEdges13;
             guna2GradientButton1.FillColor = Color.FromArgb(13, 148, 136);
-            guna2GradientButton1.FillColor2 = Color.FromArgb(2, 132, 199);
+            guna2GradientButton1.FillColor2 = Color.FromArgb(13, 148, 136);
             guna2GradientButton1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             guna2GradientButton1.ForeColor = Color.White;
             guna2GradientButton1.HoverState.FillColor = Color.FromArgb(15, 118, 110);
-            guna2GradientButton1.HoverState.FillColor2 = Color.FromArgb(3, 105, 161);
+            guna2GradientButton1.HoverState.FillColor2 = Color.FromArgb(15, 118, 110);
             guna2GradientButton1.Image = Properties.Resources.icons8_add_properties_24;
             guna2GradientButton1.ImageAlign = HorizontalAlignment.Left;
             guna2GradientButton1.ImageOffset = new Point(8, 0);
             guna2GradientButton1.ImageSize = new Size(16, 16);
-            guna2GradientButton1.Location = new Point(674, 14);
+            guna2GradientButton1.Location = new Point(684, 15);
             guna2GradientButton1.Name = "guna2GradientButton1";
             guna2GradientButton1.ShadowDecoration.CustomizableEdges = customizableEdges14;
-            guna2GradientButton1.Size = new Size(176, 36);
+            guna2GradientButton1.Size = new Size(166, 34);
             guna2GradientButton1.TabIndex = 3;
-            guna2GradientButton1.Text = "Issue New License";
+            guna2GradientButton1.Text = "New Application";
             guna2GradientButton1.TextAlign = HorizontalAlignment.Left;
             guna2GradientButton1.TextOffset = new Point(8, 0);
             guna2GradientButton1.Click += guna2GradientButton1_Click;
@@ -990,7 +973,7 @@ namespace DVLD.WinForms.Features.Dashboard
             PanalTop.ResumeLayout(false);
             PanalTop.PerformLayout();
             pnlNavHistory.ResumeLayout(false);
-            pnlStatusClock.ResumeLayout(false);
+            pnlPageStatusBadge.ResumeLayout(false);
             PanalLeft.ResumeLayout(false);
             PanalLeft.PerformLayout();
             pnlUserProfile.ResumeLayout(false);
@@ -1051,11 +1034,9 @@ namespace DVLD.WinForms.Features.Dashboard
         private System.Windows.Forms.Panel pnlTopDivider;
         private System.Windows.Forms.Label lblPageSubtitle;
         private System.Windows.Forms.Label lblPageTitle;
-        private Guna.UI2.WinForms.Guna2Panel pnlStatusClock;
-        private System.Windows.Forms.Panel pnlStatusDot;
-        private System.Windows.Forms.Label lblTopStatus;
-        private System.Windows.Forms.Panel pnlStatusDivider;
-        private System.Windows.Forms.Label lblShiftClock;
+        private Guna.UI2.WinForms.Guna2Panel pnlPageStatusBadge;
+        private Guna.UI2.WinForms.Guna2Panel pnlPageStatusDot;
+        private System.Windows.Forms.Label lblPageStatusText;
         private Guna.UI2.WinForms.Guna2GradientButton guna2GradientButton1;
         private System.Windows.Forms.Panel pnlWindowDivider;
         private System.Windows.Forms.Panel pnlTopBottomBorder;

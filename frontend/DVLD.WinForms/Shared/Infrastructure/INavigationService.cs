@@ -4,9 +4,16 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Controls;
 
 namespace DVLD.WinForms.Shared.Infrastructure
 {
+    public sealed record ShellPageHeaderState(
+        string? Title = null,
+        string? Breadcrumb = null,
+        string? BadgeText = null,
+        HeaderBadgeTone BadgeTone = HeaderBadgeTone.Info);
+
     public interface INavigationService
     {
         void ShowForm<TPresenter, TView>(Action<TPresenter>? setup = null)
@@ -44,6 +51,16 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
         /// <summary>Raised whenever the history changes, so the UI can enable/disable the buttons.</summary>
         event EventHandler? HistoryChanged;
+
+        ShellPageHeaderState? CurrentPageHeader { get; }
+        event EventHandler<ShellPageHeaderState?>? PageHeaderChanged;
+
+        void SetPageHeader(
+            string? title = null,
+            string? breadcrumb = null,
+            string? badgeText = null,
+            HeaderBadgeTone badgeTone = HeaderBadgeTone.Info);
+        void ClearPageHeader();
 
         void GoBack();
         void GoForward();

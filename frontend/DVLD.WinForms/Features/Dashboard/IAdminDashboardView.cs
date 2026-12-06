@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DVLD.WinForms.Shared.Infrastructure;
+using System;
 
 namespace DVLD.WinForms.Features.Dashboard
 {
@@ -29,6 +30,7 @@ namespace DVLD.WinForms.Features.Dashboard
         void ApplyRolePermissions(bool isAdmin);
         void UpdateNavigationButtons(bool canGoBack, bool canGoForward);
         void SyncActivePage(Type presenterType);
+        void SetPageHeaderContext(ShellPageHeaderState? header);
         void SetApiConnectionStatus(bool isOnline);
         bool ConfirmSignOut();
         void RunOnUiThread(Action action);

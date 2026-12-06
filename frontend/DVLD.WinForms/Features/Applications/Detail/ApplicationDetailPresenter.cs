@@ -3,6 +3,7 @@ using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.WinForms.Shared.Infrastructure;
 using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Features.Licenses.LicenseDetails;
 using DVLD.WinForms.Shared.Enums;
@@ -172,6 +173,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             _applicationStatus = ApplicationStatusEnum.Cancelled;
             View.ApplicationStatus = ApplicationStatusEnum.Cancelled;
             View.SetMode(StatusMode.ViewMode);
+            SyncShellHeader();
             View.ShowSuccess("Application cancelled.");
         }
 
@@ -257,8 +259,27 @@ namespace DVLD.WinForms.Features.Applications.Detail
             _issuedLicenseId = screen.IssuedLicenseId;
             _originalLicenseClassId = screen.LicenseClassId;
 
+            SyncShellHeader();
             View.SetLoadedState(true);
             View.SetMode(status == ApplicationStatusEnum.New ? mode : StatusMode.ViewMode);
+        }
+
+        private void SyncShellHeader()
+        {
+            if (IsDisposed || _localApplicationId <= 0)
+                return;
+
+            var (badgeText, badgeTone) = _applicationStatus switch
+            {
+                ApplicationStatusEnum.Completed => ("Completed", HeaderBadgeTone.Success),
+                ApplicationStatusEnum.Cancelled => ("Cancelled", HeaderBadgeTone.Danger),
+                _ => ("New Application", HeaderBadgeTone.Info)
+            };
+
+            _navigationService.SetPageHeader(
+                title: $"Application #{_localApplicationId}",
+                badgeText: badgeText,
+                badgeTone: badgeTone);
         }
 
         private void ShowLoadError(string message)

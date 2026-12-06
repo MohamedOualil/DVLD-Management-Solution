@@ -28,7 +28,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
             pageLayout = new TableLayoutPanel();
-            pageHeader = new DVLD.WinForms.Shared.Controls.PageHeaderControl();
             statusBanner = new DVLD.WinForms.Shared.Controls.StatusBannerControl();
             filterBar = new DVLD.WinForms.Shared.Controls.DirectoryFilterBarControl();
             gridCard = new Guna.UI2.WinForms.Guna2Panel();
@@ -57,18 +56,15 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            pageLayout.Controls.Add(pageHeader, 0, 0);
-            pageLayout.Controls.Add(statusBanner, 0, 2);
-            pageLayout.Controls.Add(filterBar, 0, 4);
-            pageLayout.Controls.Add(gridCard, 0, 6);
+            pageLayout.Controls.Add(statusBanner, 0, 0);
+            pageLayout.Controls.Add(filterBar, 0, 2);
+            pageLayout.Controls.Add(gridCard, 0, 4);
             pageLayout.Dock = DockStyle.Fill;
             pageLayout.Location = new Point(0, 0);
             pageLayout.Margin = new Padding(0);
             pageLayout.Name = "pageLayout";
             pageLayout.Padding = new Padding(16);
-            pageLayout.RowCount = 7;
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
-            pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
+            pageLayout.RowCount = 5;
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 10F));
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
@@ -77,35 +73,18 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
             // 
-            // pageHeader
-            // 
-            pageHeader.BackColor = Color.Transparent;
-            pageHeader.BadgeText = "● Audit Trail";
-            pageHeader.Dock = DockStyle.Fill;
-            pageHeader.Font = new Font("Segoe UI", 9F);
-            pageHeader.IconText = "AL";
-            pageHeader.Location = new Point(16, 16);
-            pageHeader.Margin = new Padding(0);
-            pageHeader.MinimumSize = new Size(560, 68);
-            pageHeader.Name = "pageHeader";
-            pageHeader.ShowBackButton = false;
-            pageHeader.Size = new Size(971, 68);
-            pageHeader.Subtitle = "Inspect operational activity, authentication history, and administrative modifications";
-            pageHeader.TabIndex = 0;
-            pageHeader.Title = "System Audit Logs";
-            // 
             // statusBanner
             // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Loading audit trail feed...";
             statusBanner.Dock = DockStyle.Fill;
             statusBanner.Font = new Font("Segoe UI", 9F);
-            statusBanner.Location = new Point(16, 94);
+            statusBanner.Location = new Point(16, 16);
             statusBanner.Margin = new Padding(0);
             statusBanner.MinimumSize = new Size(420, 60);
             statusBanner.Name = "statusBanner";
             statusBanner.Size = new Size(971, 60);
-            statusBanner.TabIndex = 1;
+            statusBanner.TabIndex = 0;
             statusBanner.Title = "Audit Telemetry";
             // 
             // filterBar
@@ -114,7 +93,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             filterBar.CountText = "0 events";
             filterBar.Dock = DockStyle.Fill;
             filterBar.Font = new Font("Segoe UI", 9F);
-            filterBar.Location = new Point(16, 162);
+            filterBar.Location = new Point(16, 86);
             filterBar.Margin = new Padding(0);
             filterBar.MinimumSize = new Size(560, 60);
             filterBar.Name = "filterBar";
@@ -122,7 +101,7 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             filterBar.SearchPlaceholder = "Search by user, operation, target entity, or ID...";
             filterBar.ShowDateRange = true;
             filterBar.Size = new Size(971, 106);
-            filterBar.TabIndex = 2;
+            filterBar.TabIndex = 1;
             // 
             // gridCard
             // 
@@ -136,13 +115,13 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             gridCard.CustomizableEdges = customizableEdges1;
             gridCard.Dock = DockStyle.Fill;
             gridCard.FillColor = Color.White;
-            gridCard.Location = new Point(16, 278);
+            gridCard.Location = new Point(16, 202);
             gridCard.Margin = new Padding(0);
             gridCard.Name = "gridCard";
             gridCard.Padding = new Padding(1);
             gridCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            gridCard.Size = new Size(971, 343);
-            gridCard.TabIndex = 3;
+            gridCard.Size = new Size(971, 419);
+            gridCard.TabIndex = 2;
             // 
             // gridHost
             // 
@@ -366,7 +345,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
         #endregion
 
         private TableLayoutPanel pageLayout;
-        private Shared.Controls.PageHeaderControl pageHeader;
         private Shared.Controls.StatusBannerControl statusBanner;
         private Shared.Controls.DirectoryFilterBarControl filterBar;
         private Guna.UI2.WinForms.Guna2Panel gridCard;

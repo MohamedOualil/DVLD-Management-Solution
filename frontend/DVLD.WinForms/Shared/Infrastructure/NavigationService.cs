@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Controls;
 
 namespace DVLD.WinForms.Shared.Infrastructure
 {
@@ -37,8 +38,26 @@ namespace DVLD.WinForms.Shared.Infrastructure
         public Type? CurrentPresenterType => _current?.PresenterType;
 
         public bool HasChanges { get; set; }
+        public ShellPageHeaderState? CurrentPageHeader { get; private set; }
 
         public event EventHandler? HistoryChanged;
+        public event EventHandler<ShellPageHeaderState?>? PageHeaderChanged;
+
+        public void SetPageHeader(
+            string? title = null,
+            string? breadcrumb = null,
+            string? badgeText = null,
+            HeaderBadgeTone badgeTone = HeaderBadgeTone.Info)
+        {
+            CurrentPageHeader = new ShellPageHeaderState(title, breadcrumb, badgeText, badgeTone);
+            PageHeaderChanged?.Invoke(this, CurrentPageHeader);
+        }
+
+        public void ClearPageHeader()
+        {
+            CurrentPageHeader = null;
+            PageHeaderChanged?.Invoke(this, null);
+        }
 
         /// <summary>
         /// Prompts the user if there are unsaved changes before navigating away.
@@ -177,6 +196,7 @@ namespace DVLD.WinForms.Shared.Infrastructure
             if (!CanNavigateAway()) return;
 
             _current?.Show();
+            OnHistoryChanged();
         }
 
         public void ClearHistory()
@@ -184,6 +204,7 @@ namespace DVLD.WinForms.Shared.Infrastructure
             _backStack.Clear();
             _forwardStack.Clear();
             _current = null;
+            CurrentPageHeader = null;
             OnHistoryChanged();
         }
 
@@ -203,10 +224,12 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
             // Build new scope & presenter BEFORE tearing down the active page
             IServiceScope? newScope = _serviceProvider.CreateScope();
+            ShellPageHeaderState? previousHeader = CurrentPageHeader;
             TPresenter presenter;
             Control control;
             try
             {
+                CurrentPageHeader = null;
                 presenter = newScope.ServiceProvider.GetRequiredService<TPresenter>();
                 if (presenter.ViewInstance is not Control resolvedControl)
                 {
@@ -219,6 +242,7 @@ namespace DVLD.WinForms.Shared.Infrastructure
             }
             catch
             {
+                CurrentPageHeader = previousHeader;
                 newScope.Dispose();
                 throw;
             }

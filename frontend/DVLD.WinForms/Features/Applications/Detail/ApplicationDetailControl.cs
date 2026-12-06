@@ -16,8 +16,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
 {
     public partial class ApplicationDetailControl : UserControl, IApplicationDetailView
     {
-        private static readonly Image EditWhiteIcon = Properties.Resources.icons8_edit_white_32;
-
         private ApplicationStatusEnum _applicationStatus = ApplicationStatusEnum.New;
         private StatusMode _mode = StatusMode.ViewMode;
         private bool _isLoaded;
@@ -34,7 +32,7 @@ namespace DVLD.WinForms.Features.Applications.Detail
             InitializeComponent();
             DoubleBuffered = true;
 
-            EditButton.Image = EditWhiteIcon;
+            ModernContextMenuRenderer.Apply(moreActionsMenu);
 
             WireFooterEvents();
             ApplyModeAndStatus();
@@ -115,23 +113,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             {
                 _applicationStatus = value;
                 applicationMetadataCard.ApplicationStatus = value;
-
-                var tone = value switch
-                {
-                    ApplicationStatusEnum.Completed => HeaderBadgeTone.Success,
-                    ApplicationStatusEnum.Cancelled => HeaderBadgeTone.Danger,
-                    _ => HeaderBadgeTone.Info
-                };
-                var (fill, border, fore) = UITheme.GetBadgeColors(tone);
-
-                statusButton.Text = $"● {value}";
-                statusButton.FillColor = fill;
-                statusButton.BorderColor = border;
-                statusButton.ForeColor = fore;
-                statusButton.DisabledState.FillColor = fill;
-                statusButton.DisabledState.BorderColor = border;
-                statusButton.DisabledState.ForeColor = fore;
-
                 ApplyModeAndStatus();
             }
         }
@@ -185,10 +166,12 @@ namespace DVLD.WinForms.Features.Applications.Detail
             bool isCompleted = _isLoaded && _applicationStatus == ApplicationStatusEnum.Completed;
 
             applicationMetadataCard.IsLicenseClassEditable = isEdit;
+            lblOverviewCaption.Text = isEdit ? "Editing Licence Class" : "Application Overview";
             EditButton.Visible = !isEdit;
-            CancelButton.Visible = !isEdit;
+            btnMoreActions.Visible = !isEdit;
             EditButton.Enabled = canModify;
-            CancelButton.Enabled = canModify;
+            btnMoreActions.Enabled = canModify;
+            cancelApplicationMenuItem.Enabled = canModify;
 
             if (isEdit)
             {
@@ -219,6 +202,11 @@ namespace DVLD.WinForms.Features.Applications.Detail
                 cancelText: "Keep Active",
                 tone: ConfirmDialogTone.Warning,
                 detailBadge: $"Local Application #{localApplicationId}");
+        }
+
+        private void btnMoreActions_Click(object? sender, EventArgs e)
+        {
+            moreActionsMenu.Show(btnMoreActions, new Point(btnMoreActions.Width - moreActionsMenu.Width, btnMoreActions.Height + 4));
         }
 
         private void CancelButton_Click(object? sender, EventArgs e)

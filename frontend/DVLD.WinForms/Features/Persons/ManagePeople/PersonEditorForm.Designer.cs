@@ -119,7 +119,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             // pageHeader
             // 
             pageHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            pageHeader.BackButtonText = "✕ Close";
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● New Person";
             pageHeader.Font = new Font("Segoe UI", 9F);
