@@ -20,7 +20,6 @@ namespace DVLD.WinForms.Features.Administration.Users
     {
         private readonly ISettingsService _settingsService;
         private readonly IPersonService _personService;
-        private List<UsersListResponse> _loadedUsers = [];
 
         public UsersPresenter(
             IUsersView view,
@@ -86,35 +85,26 @@ namespace DVLD.WinForms.Features.Administration.Users
             return _settingsService.GetUsersListAsync(pageNumber, pageSize, searchTerm, isActive, cancellationToken);
         }
 
-        protected override void OnPageLoaded(PagedList<UsersListResponse> data, PagedList<UsersListResponse> page)
-        {
-            _loadedUsers = page.Items.ToList();
-        }
-
-        protected override void OnPageCleared()
-        {
-            _loadedUsers = [];
-        }
-
         private async void OnAddUserRequested(object? sender, EventArgs e)
         {
             if (!_session.IsAdmin) return;
 
-            await RunActionAsync(async () =>
+            UserEditorPresenter? editorPresenter = null;
+            bool saved = _navigationService.ShowDialog<UserEditorPresenter, IUserEditorView>(presenter =>
             {
-                UserEditorPresenter? editorPresenter = null;
-                bool saved = _navigationService.ShowDialog<UserEditorPresenter, IUserEditorView>(presenter =>
-                {
-                    editorPresenter = presenter;
-                    presenter.ConfigureForCreate();
-                });
-
-                if (saved && !IsDisposed)
-                {
-                    View.ShowSuccess($"Employee user @{editorPresenter?.SavedUsername} created successfully.");
-                    await LoadPageAsync(CurrentPage);
-                }
+                editorPresenter = presenter;
+                presenter.ConfigureForCreate();
             });
+
+            if (!saved || IsDisposed) return;
+
+            string userLabel = string.IsNullOrWhiteSpace(editorPresenter?.SavedUsername)
+                ? "Employee user"
+                : $"Employee user @{editorPresenter.SavedUsername}";
+
+            View.ShowSuccess($"{userLabel} created successfully.");
+
+            await RunActionAsync(() => LoadPageAsync(CurrentPage));
         }
 
         private async void OnEditUserRequested(object? sender, int userId)
@@ -185,20 +175,6 @@ namespace DVLD.WinForms.Features.Administration.Users
 
             if (response.IsSuccess && response.Data is not null)
                 return response.Data;
-
-            var cached = _loadedUsers.FirstOrDefault(u => u.UserId == userId);
-            if (cached is not null)
-            {
-                return new UserResponse
-                {
-                    UserId = cached.UserId,
-                    PersonId = cached.PersonId,
-                    FullName = cached.FullName,
-                    UserName = cached.UserName,
-                    Role = cached.Role,
-                    IsActive = cached.IsActive
-                };
-            }
 
             View.ShowError(response.GetErrorMessage($"Unable to load user #{userId}."));
             return null;
