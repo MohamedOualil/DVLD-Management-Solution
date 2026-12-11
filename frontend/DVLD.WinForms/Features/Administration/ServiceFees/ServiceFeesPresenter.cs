@@ -73,7 +73,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             }
 
             _catalog = response.Data;
-            ApplyFilterAndSelection(preserveSelection: true);
+            RefreshGridAndSelection();
 
             View.SetBanner(
                 "Live Fee Schedule Connected",
@@ -81,66 +81,82 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 HeaderBadgeTone.Success);
         }
 
-        private void OnFilterChanged(object? sender, EventArgs e)
+        private bool RefreshGridAndSelection()
         {
-            if (IsDisposed || _isSaving) return;
-            ApplyFilterAndSelection(preserveSelection: true);
-        }
+            List<ServiceFeeItemDto> filtered = FilterCatalog();
 
-        private void ApplyFilterAndSelection(bool preserveSelection)
-        {
-            string term = View.FilterSearchTerm;
-            int filterIdx = View.FilterCategoryIndex;
-
-            var filtered = _catalog.Where(item =>
-            {
-                if (filterIdx == 1 && item.Category != FeeCategory.ApplicationService)
-                    return false;
-                if (filterIdx == 2 && item.Category != FeeCategory.TestExam)
-                    return false;
-
-                if (string.IsNullOrWhiteSpace(term))
-                    return true;
-
-                return item.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
-                    || item.CodeLabel.Contains(term, StringComparison.OrdinalIgnoreCase)
-                    || item.CategoryLabel.Contains(term, StringComparison.OrdinalIgnoreCase);
-            }).ToList();
-
-            ServiceFeeItemDto? current = preserveSelection ? _selectedItem : null;
-            ServiceFeeItemDto? nextSelection = current is not null
-                ? filtered.FirstOrDefault(x => x.Id == current.Id && x.Category == current.Category) ?? filtered.FirstOrDefault()
-                : filtered.FirstOrDefault();
+            ServiceFeeItemDto? nextSelection =
+                filtered.FirstOrDefault(x => IsSameItem(x, _selectedItem))
+                ?? filtered.FirstOrDefault();
 
             View.DisplayFees(filtered, nextSelection?.Id, nextSelection?.Category);
 
             if (nextSelection is null)
             {
-                _selectedItem = null;
-                _isDirty = false;
-                SetDirty(false);
-                View.ClearEditor("No fee items match the current filter.");
-                return;
+                ClearSelection("No fee items match the current filter.");
+                return false;
             }
 
-            bool isSameSelection = current is not null
-                && nextSelection.Id == current.Id
-                && nextSelection.Category == current.Category;
-
-            if (!isSameSelection)
+            if (!IsSameItem(_selectedItem, nextSelection))
             {
-                _selectedItem = nextSelection;
-                _isDirty = false;
-                SetDirty(false);
-                View.PopulateEditor(nextSelection);
+                SelectItem(nextSelection);
+                return false;
             }
+
+            return true;
+        }
+
+        private List<ServiceFeeItemDto> FilterCatalog()
+        {
+            string term = View.FilterSearchTerm;
+            FeeCategory? category = View.FilterCategory;
+
+            return _catalog
+                .Where(item => MatchesCategory(item, category) && MatchesSearchTerm(item, term))
+                .ToList();
+        }
+
+        private static bool MatchesCategory(ServiceFeeItemDto item, FeeCategory? category) =>
+            category is null || item.Category == category.Value;
+
+        private static bool MatchesSearchTerm(ServiceFeeItemDto item, string term) =>
+            string.IsNullOrWhiteSpace(term)
+            || item.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || item.CodeLabel.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || item.CategoryLabel.Contains(term, StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsSameItem(ServiceFeeItemDto? a, ServiceFeeItemDto? b) =>
+            a is not null && b is not null && a.Id == b.Id && a.Category == b.Category;
+
+        private static bool MatchesKey(ServiceFeeItemDto? item, int id, FeeCategory category) =>
+            item is not null && item.Id == id && item.Category == category;
+
+        private void SelectItem(ServiceFeeItemDto item)
+        {
+            _selectedItem = item;
+            _isDirty = false;
+            SetDirty(false);
+            View.PopulateEditor(item);
+        }
+
+        private void ClearSelection(string hint)
+        {
+            _selectedItem = null;
+            _isDirty = false;
+            SetDirty(false);
+            View.ClearEditor(hint);
+        }
+        private void OnFilterChanged(object? sender, EventArgs e)
+        {
+            if (IsDisposed || _isSaving) return;
+            RefreshGridAndSelection();
         }
 
         private void OnFeeSelected(object? sender, (int Id, FeeCategory Category) key)
         {
             if (IsDisposed || _isSaving) return;
 
-            if (_selectedItem is not null && key.Id == _selectedItem.Id && key.Category == _selectedItem.Category)
+            if (MatchesKey(_selectedItem, key.Id, key.Category))
                 return;
 
             if (_isDirty && !View.ConfirmDiscardChanges())
@@ -150,26 +166,18 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 return;
             }
 
-            var match = _catalog.FirstOrDefault(x => x.Id == key.Id && x.Category == key.Category);
+            ServiceFeeItemDto? match = _catalog.FirstOrDefault(x => MatchesKey(x, key.Id, key.Category));
             if (match is null) return;
 
-            _selectedItem = match;
-            _isDirty = false;
-            SetDirty(false);
-            View.PopulateEditor(match);
+            SelectItem(match);
         }
 
         private void OnEditorInputChanged(object? sender, EventArgs e)
         {
             if (IsDisposed || _isSaving || _selectedItem is null) return;
 
-            bool titleChanged = !string.Equals(View.FeeTitleInput, _selectedItem.Title, StringComparison.Ordinal);
-            bool descChanged = _selectedItem.Category == FeeCategory.TestExam
-                && !string.Equals(View.FeeDescriptionInput, _selectedItem.Description, StringComparison.Ordinal);
-            bool feeChanged = !DecimalInputParser.TryParseNonNegative(View.FeeAmountInput, out decimal parsedFee)
-                || parsedFee != _selectedItem.Fees;
 
-            _isDirty = titleChanged || descChanged || feeChanged;
+            _isDirty = HasUnsavedChanges(_selectedItem);
             SetDirty(_isDirty);
             View.SetEditorState(
                 hasSelection: true,
@@ -178,14 +186,21 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 BuildEditorHint(_selectedItem, _isDirty));
         }
 
+        private bool HasUnsavedChanges(ServiceFeeItemDto original)
+        {
+            bool titleChanged = !string.Equals(View.FeeTitleInput, original.Title, StringComparison.Ordinal);
+            bool descChanged = !string.Equals(View.FeeDescriptionInput, original.Description, StringComparison.Ordinal);
+            bool feeChanged = !DecimalInputParser.TryParseNonNegative(View.FeeAmountInput, out decimal parsedFee)
+                || parsedFee != original.Fees;
+
+            return titleChanged || descChanged || feeChanged;
+        }
+
         private static string BuildEditorHint(ServiceFeeItemDto item, bool isDirty)
         {
-            if (isDirty)
-                return $"Unsaved changes for {item.CodeLabel} — click Save Fee Changes to apply.";
-
-            return item.Category == FeeCategory.TestExam
-                ? $"Editing {item.CodeLabel} — modify title, fee, or description and click Save Fee Changes."
-                : $"Editing {item.CodeLabel} — description is system managed for application service fees.";
+            return isDirty
+                ? $"Unsaved changes for {item.CodeLabel} — click Save Fee Changes to apply."
+                : $"Editing {item.CodeLabel} — modify title, fee, or description and click Save Fee Changes.";
         }
 
         private async void OnSaveRequested(object? sender, EventArgs e)
@@ -205,7 +220,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             var request = new UpdateServiceFeeRequest
             {
                 Title = title,
-                Description = targetItem.Category == FeeCategory.TestExam ? description : targetItem.Description,
+                Description = description,
                 Fees = decimal.Round(parsedFee, 2)
             };
 
@@ -232,15 +247,18 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 return;
             }
 
-            int idx = _catalog.FindIndex(x => x.Id == targetItem.Id && x.Category == targetItem.Category);
+            int idx = _catalog.FindIndex(x => IsSameItem(x, targetItem));
             if (idx >= 0)
                 _catalog[idx] = response.Data;
+
             _selectedItem = response.Data;
             _isDirty = false;
             SetDirty(false);
 
-            ApplyFilterAndSelection(preserveSelection: true);
-            View.PopulateEditor(response.Data);
+            bool stillSelected = RefreshGridAndSelection();
+            if (stillSelected)
+                View.PopulateEditor(response.Data);
+
             View.SetBanner(
                 "Fee Updated",
                 $"Saved {response.Data.CodeLabel} ({response.Data.Title}) at {response.Data.Fees:C2}.",
@@ -251,9 +269,8 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
         private void OnResetEditorRequested(object? sender, EventArgs e)
         {
             if (IsDisposed || _isSaving || _selectedItem is null) return;
-            _isDirty = false;
-            SetDirty(false);
-            View.PopulateEditor(_selectedItem);
+
+            SelectItem(_selectedItem);
         }
 
         protected override void OnDisposing()

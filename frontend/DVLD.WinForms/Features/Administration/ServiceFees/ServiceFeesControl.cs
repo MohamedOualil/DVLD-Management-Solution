@@ -44,7 +44,12 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public int FilterCategoryIndex => cmbCategoryFilter.SelectedIndex;
+        public FeeCategory? FilterCategory => cmbCategoryFilter.SelectedIndex switch
+        {
+            1 => FeeCategory.ApplicationService,
+            2 => FeeCategory.TestExam,
+            _ => null
+        };
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -132,9 +137,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                     }
                 }
 
-                if (toSelect is null && feesGrid.Rows.Count > 0)
-                    toSelect = feesGrid.Rows[0];
-
+                feesGrid.ClearSelection();
                 if (toSelect is not null)
                     toSelect.Selected = true;
             }
@@ -183,10 +186,8 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             ArgumentNullException.ThrowIfNull(item);
 
             _errors.ClearFieldErrors();
-            bool descriptionEditable = item.Category == FeeCategory.TestExam;
-            _defaultHint = descriptionEditable
-                ? $"Editing {item.CodeLabel} — modify title, fee, or description and click Save Fee Changes."
-                : $"Editing {item.CodeLabel} — description is system managed for application service fees.";
+
+            _defaultHint = $"Editing {item.CodeLabel} — modify title, fee, or description and click Save Fee Changes.";
 
             _suppressEditorSignals = true;
             try
@@ -203,11 +204,9 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                     : Color.FromArgb(109, 40, 217);
 
                 lblCategoryValue.Text = item.CategoryLabel;
-                lblDescriptionCaption.Text = descriptionEditable ? "DESCRIPTION" : "DESCRIPTION (SYSTEM MANAGED)";
                 txtFeeTitle.Text = item.Title;
                 txtFeeAmount.Text = item.Fees.ToString("0.00", CultureInfo.InvariantCulture);
                 txtFeeDescription.Text = item.Description;
-                txtFeeDescription.Tag = descriptionEditable;
             }
             finally
             {
@@ -239,7 +238,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
                 txtFeeTitle.Clear();
                 txtFeeAmount.Clear();
                 txtFeeDescription.Clear();
-                txtFeeDescription.Tag = false;
             }
             finally
             {
@@ -260,10 +258,9 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             _isDirty = hasSelection && isDirty;
             _isSaving = isSaving;
 
-            bool descriptionEditable = txtFeeDescription.Tag is bool canEditDesc && canEditDesc;
             txtFeeTitle.Enabled = hasSelection && !isSaving;
             txtFeeAmount.Enabled = hasSelection && !isSaving;
-            txtFeeDescription.Enabled = hasSelection && !isSaving && descriptionEditable;
+            txtFeeDescription.Enabled = hasSelection && !isSaving ;
 
             pageActionFooter.SetBusy(isSaving, "Saving…");
             if (!isSaving)

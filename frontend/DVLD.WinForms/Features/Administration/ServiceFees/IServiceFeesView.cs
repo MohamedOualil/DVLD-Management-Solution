@@ -19,7 +19,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
         event EventHandler? ResetEditorRequested;
 
         string FilterSearchTerm { get; }
-        int FilterCategoryIndex { get; }
+        FeeCategory? FilterCategory { get; }
         string FeeTitleInput { get; }
         string FeeAmountInput { get; }
         string FeeDescriptionInput { get; }
