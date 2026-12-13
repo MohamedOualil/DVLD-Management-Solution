@@ -19,6 +19,10 @@ namespace DVLD.Application.Common.Validation
             this IRuleBuilder<T, string?> ruleBuilder) =>
             ruleBuilder.Must(SharedValidationRules.IsValidPersonName);
 
+        public static IRuleBuilderOptions<T, string?> MustBeValidNationalNo<T>(
+            this IRuleBuilder<T, string?> ruleBuilder) =>
+            ruleBuilder.Must(SharedValidationRules.IsValidNationalNo);
+
         public static IRuleBuilderOptions<T, string?> MustBeValidPhone<T>(
             this IRuleBuilder<T, string?> ruleBuilder) =>
             ruleBuilder.Must(value => string.IsNullOrWhiteSpace(value) || SharedValidationRules.IsValidPhone(value));

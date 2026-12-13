@@ -3,6 +3,7 @@ using DVLD.Application.Abstractions.Storage;
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.Contracts.Persons;
 using DVLD.Domain.Common;
+using DVLD.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace DVLD.Application.Common
@@ -47,9 +48,18 @@ namespace DVLD.Application.Common
             int personId,
             CancellationToken cancellationToken)
         {
-            var raw = await dbContext.Persons
+            var result = await GetSinglePersonAsync(
+                dbContext.Persons.Where(p => p.Id == personId), fileStorageService, cancellationToken);
+            return result.Value;
+        }
+
+        public static async Task<Result<PersonResponse>> GetSinglePersonAsync(
+            IQueryable<Person> candidates,
+            IFileStorageService fileStorageService,
+            CancellationToken cancellationToken)
+        {
+            var raw = await candidates
                 .AsNoTracking()
-                .Where(p => p.Id == personId)
                 .Select(p => new
                 {
                     PersonId = p.Id,
@@ -74,9 +84,9 @@ namespace DVLD.Application.Common
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (raw is null)
-                return null;
+                return Result<PersonResponse>.Failure(DomainErrors.erPerson.NotFound);
 
-            return new PersonResponse
+            return Result<PersonResponse>.Success(new PersonResponse
             {
                 PersonId = raw.PersonId,
                 FirstName = raw.FirstName,
@@ -96,7 +106,7 @@ namespace DVLD.Application.Common
                 Email = raw.Email,
                 Photo = await fileStorageService.DownloadBytesAsync(raw.ImagePath, cancellationToken),
                 CreatedAt = raw.CreatedAt
-            };
+            });
         }
 
         public static async Task<LocalApplicationBannerDto?> GetLocalApplicationBannerAsync(

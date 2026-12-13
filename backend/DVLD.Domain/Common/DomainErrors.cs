@@ -4,6 +4,8 @@ namespace DVLD.Domain.Common
     {
         public static class erPerson
         {
+            public static readonly Error InvalidLookup =
+                new("Person.InvalidLookup", "Enter a positive Person ID or a valid National Number.", ErrorType.BadRequest, "Query");
             public static readonly Error InvalidId =
                 new("Person.InvalidId", "The selected person could not be identified.", ErrorType.BadRequest);
             public static readonly Error FirstNameRequired =
@@ -13,7 +15,7 @@ namespace DVLD.Domain.Common
             public static readonly Error NationalNoRequired =
                 new("Person.NationalNoRequired", "National Number is required.", ErrorType.BadRequest, "NationalNo");
             public static readonly Error InvalidNationalId =
-                new("Person.InvalidNationalId", "The National ID format is invalid for this country.", ErrorType.BadRequest, "NationalNo");
+                new("Person.InvalidNationalId", "National No must be 2-20 characters (letters, numbers, or hyphens) and include at least one letter.", ErrorType.BadRequest, "NationalNo");
             public static readonly Error NationalNoAlreadyExists =
                 new("Person.NationalNoAlreadyExists", "A citizen with this National ID is already registered in the system.", ErrorType.Conflict, "NationalNo");
             public static readonly Error EmailAlreadyExists =

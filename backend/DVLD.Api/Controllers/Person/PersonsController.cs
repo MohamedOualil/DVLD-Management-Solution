@@ -5,6 +5,7 @@ using DVLD.Application.Persons.DeletePerson;
 using DVLD.Application.Persons.GetAllPerson;
 using DVLD.Application.Persons.GetPerson;
 using DVLD.Application.Persons.GetPersonByNationalNo;
+using DVLD.Application.Persons.LookupPerson;
 using DVLD.Application.Persons.UpdatePerson;
 using DVLD.Contracts.Common;
 using DVLD.Contracts.Persons;
@@ -46,6 +47,18 @@ namespace DVLD.Api.Controllers.Person
 
             Result<PagedList<GetAllPersonResponse>> result = await _sender.Send(query, cancellationToken);
 
+            return result.IsFailure ? HandleFailure(result) : Ok(result.Value);
+        }
+
+        /// <summary>Find a citizen by Person ID or National Number.</summary>
+        [HttpGet("lookup")]
+        [ProducesResponseType(typeof(PersonResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PersonResponse>> LookupPerson(
+            [FromQuery] string? query, CancellationToken cancellationToken)
+        {
+            var result = await _sender.Send(new LookupPersonQuery(query), cancellationToken);
             return result.IsFailure ? HandleFailure(result) : Ok(result.Value);
         }
 

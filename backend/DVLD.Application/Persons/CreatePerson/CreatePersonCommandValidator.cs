@@ -36,7 +36,8 @@ namespace DVLD.Application.Persons.CreatePerson
 
             RuleFor(x => x.NationalNo)
                 .NotEmpty().WithError(DomainErrors.erPerson.NationalNoRequired)
-                .MaximumLength(20).WithError(DomainErrors.erPerson.InvalidNationalId);
+                .MaximumLength(10).WithError(DomainErrors.erPerson.InvalidNationalId)
+                .MustBeValidNationalNo().WithError(DomainErrors.erPerson.InvalidNationalId);
 
             RuleFor(x => x.Gender)
                 .Must(g => g is 1 or 2).WithError(DomainErrors.erPerson.InvalidGender);
