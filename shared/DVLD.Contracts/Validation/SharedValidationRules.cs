@@ -25,7 +25,7 @@ namespace DVLD.Contracts.Validation
 
         private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(200);
         private static readonly Regex NameRegex = new(@"^[\p{L}]+(?:[\s'-][\p{L}]+)*$", RegexOptions.Compiled, RegexTimeout);
-        private static readonly Regex NationalNoRegex = new(@"^[A-Za-z0-9-]{2,20}$", RegexOptions.Compiled, RegexTimeout);
+        private static readonly Regex NationalNoRegex = new(@"^(?=.*[A-Za-z])[A-Za-z0-9-]{2,20}$", RegexOptions.Compiled, RegexTimeout);
         private static readonly Regex PhoneCharactersRegex = new(@"^\+?[\d\s\-()]+$", RegexOptions.Compiled, RegexTimeout);
         private static readonly Regex EmailShapeRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled, RegexTimeout);
 

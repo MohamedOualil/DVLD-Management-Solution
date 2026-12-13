@@ -10,6 +10,7 @@ namespace DVLD.WinForms.Features.Persons
 {
     public interface IPersonService
     {
+        Task<ApiResponse<PersonResponse>> LookupPersonAsync(string query, CancellationToken cancellationToken = default);
         Task<ApiResponse<PersonResponse>> GetPerson(int personId, CancellationToken cancellationToken = default);
         Task<ApiResponse<PersonResponse>> GetPersonByNationalNo(string nationalNo, CancellationToken cancellationToken = default);
         Task<ApiResponse<PagedList<GetAllPersonResponse>>> GetAllPersonsAsync(int pageNumber, int pageSize, string? searchTerm = null, Gender? gender = null, CancellationToken cancellationToken = default);

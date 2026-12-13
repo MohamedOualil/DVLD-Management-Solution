@@ -35,7 +35,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             RuleFor(x => x.SearchTerm)
                 .Must(SharedValidationRules.IsValidNationalNo)
                 .WithErrorCode("Person.NationalNoInvalidFormat")
-                .WithMessage("National No must be 2-20 characters (letters, numbers, or hyphens).")
+                .WithMessage("National No must be 2-20 characters (letters, numbers, or hyphens) and include at least one letter.")
                 .When(x => !string.IsNullOrWhiteSpace(x.SearchTerm) &&
                            x.SearchBy == SelectPersonPresenter.SearchBy.NationalNo);
         }

@@ -51,7 +51,7 @@ namespace DVLD.Contracts.Validation
                 .NotEmpty().WithErrorCode("Person.NationalNoRequired").WithMessage("National No is required.")
                 .MustBeValidNationalNo()
                 .WithErrorCode("Person.InvalidNationalId")
-                .WithMessage("National No must be 2-20 characters (letters, numbers, or hyphens).");
+                .WithMessage("National No must be 2-20 characters (letters, numbers, or hyphens) and include at least one letter.");
 
             RuleFor(x => x.DateOfBirth)
                 .MustBeValidDateOfBirth();

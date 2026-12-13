@@ -105,11 +105,21 @@ namespace DVLD.WinForms.Features.Administration.Users
 
         private void OnLookupInputChanged(object? sender, EventArgs e)
         {
-            if (IsDisposed || _mode != UserEditorMode.Create || _linkedPersonId <= 0)
+            if (IsDisposed || _mode != UserEditorMode.Create)
+                return;
+
+            // An earlier response must never link a citizen after the search text changes.
+            ++_lookupVersion;
+            CancelAndDisposeLoadToken();
+            View.SetLookupBusy(false);
+            View.Errors.ClearFieldError("PersonId");
+            if (_linkedPersonId <= 0)
                 return;
 
             _linkedPersonId = 0;
             View.ClearLinkedPerson();
+            View.SetStatusBanner("Link Citizen Profile",
+                "Find the citizen by Person ID or National Number before saving.", HeaderBadgeTone.Info);
         }
 
         private async void OnLookupPersonRequested(object? sender, EventArgs e)
@@ -126,11 +136,13 @@ namespace DVLD.WinForms.Features.Administration.Users
             CancellationToken ct = ResetLoadToken();
             View.SetLookupBusy(true);
 
-            ApiResponse<PersonResponse> response = await LookupPersonAsync(query, ct);
-            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || version != _lookupVersion)
+            ApiResponse<PersonResponse> response = await _personService.LookupPersonAsync(query, ct);
+            if (IsDisposed || ct.IsCancellationRequested || version != _lookupVersion)
                 return;
 
             View.SetLookupBusy(false);
+            if (response.IsCancelled)
+                return;
 
             if (response.IsNetworkError)
             {
@@ -144,6 +156,8 @@ namespace DVLD.WinForms.Features.Administration.Users
             {
                 _linkedPersonId = 0;
                 View.ClearLinkedPerson();
+                View.SetStatusBanner("No citizen linked",
+                    "Check the Person ID or National Number and search again.", HeaderBadgeTone.Warning);
                 View.Errors.ShowFieldError("PersonId", response.GetErrorMessage($"No citizen record matched '{query}'."));
                 return;
             }
@@ -160,25 +174,6 @@ namespace DVLD.WinForms.Features.Administration.Users
                 $"Linked: {(string.IsNullOrWhiteSpace(fullName) ? $"Person #{person.PersonId}" : fullName)}",
                 "Now enter a unique employee username, choose their role (Employee or Admin), and set an initial password.",
                 HeaderBadgeTone.Success);
-        }
-
-        private async Task<ApiResponse<PersonResponse>> LookupPersonAsync(string query, CancellationToken ct)
-        {
-            if (int.TryParse(query, out int personId) && personId > 0)
-            {
-                ApiResponse<PersonResponse> response = await _personService.GetPerson(personId, ct);
-                if (!ct.IsCancellationRequested && !response.IsCancelled && !response.IsNetworkError &&
-                    (!response.IsSuccess || response.Data is null))
-                {
-                    ApiResponse<PersonResponse> byNationalNo = await _personService.GetPersonByNationalNo(query, ct);
-                    if (byNationalNo.IsSuccess && byNationalNo.Data is not null)
-                        return byNationalNo;
-                }
-
-                return response;
-            }
-
-            return await _personService.GetPersonByNationalNo(query, ct);
         }
 
         protected override async Task OnSaveRequestedAsync()

@@ -58,6 +58,11 @@ namespace DVLD.WinForms.Features.Persons
     {
         private readonly IApiClient _apiClient = apiClient;
 
+        public Task<ApiResponse<PersonResponse>> LookupPersonAsync(string query, CancellationToken cancellationToken = default)
+            => _apiClient.GetAsync<PersonResponse>(
+                $"persons/lookup?query={Uri.EscapeDataString(query.Trim())}",
+                cancellationToken);
+
         public Task<ApiResponse<PersonResponse>> GetPerson(int personId, CancellationToken cancellationToken = default)
             => _apiClient.GetAsync<PersonResponse>($"persons/{personId}", cancellationToken);
 
