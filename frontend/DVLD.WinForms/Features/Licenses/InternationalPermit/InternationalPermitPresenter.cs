@@ -24,19 +24,13 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
         }
 
-        protected override void OnLicenseNotFound(int licenseId, string message)
+        protected override void OnLicenseLookupError(string title, string message)
         {
             View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
-            View.SetEligibility(false, "License Not Found", message, HeaderBadgeTone.Danger);
+            View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
-        protected override void OnLicenseLookupFailed()
-        {
-            View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
-            View.SetEligibility(false, "Connection Error", "Unable to verify local licence details.", HeaderBadgeTone.Danger);
-        }
-
-        protected override void OnLicenseLoaded(GetLicenseDetailResponse license)
+        protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
             decimal permitFee = license.InternationalPermitApplicationFee > 0
                 ? license.InternationalPermitApplicationFee
@@ -55,14 +49,17 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             if (!license.IsActive)
             {
                 View.SetEligibility(false, "License Inactive", "Only an active local driving licence can back an International Permit.", HeaderBadgeTone.Danger);
+                return false;
             }
             else if (license.IsDetained)
             {
                 View.SetEligibility(false, "License Detained", "Release the detained local licence before applying for an International Permit.", HeaderBadgeTone.Warning);
+                return false;
             }
             else if (license.ExpirationDate.Date < DateTime.Today)
             {
                 View.SetEligibility(false, "License Expired", "Renew the expired local licence before issuing an International Permit.", HeaderBadgeTone.Warning);
+                return false;
             }
             else if (!isOrdinaryClass)
             {
@@ -71,26 +68,25 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
                     "Incompatible Licence Class",
                     $"Class 3 (Ordinary Driving License) is required; loaded class is \"{license.ClassName}\".",
                     HeaderBadgeTone.Warning);
+                return false;
             }
             else
             {
-                CanSubmit = true;
                 View.SetEligibility(
                     true,
                     "Eligible for International Permit",
                     $"Local Class 3 Licence #{license.LicenseId} is active and qualified for international issuance.",
                     HeaderBadgeTone.Success);
+                return true;
             }
         }
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            SetSaving(true);
-            ApiResponse<int> response = await LicensesService.IssueInternationalLicenseAsync(license.LicenseId);
+            ApiResponse<int> response = await RunSaveAsync(() =>
+                LicensesService.IssueInternationalLicenseAsync(license.LicenseId));
             if (IsDisposed)
                 return;
-
-            SetSaving(false);
 
             if (response.IsNetworkError)
             {
@@ -104,7 +100,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
                 return;
             }
 
-            CanSubmit = false;
             decimal permitFee = license.InternationalPermitApplicationFee > 0
                 ? license.InternationalPermitApplicationFee
                 : DefaultInternationalPermitFee;

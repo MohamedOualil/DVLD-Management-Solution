@@ -24,19 +24,13 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             View.DisplayRenewalSummary(DateTime.Today, null, null, null, _session.Username);
         }
 
-        protected override void OnLicenseNotFound(int licenseId, string message)
+        protected override void OnLicenseLookupError(string title, string message)
         {
             View.DisplayRenewalSummary(DateTime.Today, null, null, null, _session.Username);
-            View.SetEligibility(false, "License Not Found", message, HeaderBadgeTone.Danger);
+            View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
-        protected override void OnLicenseLookupFailed()
-        {
-            View.DisplayRenewalSummary(DateTime.Today, null, null, null, _session.Username);
-            View.SetEligibility(false, "Connection Error", "Unable to retrieve license details. Check your API connection.", HeaderBadgeTone.Danger);
-        }
-
-        protected override void OnLicenseLoaded(GetLicenseDetailResponse license)
+        protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
             int validityYears = Math.Max(1, license.DefaultValidityYears);
             decimal renewalFee = license.RenewalApplicationFee > 0 ? license.RenewalApplicationFee : DefaultRenewalApplicationFee;
@@ -52,10 +46,12 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             if (!license.IsActive)
             {
                 View.SetEligibility(false, "License Inactive", "Only active licences can be renewed.", HeaderBadgeTone.Danger);
+                return false;
             }
             else if (license.IsDetained)
             {
                 View.SetEligibility(false, "License Detained", "Release this detained licence before attempting a renewal.", HeaderBadgeTone.Warning);
+                return false;
             }
             else if (license.ExpirationDate.Date >= DateTime.Today)
             {
@@ -64,26 +60,25 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
                     "Not Expired Yet",
                     $"License #{license.LicenseId} is still valid until {license.ExpirationDate:dd MMM yyyy}.",
                     HeaderBadgeTone.Warning);
+                return false;
             }
             else
             {
-                CanSubmit = true;
                 View.SetEligibility(
                     true,
                     "Eligible for Renewal",
                     $"License #{license.LicenseId} expired on {license.ExpirationDate:dd MMM yyyy} and is cleared for renewal.",
                     HeaderBadgeTone.Success);
+                return true;
             }
         }
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            SetSaving(true);
-            ApiResponse<int> response = await LicensesService.RenewLicenseAsync(license.LicenseId, View.Notes);
+            ApiResponse<int> response = await RunSaveAsync(() =>
+                LicensesService.RenewLicenseAsync(license.LicenseId, View.Notes));
             if (IsDisposed)
                 return;
-
-            SetSaving(false);
 
             if (response.IsNetworkError)
             {
@@ -97,7 +92,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
                 return;
             }
 
-            CanSubmit = false;
             int validityYears = Math.Max(1, license.DefaultValidityYears);
             decimal renewalFee = license.RenewalApplicationFee > 0 ? license.RenewalApplicationFee : DefaultRenewalApplicationFee;
             decimal classFee = license.ClassLicenseFee >= 0 ? license.ClassLicenseFee : DefaultLicenseFee;

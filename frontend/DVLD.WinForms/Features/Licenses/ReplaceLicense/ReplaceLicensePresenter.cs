@@ -24,7 +24,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             View.ReplacementTypeChanged += OnReplacementTypeChanged;
 
             View.ResetView();
-            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username);
+            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username); // dddd
         }
 
         private decimal? DamagedFee() =>
@@ -53,19 +53,13 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
                     lostFee: LostFee());
         }
 
-        protected override void OnLicenseNotFound(int licenseId, string message)
+        protected override void OnLicenseLookupError(string title, string message)
         {
             View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username);
-            View.SetEligibility(false, "License Not Found", message, HeaderBadgeTone.Danger);
+            View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
-        protected override void OnLicenseLookupFailed()
-        {
-            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username);
-            View.SetEligibility(false, "Connection Error", "Unable to retrieve license details. Check your API connection.", HeaderBadgeTone.Danger);
-        }
-
-        protected override void OnLicenseLoaded(GetLicenseDetailResponse license)
+        protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
             View.DisplayReplacementSummary(
                 DateTime.Today,
@@ -78,37 +72,38 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             if (!license.IsActive)
             {
                 View.SetEligibility(false, "License Inactive", "Inactive licenses cannot be replaced.", HeaderBadgeTone.Danger);
+                return false;
             }
             else if (license.IsDetained)
             {
                 View.SetEligibility(false, "License Detained", "Release this detained licence before issuing a replacement.", HeaderBadgeTone.Warning);
+                return false;
             }
             else if (license.ExpirationDate.Date < DateTime.Today)
             {
                 View.SetEligibility(false, "License Expired", "Expired licenses must be renewed rather than replaced.", HeaderBadgeTone.Warning);
+                return false;
             }
             else
             {
-                CanSubmit = true;
                 View.SetEligibility(
                     true,
                     "Eligible for Replacement",
                     $"License #{license.LicenseId} is active and ready for replacement.",
                     HeaderBadgeTone.Success);
+                return true;
             }
         }
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            SetSaving(true);
-            ApiResponse<int> response = await LicensesService.ReplaceLicenseAsync(
-                license.LicenseId,
-                View.SelectedReplacementType,
-                View.Notes);
+            ApiResponse<int> response = await RunSaveAsync(() =>
+                LicensesService.ReplaceLicenseAsync(
+                    license.LicenseId,
+                    View.SelectedReplacementType,
+                    View.Notes));
             if (IsDisposed)
                 return;
-
-            SetSaving(false);
 
             if (response.IsNetworkError)
             {
@@ -122,7 +117,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
                 return;
             }
 
-            CanSubmit = false;
             View.DisplayReplacementSummary(
                 DateTime.Today,
                 license.LicenseId,

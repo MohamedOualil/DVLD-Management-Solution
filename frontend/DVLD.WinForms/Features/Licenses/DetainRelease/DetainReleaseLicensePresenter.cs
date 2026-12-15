@@ -12,8 +12,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
     {
         private const decimal DefaultReleaseApplicationFee = 15.00m;
 
-        private bool _isReleaseMode;
-
         public DetainReleaseLicensePresenter(
             IDetainReleaseLicenseView view,
             ILicensesService licensesService,
@@ -25,27 +23,15 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             View.ResetView();
         }
 
-        protected override void OnBeforeLicenseSearch()
+        protected override void OnLicenseLookupError(string title, string message)
         {
-            _isReleaseMode = false;
+            View.SetEligibility(false, "Detain License", title, message, HeaderBadgeTone.Danger);
         }
 
-        protected override void OnLicenseNotFound(int licenseId, string message)
-        {
-            View.SetEligibility(false, "Detain License", "License Not Found", message, HeaderBadgeTone.Danger);
-        }
-
-        protected override void OnLicenseLookupFailed()
-        {
-            View.SetEligibility(false, "Detain License", "Connection Error", "Unable to retrieve license details.", HeaderBadgeTone.Danger);
-        }
-
-        protected override void OnLicenseLoaded(GetLicenseDetailResponse license)
+        protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
             if (license.IsDetained)
             {
-                _isReleaseMode = true;
-                CanSubmit = true;
                 decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
                     ? license.ReleaseDetainedApplicationFee
                     : DefaultReleaseApplicationFee;
@@ -65,6 +51,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                     "License Currently Detained",
                     detainSummary,
                     HeaderBadgeTone.Warning);
+                return true;
             }
             else if (!license.IsActive)
             {
@@ -75,11 +62,10 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                     "License Inactive",
                     "Inactive licences cannot be placed into detention.",
                     HeaderBadgeTone.Danger);
+                return false;
             }
             else
             {
-                _isReleaseMode = false;
-                CanSubmit = true;
                 View.ConfigureDetainMode(DateTime.Today, _session.Username);
                 View.SetEligibility(
                     true,
@@ -87,20 +73,19 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                     "License Active & Clear",
                     "Enter a fine amount and optional notes, then click Detain License.",
                     HeaderBadgeTone.Success);
+                return true;
             }
         }
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            if (_isReleaseMode)
+            if (license.IsDetained)
             {
                 View.Errors.ClearErrors();
-                SetSaving(true);
-                ApiResponse<int> releaseResponse = await LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes);
+                ApiResponse<int> releaseResponse = await RunSaveAsync(() =>
+                    LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes));
                 if (IsDisposed)
                     return;
-
-                SetSaving(false);
 
                 if (releaseResponse.IsNetworkError)
                 {
@@ -114,7 +99,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                     return;
                 }
 
-                CanSubmit = false;
                 decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
                     ? license.ReleaseDetainedApplicationFee
                     : DefaultReleaseApplicationFee;
@@ -130,12 +114,10 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                 return;
 
             DecimalInputParser.TryParseNonNegative(input.FineFees, out decimal fineAmount);
-            SetSaving(true);
-            ApiResponse<int> detainResponse = await LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, input.Notes);
+            ApiResponse<int> detainResponse = await RunSaveAsync(() =>
+                LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, input.Notes));
             if (IsDisposed)
                 return;
-
-            SetSaving(false);
 
             if (detainResponse.IsNetworkError)
             {
@@ -149,15 +131,9 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                 return;
             }
 
-            CanSubmit = false;
             View.ConfigureDetainMode(DateTime.Today, _session.Username, detainResponse.Data);
             View.SetEligibility(false, "Detain License", "License Detained", $"License #{license.LicenseId} has been detained (Detain ID #{detainResponse.Data}).", HeaderBadgeTone.Warning);
             View.ShowSuccess($"License #{license.LicenseId} detained successfully (Detain ID #{detainResponse.Data}).");
-        }
-
-        protected override void OnBeforeReset()
-        {
-            _isReleaseMode = false;
         }
     }
 }

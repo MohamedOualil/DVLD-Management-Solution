@@ -14,7 +14,8 @@ namespace DVLD.WinForms.Features.Licenses
     {
         protected readonly ILicensesService LicensesService;
         protected readonly IFormFeedback Feedback;
-        private int _searchVersion;
+        private bool _canSubmit;
+        private bool _isSaving;
 
         protected LicenseLookupPresenterBase(
             TView view,
@@ -34,72 +35,82 @@ namespace DVLD.WinForms.Features.Licenses
         }
 
         protected GetLicenseDetailResponse? CurrentLicense { get; private set; }
-        protected bool CanSubmit { get; set; }
-        protected bool IsSaving { get; private set; }
 
         public async Task LoadLicenseAsync(int licenseId)
         {
-            if (IsDisposed || IsSaving || licenseId <= 0)
+            if (IsDisposed || _isSaving || licenseId <= 0)
                 return;
 
             CurrentLicense = null;
-            CanSubmit = false;
-            OnBeforeLicenseSearch();
-
-            int thisSearch = ++_searchVersion;
+            _canSubmit = false;
             CancellationToken ct = ResetLoadToken();
             View.SetSearching(true);
 
-            ApiResponse<GetLicenseDetailResponse> response = await LicensesService.GetLicenseDetailAsync(licenseId, ct);
-            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested || thisSearch != _searchVersion)
-                return;
-
-            View.SetSearching(false);
-
-            if (response.IsNetworkError)
+            ApiResponse<GetLicenseDetailResponse> response;
+            try
             {
-                View.ResetLicenseSelection();
-                OnLicenseLookupFailed();
-                return;
+                response = await LicensesService.GetLicenseDetailAsync(licenseId, ct);
             }
+            finally
+            {
+                // A newer search or reset owns the loading state once this token is cancelled.
+                if (!IsDisposed && !ct.IsCancellationRequested)
+                    View.SetSearching(false);
+            }
+
+            if (IsDisposed || ct.IsCancellationRequested || response.IsCancelled)
+                return;
 
             if (!response.IsSuccess || response.Data is null)
             {
                 View.ResetLicenseSelection();
-                OnLicenseNotFound(licenseId, response.GetErrorMessage($"No local driving license found with ID #{licenseId}."));
+                if (response.IsNetworkError)
+                    OnLicenseLookupError("Connection Error", "Unable to retrieve license details. Check your API connection.");
+                else if (response.IsNotFound)
+                    OnLicenseLookupError("License Not Found", response.GetErrorMessage($"No local driving license found with ID #{licenseId}."));
+                else
+                    OnLicenseLookupError("License Lookup Failed", response.GetErrorMessage("Unable to retrieve license details."));
                 return;
             }
 
             CurrentLicense = response.Data;
             View.DisplayLicense(response.Data);
-            OnLicenseLoaded(response.Data);
+            _canSubmit = OnLicenseLoaded(response.Data);
         }
 
-        protected virtual void OnBeforeLicenseSearch() { }
+        protected abstract bool OnLicenseLoaded(GetLicenseDetailResponse license);
 
-        protected abstract void OnLicenseLoaded(GetLicenseDetailResponse license);
-
-        protected abstract void OnLicenseNotFound(int licenseId, string message);
-
-        protected abstract void OnLicenseLookupFailed();
+        protected abstract void OnLicenseLookupError(string title, string message);
 
         protected abstract Task OnSaveRequestedAsync(GetLicenseDetailResponse license);
-
-        protected virtual void OnBeforeReset() { }
 
         protected virtual void OnAfterReset() { }
 
         protected virtual void OnLookupDisposing() { }
 
-        protected void SetSaving(bool isSaving)
+        protected async Task<ApiResponse<int>> RunSaveAsync(Func<Task<ApiResponse<int>>> save)
         {
-            IsSaving = isSaving;
-            View.SetSaving(isSaving);
+            _isSaving = true;
+            try
+            {
+                View.SetSaving(true);
+                var response = await save();
+                if (response.IsSuccess && response.Data > 0)
+                    _canSubmit = false;
+
+                return response;
+            }
+            finally
+            {
+                _isSaving = false;
+                if (!IsDisposed)
+                    View.SetSaving(false);
+            }
         }
 
         private async void OnFindLicenseRequested(object? sender, string licenseIdText)
         {
-            if (IsDisposed || IsSaving)
+            if (IsDisposed || _isSaving)
                 return;
 
             View.ClearSearchError();
@@ -107,6 +118,7 @@ namespace DVLD.WinForms.Features.Licenses
 
             if (!Feedback.Validate(new LicenseLookupSearchData(normalizedIdText), out string errorMessage))
             {
+                ResetLookup();
                 View.ShowSearchError(errorMessage);
                 return;
             }
@@ -117,7 +129,7 @@ namespace DVLD.WinForms.Features.Licenses
 
         private async void OnSaveRequested(object? sender, EventArgs e)
         {
-            if (IsDisposed || IsSaving || !CanSubmit || CurrentLicense is not { } license)
+            if (IsDisposed || _isSaving || !_canSubmit || CurrentLicense is not { } license)
                 return;
 
             await OnSaveRequestedAsync(license);
@@ -131,21 +143,24 @@ namespace DVLD.WinForms.Features.Licenses
 
         private void OnResetRequested(object? sender, EventArgs e)
         {
-            if (IsDisposed || IsSaving)
+            if (IsDisposed || _isSaving)
                 return;
 
-            ++_searchVersion;
+            ResetLookup();
+        }
+
+        private void ResetLookup()
+        {
             CancelAndDisposeLoadToken();
+            View.SetSearching(false);
             CurrentLicense = null;
-            CanSubmit = false;
-            OnBeforeReset();
+            _canSubmit = false;
             View.ResetView();
             OnAfterReset();
         }
 
         protected sealed override void OnDisposing()
         {
-            ++_searchVersion;
             View.FindLicenseRequested -= OnFindLicenseRequested;
             View.ViewLicenseCardRequested -= OnViewLicenseCardRequested;
             View.SaveRequested -= OnSaveRequested;
