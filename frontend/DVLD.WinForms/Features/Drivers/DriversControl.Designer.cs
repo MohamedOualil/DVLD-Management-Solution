@@ -83,6 +83,7 @@ namespace DVLD.WinForms.Features.Drivers
             pageHeader.IconText = "DR";
             pageHeader.Location = new Point(16, 16);
             pageHeader.Margin = new Padding(0);
+            pageHeader.MinimumSize = new Size(560, 68);
             pageHeader.Name = "pageHeader";
             pageHeader.ShowBackButton = false;
             pageHeader.Size = new Size(971, 68);

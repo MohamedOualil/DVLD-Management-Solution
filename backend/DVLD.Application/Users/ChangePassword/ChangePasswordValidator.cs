@@ -1,32 +1,21 @@
-using DVLD.Application.Abstractions;
+using DVLD.Application.Common.Validation;
 using DVLD.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FluentValidation;
 
 namespace DVLD.Application.Users.ChangePassword
 {
-    public sealed class ChangePasswordValidator : IValidate<ChangePasswordCommand>
+    public sealed class ChangePasswordValidator : AbstractValidator<ChangePasswordCommand>
     {
-        public Result Validate(ChangePasswordCommand request)
+        public ChangePasswordValidator()
         {
-            List<Error> errors = new List<Error>(3);
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
-            if (request.UserId <= 0)
-                errors.Add(DomainErrors.erUser.InvalidId);
+            RuleFor(x => x.UserId)
+                .GreaterThan(0).WithError(DomainErrors.erUser.InvalidId);
 
-            if (string.IsNullOrWhiteSpace(request.NewPassword))
-                errors.Add(DomainErrors.erUser.NewPassword);
-
-            if (!string.IsNullOrWhiteSpace(request.NewPassword) && request.NewPassword.Length < 6)
-                errors.Add(DomainErrors.erUser.PasswordTooShort);
-
-            if (errors.Count > 0)
-                return Result.Failure(errors);
-
-            return Result.Success();
+            RuleFor(x => x.NewPassword)
+                .NotEmpty().WithError(DomainErrors.erUser.NewPassword)
+                .MinimumLength(6).WithError(DomainErrors.erUser.PasswordTooShort);
         }
     }
 }

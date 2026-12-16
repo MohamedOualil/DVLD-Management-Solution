@@ -464,11 +464,11 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblTitleCaption.BackColor = Color.Transparent;
             lblTitleCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblTitleCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblTitleCaption.Location = new Point(18, 114);
+            lblTitleCaption.Location = new Point(18, 110);
             lblTitleCaption.Name = "lblTitleCaption";
             lblTitleCaption.Size = new Size(80, 13);
             lblTitleCaption.TabIndex = 6;
-            lblTitleCaption.Text = "DISPLAY TITLE";
+            lblTitleCaption.Text = "DISPLAY TITLE *";
             lblTitleCaption.UseMnemonic = false;
 
             // 
@@ -483,11 +483,14 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeTitle.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
             txtFeeTitle.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeTitle.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
-            txtFeeTitle.FillColor = Color.White;
+            txtFeeTitle.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeTitle.FocusedState.BorderColor = Color.FromArgb(13, 148, 136);
+            txtFeeTitle.FocusedState.FillColor = Color.White;
             txtFeeTitle.Font = new Font("Segoe UI", 9F);
             txtFeeTitle.ForeColor = Color.FromArgb(15, 23, 42);
-            txtFeeTitle.Location = new Point(18, 131);
+            txtFeeTitle.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
+            txtFeeTitle.Location = new Point(18, 127);
+            txtFeeTitle.MaxLength = 100;
             txtFeeTitle.Name = "txtFeeTitle";
             txtFeeTitle.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtFeeTitle.PlaceholderText = "Enter service or test title";
@@ -503,11 +506,11 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblFeeCaption.BackColor = Color.Transparent;
             lblFeeCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblFeeCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblFeeCaption.Location = new Point(18, 178);
+            lblFeeCaption.Location = new Point(18, 186);
             lblFeeCaption.Name = "lblFeeCaption";
             lblFeeCaption.Size = new Size(92, 13);
             lblFeeCaption.TabIndex = 8;
-            lblFeeCaption.Text = "STANDARD FEE ($)";
+            lblFeeCaption.Text = "STANDARD FEE ($) *";
             lblFeeCaption.UseMnemonic = false;
 
             // 
@@ -522,11 +525,14 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeAmount.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
             txtFeeAmount.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeAmount.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
-            txtFeeAmount.FillColor = Color.White;
+            txtFeeAmount.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeAmount.FocusedState.BorderColor = Color.FromArgb(13, 148, 136);
+            txtFeeAmount.FocusedState.FillColor = Color.White;
             txtFeeAmount.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             txtFeeAmount.ForeColor = Color.FromArgb(15, 23, 42);
-            txtFeeAmount.Location = new Point(18, 195);
+            txtFeeAmount.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
+            txtFeeAmount.Location = new Point(18, 203);
+            txtFeeAmount.MaxLength = 12;
             txtFeeAmount.Name = "txtFeeAmount";
             txtFeeAmount.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtFeeAmount.PlaceholderText = "0.00";
@@ -542,7 +548,7 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblDescriptionCaption.BackColor = Color.Transparent;
             lblDescriptionCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblDescriptionCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblDescriptionCaption.Location = new Point(18, 242);
+            lblDescriptionCaption.Location = new Point(18, 262);
             lblDescriptionCaption.Name = "lblDescriptionCaption";
             lblDescriptionCaption.Size = new Size(74, 13);
             lblDescriptionCaption.TabIndex = 10;
@@ -560,17 +566,20 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeDescription.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
             txtFeeDescription.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeDescription.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
-            txtFeeDescription.FillColor = Color.White;
+            txtFeeDescription.FillColor = Color.FromArgb(248, 250, 252);
             txtFeeDescription.FocusedState.BorderColor = Color.FromArgb(13, 148, 136);
+            txtFeeDescription.FocusedState.FillColor = Color.White;
             txtFeeDescription.Font = new Font("Segoe UI", 9F);
             txtFeeDescription.ForeColor = Color.FromArgb(15, 23, 42);
-            txtFeeDescription.Location = new Point(18, 259);
+            txtFeeDescription.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
+            txtFeeDescription.Location = new Point(18, 279);
+            txtFeeDescription.MaxLength = 500;
             txtFeeDescription.Multiline = true;
             txtFeeDescription.Name = "txtFeeDescription";
             txtFeeDescription.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtFeeDescription.PlaceholderText = "Describe when this fee is assessed...";
             txtFeeDescription.SelectedText = "";
-            txtFeeDescription.Size = new Size(358, 114);
+            txtFeeDescription.Size = new Size(358, 92);
             txtFeeDescription.TabIndex = 11;
 
             // 

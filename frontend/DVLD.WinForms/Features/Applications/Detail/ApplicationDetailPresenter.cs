@@ -1,398 +1,303 @@
+#nullable enable
 using DVLD.Contracts.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using DVLD.WinForms.Common;
+using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Controls;
 using DVLD.WinForms.Features.Licenses;
 using DVLD.WinForms.Features.Licenses.LicenseDetails;
-using DVLD.WinForms.Features.Persons;
-using DVLD.WinForms.Features.Persons.Detail;
-using DVLD.WinForms.Shared.Controls;
-using DVLD.WinForms.Shared;
 using DVLD.WinForms.Shared.Enums;
-using static System.Net.Mime.MediaTypeNames;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Applications.Detail
 {
     public class ApplicationDetailPresenter : BasePresenter<IApplicationDetailView>
     {
         private readonly IApplicationsService _applicationsService;
-        private readonly IPesronService _pesronService;
         private readonly ILicensesService _licensesService;
-
-        private bool _disposed;
-        private bool _loading;
-        private bool _saving;
+        private readonly IFormFeedback _feedback;
 
         private int _localApplicationId;
         private int _applicationId;
+        private int? _issuedLicenseId;
+        private int _originalLicenseClassId;
+        private ApplicationStatusEnum _applicationStatus = ApplicationStatusEnum.New;
+        private bool _isLoading;
+        private bool _isSaving;
 
-        public ApplicationDetailPresenter(IApplicationDetailView view,
+        public ApplicationDetailPresenter(
+            IApplicationDetailView view,
             AppSession appSession,
             INavigationService navigationService,
             IApplicationsService applicationsService,
-            IPesronService pesronService,
-            ILicensesService licensesService)
+            ILicensesService licensesService,
+            IFormFeedback feedback)
             : base(view, appSession, navigationService)
         {
             _applicationsService = applicationsService;
-            _pesronService = pesronService;
             _licensesService = licensesService;
+            _feedback = feedback;
 
-            View.CanacleApplicationRequest += View_CanacleApplicationRequest;
-            View.SaveEditApplicationRequest += View_SaveEditApplicationRequest;
-            View.ShowLicenses += View_ShowLicenses;
-
+            View.EditRequested += OnEditRequested;
+            View.CancelEditRequested += OnCancelEditRequested;
+            View.CancelApplicationRequested += OnCancelApplicationRequested;
+            View.SaveRequested += OnSaveRequested;
+            View.ShowLicenseRequested += OnShowLicenseRequested;
         }
 
-
-
-        private async void View_ShowLicenses(object? sender, EventArgs e)
+        private void OnEditRequested(object? sender, EventArgs e)
         {
-            if (_disposed || _loading || _saving || _localApplicationId <= 0)
+            if (IsDisposed || _isLoading || _isSaving || _localApplicationId <= 0)
                 return;
 
-            _loading = true;
-            try
-            {
+            if (_applicationStatus != ApplicationStatusEnum.New)
+                return;
 
-                View.SetBusy(true);
-
-                var response = await _licensesService.GetLicenseByLocalApplicationIdAsync(_localApplicationId);
-                if (_disposed)
-                    return;
-
-                if (!response.IsSuccess || response.Data is null)
-                {
-                    View.DisplayMessage(
-                            GetErrorMessage(response, "Unable to load licence details."));
-                    return;
-                }
-
-                _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(response.Data));
-            }
-            catch (Exception)
-            {
-                if (!_disposed)
-                    View.DisplayMessage("Unable to load licence details. Please try again.");
-            }
-            finally
-            {
-                _loading = false;
-                if (!_disposed)
-                    View.SetBusy(false);
-            }
-
-
+            View.SetMode(StatusMode.EditMode);
         }
 
-        private async void View_SaveEditApplicationRequest(object? sender, EventArgs e)
+        private void OnCancelEditRequested(object? sender, EventArgs e)
+        {
+            if (IsDisposed || _isLoading || _isSaving)
+                return;
+
+            if (_originalLicenseClassId > 0)
+                View.ApplicationLicenseClass = _originalLicenseClassId;
+
+            View.SetMode(StatusMode.ViewMode);
+        }
+
+        private void SetLoadingState(bool isLoading)
+        {
+            _isLoading = isLoading;
+            View.SetLoading(isLoading);
+        }
+
+        private void SetSavingState(bool isSaving)
+        {
+            _isSaving = isSaving;
+            View.SetLoading(isSaving);
+        }
+
+        private async void OnShowLicenseRequested(object? sender, EventArgs e)
+        {
+            if (IsDisposed || _isLoading || _isSaving || _localApplicationId <= 0)
+                return;
+
+            if (_issuedLicenseId is null or <= 0)
+            {
+                View.ShowWarning("No issued driving licence found for this application.");
+                return;
+            }
+
+            await ShowModalFromApiAsync(
+                () => _licensesService.GetLicenseDetailAsync(_issuedLicenseId.Value),
+                license => _navigationService.ShowDialog<LicenseCardForm>(form => form.DisplayLicense(license)),
+                View.ShowError,
+                "Unable to load licence details.",
+                "Unable to load licence details. Please try again.",
+                setLoading: SetLoadingState);
+        }
+
+        private async void OnSaveRequested(object? sender, EventArgs e)
         {
             await OnSaveEditApplication();
         }
 
-
-        private async void View_CanacleApplicationRequest(object? sender, EventArgs e)
+        private async void OnCancelApplicationRequested(object? sender, EventArgs e)
         {
             await OnCancelApplication();
         }
 
         private async Task OnSaveEditApplication()
         {
-
-            if (_disposed || _loading || _saving || _localApplicationId <= 0)
+            if (IsDisposed || _isLoading || _isSaving || _localApplicationId <= 0)
                 return;
 
             int classId = View.ApplicationLicenseClass;
-
-            if (!Enum.IsDefined(typeof(LicenseClassEnum), classId))
+            if (!_feedback.Validate(new ApplicationDetailEditData(classId), out string errorMessage))
             {
-                View.DisplayMessage("Select a valid licence class.");
+                View.ShowWarning(errorMessage);
                 return;
             }
 
-            _saving = true;
+            SetSavingState(true);
+            ApiResponse response = await _applicationsService.UpdateDrivingLicenseApplication(
+                _localApplicationId,
+                (LicenseClassEnum)classId);
 
-            try
+            if (IsDisposed)
+                return;
+
+            SetSavingState(false);
+
+            if (!response.IsSuccess)
             {
-                View.SetBusy(true);
-
-                ApiResponse result = await _applicationsService.UpdateDrivingLicenceApplication(
-                    _localApplicationId,
-                    (LicenseClassEnum)View.ApplicationLicenseClass);
-
-                if (_disposed) return;
-
-                if (!result.IsSuccess)
-                {
-                    View.DisplayMessage(
-                        GetErrorMessage(result, "Unable to save changes."));
-                    return;
-                }
-
-                View.ControlMode(StatusMode.ViewMode);
-
-
-            }
-            catch (Exception)
-            {
-                if (!_disposed)
-                {
-                    View.DisplayMessage(
-                        "Unable to confirm whether the changes were saved. " +
-                        "Reload the application before trying again.");
-                }
+                View.ShowError(response.GetErrorMessage(
+                    "Unable to save changes.",
+                    "Unable to confirm whether the changes were saved. Reload the application before trying again."));
+                return;
             }
 
-            finally
-            {
-                _saving = false;
-
-                if (!_disposed)
-                    View.SetBusy(false);
-            }
-
-
+            _originalLicenseClassId = classId;
+            View.SetMode(StatusMode.ViewMode);
+            View.ApplicationLicenseClass = classId;
+            View.ShowSuccess("Application changes saved successfully.");
         }
 
         private async Task OnCancelApplication()
         {
-            if (_disposed || _loading || _saving || _applicationId <= 0)
+            if (IsDisposed || _isLoading || _isSaving || _applicationId <= 0)
                 return;
 
-            _saving = true;
+            if (!View.ConfirmCancel(_localApplicationId))
+                return;
 
-            try
+            SetSavingState(true);
+            ApiResponse response = await _applicationsService.CancelApplication(_applicationId);
+            if (IsDisposed)
+                return;
+
+            SetSavingState(false);
+
+            if (!response.IsSuccess)
             {
-                View.SetBusy(true);
-                ApiResponse result =
-                    await _applicationsService.CancelApplication(_applicationId);
-
-                if (_disposed) return;
-
-                if (!result.IsSuccess)
-                {
-                    View.DisplayMessage(
-                        GetErrorMessage(result, "Unable to cancel the application."));
-                    return;
-                }
-
-                View.ApplicationStatus = ApplicationStatusEnum.Cancelled;
-                View.ControlMode(StatusMode.ViewMode);
+                View.ShowError(response.GetErrorMessage(
+                    "Unable to cancel the application.",
+                    "Unable to confirm whether the application was cancelled. Reload it before trying again."));
+                return;
             }
 
-            catch (Exception)
-            {
-                if (!_disposed)
-                {
-                    View.DisplayMessage(
-                        "Unable to confirm whether the application was cancelled. " +
-                        "Reload it before trying again.");
-                }
-            }
-
-            finally
-            {
-                _saving = false;
-
-                if (!_disposed)
-                    View.SetBusy(false);
-            }
-
-
-
-
-
-        }
-
-        private static string GetErrorMessage(
-                ApiResponse response,
-                                string fallback)
-        {
-            string? message = response.Error?.AllMessages;
-
-            return string.IsNullOrWhiteSpace(message)
-                ? fallback
-                : message;
+            _applicationStatus = ApplicationStatusEnum.Cancelled;
+            View.ApplicationStatus = ApplicationStatusEnum.Cancelled;
+            View.SetMode(StatusMode.ViewMode);
+            SyncShellHeader();
+            View.ShowSuccess("Application cancelled.");
         }
 
         public async Task LoadApplicationDetails(int localApplicationId, StatusMode mode)
         {
-
-
-            if (_disposed || _loading || _saving)
+            if (IsDisposed || _isLoading || _isSaving)
                 return;
-
-            _loading = true;
-
-            try
-            {
-                View.SetBusy(true);
-                View.ControlMode(mode);
-
-                await ApplicationDetailInitialized(localApplicationId);
-            }
-            finally
-            {
-                _loading = false;
-
-                if (!_disposed)
-                    View.SetBusy(false);
-            }
-        }
-
-        private async Task ApplicationDetailInitialized(int localApplicationId)
-        {
-            if (_disposed || _saving) return;
 
             _localApplicationId = 0;
             _applicationId = 0;
+            _issuedLicenseId = null;
+            View.SetLoadedState(false);
+            View.SetMode(StatusMode.ViewMode);
 
             if (localApplicationId <= 0)
             {
-                View.DisplayMessage("Select a valid local application.");
+                ShowLoadError("Select a valid local application.");
                 return;
             }
 
-            try
+            CancellationToken ct = ResetLoadToken();
+            SetLoadingState(true);
+
+            ApiResponse<LocalApplicationDetailScreenResponse> response =
+                await _applicationsService.GetDetailScreenAsync(localApplicationId, ct);
+
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+                return;
+
+            SetLoadingState(false);
+
+            if (!response.IsSuccess || response.Data is null)
             {
-                var applicationDetailTask =
-                     _applicationsService.GetApplicationDetails(localApplicationId);
-
-                var testRoadMapTask =
-                    _applicationsService.GetTestResultsRoadmap(localApplicationId);
-
-                await Task.WhenAll(applicationDetailTask, testRoadMapTask);
-
-                if (_disposed) return;
-
-                var testsResponse = testRoadMapTask.Result;
-                var applicationResponse = applicationDetailTask.Result;
-
-                if (!applicationResponse.IsSuccess ||
-                                        applicationResponse.Data is null)
-                {
-                    ShowLoadError(GetErrorMessage(
-                        applicationResponse,
-                        "Unable to load application details."));
-                    return;
-                }
-
-                if (!testsResponse.IsSuccess || testsResponse.Data is null)
-                {
-                    ShowLoadError(GetErrorMessage(
-                        testsResponse,
-                        "Unable to load test results."));
-                    return;
-                }
-
-                var application = applicationResponse.Data;
-                var tests = testsResponse.Data;
-
-                if (application.LocalId != localApplicationId ||
-            tests.LocalApplicationId != localApplicationId)
-                {
-                    ShowLoadError(
-                        "The returned details do not match the selected application.");
-                    return;
-                }
-
-                if (application.ApplicationId <= 0 || application.PersonId <= 0)
-                {
-                    ShowLoadError("The application contains invalid information.");
-                    return;
-                }
-
-                if (!Enum.TryParse<ApplicationStatusEnum>(application.Status,
-                ignoreCase: true,
-                out var status) ||
-                        !Enum.IsDefined(typeof(ApplicationStatusEnum), status))
-                {
-                    ShowLoadError("The application has an unknown status.");
-                    return;
-                }
-
-                if (!Enum.IsDefined(
-                typeof(LicenseClassEnum),
-                application.LicenseClassId))
-                {
-                    ShowLoadError("The application has an unknown licence class.");
-                    return;
-                }
-
-                var personResponse =
-                            await _pesronService.GetPerson(application.PersonId);
-
-                if (_disposed)
-                    return;
-
-
-                if (!personResponse.IsSuccess || personResponse.Data is null)
-                {
-                    ShowLoadError(GetErrorMessage(
-                        personResponse,
-                        "Unable to load applicant information."));
-                    return;
-                }
-
-                if (personResponse.Data.PersonId != application.PersonId)
-                {
-                    ShowLoadError(
-                        "The returned person does not match the applicant.");
-                    return;
-                }
-
-
-                // All required data is available. Update the screen.
-                View.ApplicationStatus = status;
-                View.StatusDate =
-                    application.LastStatusDate?.ToString("dd/MM/yyyy") ?? "—";
-                View.CreateBy = application.CreatedBy;
-                View.ApplicationId = application.ApplicationId.ToString();
-                View.LocalApplicationId = application.LocalId.ToString();
-                View.ApplicationType = application.ApplicationType;
-                View.ApplicationLicenseClass = application.LicenseClassId;
-                View.Fees = application.PaidFees.ToString("C");
-
-                View.LoadPersonInfo(personResponse.Data);
-                View.LoadTestRoadmap(tests);
-
-
-
-                if (status != ApplicationStatusEnum.New)
-                    View.ControlMode(StatusMode.ViewMode);
-
-                _localApplicationId = application.LocalId;
-                _applicationId = application.ApplicationId;
+                ShowLoadError(response.GetErrorMessage(
+                    "Unable to load application details.",
+                    "Unable to load application information. Please try again."));
+                return;
             }
 
-            catch (Exception)
-            {
+            LocalApplicationDetailScreenResponse screen = response.Data;
 
-                ShowLoadError("Unable to load application information. Please try again.");
+            if (screen.LocalApplicationId != localApplicationId ||
+                screen.TestRoadmap.LocalApplicationId != localApplicationId)
+            {
+                ShowLoadError("The returned details do not match the selected application.");
+                return;
             }
 
+            if (screen.ApplicationId <= 0 || screen.Applicant.PersonId <= 0)
+            {
+                ShowLoadError("The application contains invalid information.");
+                return;
+            }
+
+            if (!Enum.TryParse<ApplicationStatusEnum>(screen.Status, ignoreCase: true, out var status) ||
+                !Enum.IsDefined(typeof(ApplicationStatusEnum), status))
+            {
+                ShowLoadError("The application has an unknown status.");
+                return;
+            }
+
+            if (!Enum.IsDefined(typeof(LicenseClassEnum), screen.LicenseClassId))
+            {
+                ShowLoadError("The application has an unknown licence class.");
+                return;
+            }
+
+            _applicationStatus = status;
+            View.ApplicationStatus = status;
+            View.StatusDate = screen.LastStatusDate?.ToString("dd/MM/yyyy") ?? "—";
+            View.CreatedBy = screen.CreatedBy;
+            View.ApplicationId = screen.ApplicationId.ToString();
+            View.LocalApplicationId = screen.LocalApplicationId.ToString();
+            View.ApplicationType = screen.ApplicationType;
+            View.ApplicationLicenseClass = screen.LicenseClassId;
+            View.Fees = screen.PaidFees.ToString("C");
+
+            View.LoadPersonInfo(screen.Applicant);
+            View.LoadTestRoadmap(screen.TestRoadmap);
+
+            _localApplicationId = screen.LocalApplicationId;
+            _applicationId = screen.ApplicationId;
+            _issuedLicenseId = screen.IssuedLicenseId;
+            _originalLicenseClassId = screen.LicenseClassId;
+
+            SyncShellHeader();
+            View.SetLoadedState(true);
+            View.SetMode(status == ApplicationStatusEnum.New ? mode : StatusMode.ViewMode);
+        }
+
+        private void SyncShellHeader()
+        {
+            if (IsDisposed || _localApplicationId <= 0)
+                return;
+
+            var (badgeText, badgeTone) = _applicationStatus switch
+            {
+                ApplicationStatusEnum.Completed => ("Completed", HeaderBadgeTone.Success),
+                ApplicationStatusEnum.Cancelled => ("Cancelled", HeaderBadgeTone.Danger),
+                _ => ("New Application", HeaderBadgeTone.Info)
+            };
+
+            _navigationService.SetPageHeader(
+                title: $"Application #{_localApplicationId}",
+                badgeText: badgeText,
+                badgeTone: badgeTone);
         }
 
         private void ShowLoadError(string message)
         {
-            if (!_disposed)
-                View.DisplayMessage(message);
+            if (IsDisposed)
+                return;
+
+            View.SetLoadedState(false);
+            View.ShowError(message);
         }
 
-        public override void Dispose()
+        protected override void OnDisposing()
         {
-            _disposed = true;
-            View.CanacleApplicationRequest -= View_CanacleApplicationRequest;
-            View.SaveEditApplicationRequest -= View_SaveEditApplicationRequest;
-            View.ShowLicenses -= View_ShowLicenses;
-
+            View.EditRequested -= OnEditRequested;
+            View.CancelEditRequested -= OnCancelEditRequested;
+            View.CancelApplicationRequested -= OnCancelApplicationRequested;
+            View.SaveRequested -= OnSaveRequested;
+            View.ShowLicenseRequested -= OnShowLicenseRequested;
         }
     }
 }

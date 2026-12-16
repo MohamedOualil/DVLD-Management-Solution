@@ -117,8 +117,8 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
             contentLayout.Controls.Add(licenseLookup, 0, 0);
             contentLayout.Controls.Add(renewalCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -203,6 +203,10 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblNewLicensePill.BorderRadius = 13;
             lblNewLicensePill.BorderThickness = 1;
             lblNewLicensePill.CustomizableEdges = customizableEdges3;
+            lblNewLicensePill.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
+            lblNewLicensePill.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
+            lblNewLicensePill.DisabledState.ForeColor = Color.FromArgb(71, 85, 105);
+            lblNewLicensePill.Enabled = false;
             lblNewLicensePill.FillColor = Color.FromArgb(248, 250, 252);
             lblNewLicensePill.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
             lblNewLicensePill.ForeColor = Color.FromArgb(71, 85, 105);

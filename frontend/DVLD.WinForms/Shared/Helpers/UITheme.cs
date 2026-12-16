@@ -14,6 +14,8 @@ namespace DVLD.WinForms.Shared.Helpers
         // Surfaces & Borders
         public static readonly Color CardSurface = Color.White;
         public static readonly Color InputSurface = Color.FromArgb(248, 250, 252);
+        public static readonly Color HoverRowBg = Color.FromArgb(240, 253, 250);
+        public static readonly Color RowHoverSubtle = Color.FromArgb(248, 250, 252);
         public static readonly Color CardBorder = Color.FromArgb(220, 230, 238);
         public static readonly Color SubtleBorder = Color.FromArgb(226, 232, 240);
         public static readonly Color OuterModalBorder = Color.FromArgb(30, 41, 59);
@@ -25,6 +27,22 @@ namespace DVLD.WinForms.Shared.Helpers
         public static readonly Color TealMint = Color.FromArgb(45, 212, 191);
         public static readonly Color DarkHeader = Color.FromArgb(15, 23, 42);
         public static readonly Color DeepNavy = Color.FromArgb(15, 118, 110);
+        public static readonly Color SuccessAccent = Color.FromArgb(16, 185, 129);
+        public static readonly Color WarningAccent = Color.FromArgb(245, 158, 11);
+        public static readonly Color DangerAccent = Color.FromArgb(239, 68, 68);
+        public static readonly Color ExamBadgeBg = Color.FromArgb(245, 243, 255);
+        public static readonly Color ExamBadgeBorder = Color.FromArgb(221, 214, 254);
+        public static readonly Color ExamBadgeText = Color.FromArgb(109, 40, 217);
+
+        public static readonly (Color Back, Color Fore)[] AvatarPalette =
+        {
+            (Color.FromArgb(204, 251, 241), Color.FromArgb(15, 118, 110)),
+            (Color.FromArgb(220, 252, 231), Color.FromArgb(21, 128, 61)),
+            (Color.FromArgb(243, 232, 255), Color.FromArgb(126, 34, 206)),
+            (Color.FromArgb(255, 237, 213), Color.FromArgb(194, 65, 12)),
+            (Color.FromArgb(252, 231, 243), Color.FromArgb(190, 24, 93)),
+            (Color.FromArgb(224, 242, 254), Color.FromArgb(3, 105, 161))
+        };
 
         // Typography
         public static readonly Color HeadingInk = Color.FromArgb(15, 23, 42);

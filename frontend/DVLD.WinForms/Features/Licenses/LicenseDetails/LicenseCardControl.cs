@@ -1,11 +1,10 @@
 #nullable enable
 using DVLD.Contracts.Enums;
+using DVLD.Contracts.InternationalLicenses;
 using DVLD.Contracts.Licenses;
 using DVLD.WinForms.Shared.Helpers;
 using System;
-using System.ComponentModel;
 using System.Drawing;
-using System.IO;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Licenses.LicenseDetails
@@ -18,195 +17,168 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
         public LicenseCardControl()
         {
             InitializeComponent();
+            Disposed += (_, _) => PersonPhotoHelper.Clear(pbPhoto, fallbackImage: null);
         }
 
-        // ---- Header ----
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ClassName
+        public void LicenseInitialized(GetLicenseDetailResponse licenseDto)
         {
-            set => lblClassName.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
+            ArgumentNullException.ThrowIfNull(licenseDto);
+
+            ApplyCardData(
+                className: licenseDto.ClassName,
+                classDescription: "Official Driving License Credential",
+                fullName: licenseDto.FullName,
+                licenseId: licenseDto.LicenseId,
+                driverId: licenseDto.DriverId,
+                nationalNo: licenseDto.NationalNo,
+                gender: licenseDto.Gender,
+                dateOfBirth: licenseDto.DateOfBirth,
+                issueDate: licenseDto.IssueDate,
+                expirationDate: licenseDto.ExpirationDate,
+                licenseClass: licenseDto.ClassName,
+                issueReason: FormatIssueReason(licenseDto.IssueReason, firstTimeLabel: "First Time"),
+                notes: licenseDto.Notes,
+                photo: licenseDto.Photo,
+                isDetained: licenseDto.IsDetained,
+                isActive: licenseDto.IsActive);
         }
 
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ClassDescription
+        public void LicenseInitialized(GetInternationalLicenseResponse intlDto)
         {
-            set => lblClassDesc.Text = string.IsNullOrWhiteSpace(value)
-                ? "Official Driving License Credential"
-                : value;
+            ArgumentNullException.ThrowIfNull(intlDto);
+
+            ApplyCardData(
+                className: "International Driving Permit",
+                classDescription: $"Linked Local License #{intlDto.LicenseId}",
+                fullName: intlDto.FullName,
+                licenseId: intlDto.InternationalLicenseId,
+                driverId: intlDto.DriverId,
+                nationalNo: intlDto.NationalNo,
+                gender: intlDto.Gender,
+                dateOfBirth: intlDto.DateOfBirth,
+                issueDate: intlDto.IssueDate,
+                expirationDate: intlDto.ExpirationDate,
+                licenseClass: $"Class 3 / Local #{intlDto.LicenseId}",
+                issueReason: FormatIssueReason(intlDto.IssueReason, firstTimeLabel: "International Permit"),
+                notes: $"Issued against Local License #{intlDto.LicenseId} (App #{intlDto.ApplicationId}).",
+                photo: intlDto.Photo,
+                isDetained: intlDto.IsDetained,
+                isActive: intlDto.IsActive);
         }
 
-        // ---- Holder ----
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string FullName
+        private void ApplyCardData(
+            string? className,
+            string? classDescription,
+            string? fullName,
+            int licenseId,
+            int driverId,
+            string? nationalNo,
+            int gender,
+            DateTime dateOfBirth,
+            DateTime issueDate,
+            DateTime expirationDate,
+            string? licenseClass,
+            string issueReason,
+            string? notes,
+            byte[]? photo,
+            bool isDetained,
+            bool isActive)
         {
-            set => lblFullName.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
+            lblClassName.Text = FormatText(className);
+            lblClassDesc.Text = FormatText(classDescription, "Official Driving License Credential");
+            lblFullName.Text = FormatText(fullName);
+            lblLicenseNo.Text = $"#{licenseId}";
+            lblDriverId.Text = $"#{driverId}";
+            lblNationalNo.Text = FormatText(nationalNo);
+            lblDateOfBirth.Text = dateOfBirth.ToString("dd MMM yyyy");
+            lblIssueDate.Text = issueDate.ToString("dd MMM yyyy");
+            lblExpirationDate.Text = expirationDate.ToString("dd MMM yyyy");
+            lblLicenseClass.Text = FormatText(licenseClass);
+            lblIssueReason.Text = FormatText(issueReason);
+            lblNotes.Text = FormatText(notes, "No restrictions or special notes recorded.");
+
+            ApplyGender(gender);
+            PersonPhotoHelper.LoadFromBytes(pbPhoto, photo);
+            ApplyCredentialValidity(isDetained, isActive, expirationDate);
         }
 
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string LicenseNo
+        private void ApplyGender(int gender)
         {
-            set
+            switch (gender)
             {
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    lblLicenseNo.Text = "#----";
-                    return;
-                }
-
-                string trimmed = value.Trim();
-                lblLicenseNo.Text = trimmed.StartsWith('#') ? trimmed : $"#{trimmed}";
-            }
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string NationalNo
-        {
-            set => lblNationalNo.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Gender
-        {
-            set
-            {
-                string display = string.IsNullOrWhiteSpace(value) ? "—" : value;
-                lblGender.Text = display;
-
-                if (display.Equals("Male", StringComparison.OrdinalIgnoreCase))
+                case (int)Gender.Male:
+                    lblGender.Text = "Male";
                     GenderIcon.Image = MaleGenderBitmap;
-                else if (display.Equals("Female", StringComparison.OrdinalIgnoreCase))
+                    break;
+                case (int)Gender.Female:
+                    lblGender.Text = "Female";
                     GenderIcon.Image = FemaleGenderBitmap;
-                else
+                    break;
+                default:
+                    lblGender.Text = "—";
                     GenderIcon.Image = null;
+                    break;
             }
         }
 
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string DateOfBirth
+        private void ApplyCredentialValidity(bool isDetained, bool isActive, DateTime expirationDate)
         {
-            set => lblDateOfBirth.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
+            bool isDateExpired = expirationDate.Date < DateTime.Today;
+            lblExpirationDate.ForeColor = isDateExpired
+                ? UITheme.WarningText
+                : UITheme.HeadingInk;
 
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string IssueDate
-        {
-            set => lblIssueDate.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ExpirationDate
-        {
-            set => lblExpirationDate.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string IssueReason
-        {
-            set => lblIssueReason.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string DriverId
-        {
-            set
+            if (isDetained)
             {
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    lblDriverId.Text = "#----";
-                    return;
-                }
-
-                string trimmed = value.Trim();
-                lblDriverId.Text = trimmed.StartsWith('#') ? trimmed : $"#{trimmed}";
-            }
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string LicenseClass
-        {
-            set => lblLicenseClass.Text = string.IsNullOrWhiteSpace(value) ? "—" : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Notes
-        {
-            set => lblNotes.Text = string.IsNullOrWhiteSpace(value)
-                ? "No restrictions or special notes recorded."
-                : value;
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ExpiresIn
-        {
-            set => lblExpires.Text = string.IsNullOrWhiteSpace(value) ? "Validity: —" : value;
-        }
-
-        // ---- Image ----
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ImagePath
-        {
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && File.Exists(value))
-                {
-                    pbPhoto.ImageLocation = value;
-                }
-                else
-                {
-                    pbPhoto.ImageLocation = null;
-                    pbPhoto.Image = Properties.Resources.DefaultAvatar;
-                }
-            }
-        }
-
-        // ---- Status ----
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Status
-        {
-            set
-            {
-                string status = value?.Trim() ?? string.Empty;
-
-                if (status.Equals("Detained", StringComparison.OrdinalIgnoreCase))
-                {
-                    ApplyStatusStyle(
-                        pillFill: UITheme.DangerBg,
-                        pillFore: UITheme.DangerText,
-                        pillText: "● Detained",
-                        detainedFill: UITheme.DangerBg,
-                        detainedBorder: Color.FromArgb(252, 165, 165),
-                        detainedDotColor: UITheme.DangerText,
-                        detainedFore: Color.FromArgb(153, 27, 27),
-                        detainedText: "Hold / Detained");
-                    return;
-                }
-
-                if (status.Equals("Expired", StringComparison.OrdinalIgnoreCase) ||
-                    status.Equals("Inactive", StringComparison.OrdinalIgnoreCase))
-                {
-                    bool isExpired = status.Equals("Expired", StringComparison.OrdinalIgnoreCase);
-                    ApplyStatusStyle(
-                        pillFill: UITheme.WarningBg,
-                        pillFore: UITheme.WarningText,
-                        pillText: isExpired ? "● Expired" : "● Inactive",
-                        detainedFill: UITheme.NeutralBg,
-                        detainedBorder: UITheme.NeutralBorder,
-                        detainedDotColor: UITheme.SuccessText,
-                        detainedFore: UITheme.NeutralText,
-                        detainedText: "Clear Record");
-                    return;
-                }
-
                 ApplyStatusStyle(
-                    pillFill: UITheme.SuccessBg,
-                    pillFore: UITheme.SuccessText,
-                    pillText: string.IsNullOrEmpty(status) ? "● Active" : $"● {status}",
+                    pillFill: UITheme.DangerBg,
+                    pillFore: UITheme.DangerText,
+                    pillText: "● Detained",
+                    detainedFill: UITheme.DangerBg,
+                    detainedBorder: Color.FromArgb(252, 165, 165),
+                    detainedDotColor: UITheme.DangerText,
+                    detainedFore: Color.FromArgb(153, 27, 27),
+                    detainedText: "Hold / Detained");
+                lblExpires.Text = "Credential currently detained";
+                lblExpires.ForeColor = UITheme.DangerText;
+                return;
+            }
+
+            if (isDateExpired || !isActive)
+            {
+                ApplyStatusStyle(
+                    pillFill: UITheme.WarningBg,
+                    pillFore: UITheme.WarningText,
+                    pillText: isDateExpired ? "● Expired" : "● Inactive",
                     detainedFill: UITheme.NeutralBg,
                     detainedBorder: UITheme.NeutralBorder,
                     detainedDotColor: UITheme.SuccessText,
                     detainedFore: UITheme.NeutralText,
                     detainedText: "Clear Record");
+                lblExpires.Text = isDateExpired
+                    ? $"Expired on {expirationDate:dd MMM yyyy}"
+                    : "Inactive credential";
+                lblExpires.ForeColor = UITheme.WarningText;
+                return;
             }
+
+            ApplyStatusStyle(
+                pillFill: UITheme.SuccessBg,
+                pillFore: UITheme.SuccessText,
+                pillText: "● Active",
+                detainedFill: UITheme.NeutralBg,
+                detainedBorder: UITheme.NeutralBorder,
+                detainedDotColor: UITheme.SuccessText,
+                detainedFore: UITheme.NeutralText,
+                detainedText: "Clear Record");
+            lblExpires.ForeColor = UITheme.SuccessText;
+
+            int daysLeft = (expirationDate.Date - DateTime.Today).Days;
+            lblExpires.Text = daysLeft > 365
+                ? $"Valid  •  {daysLeft / 365} yr {(daysLeft % 365) / 30} mo left"
+                : daysLeft > 0
+                    ? $"Valid  •  {daysLeft} days left"
+                    : "Expires today";
         }
 
         private void ApplyStatusStyle(
@@ -230,70 +202,17 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDetainedText.Text = detainedText;
         }
 
-        public void LicenseInitialized(GetLicenseResponse licenseDto)
-        {
-            ArgumentNullException.ThrowIfNull(licenseDto);
+        private static string FormatText(string? value, string fallback = "—")
+            => string.IsNullOrWhiteSpace(value) ? fallback : value;
 
-            ClassName = licenseDto.ClassName;
-            ClassDescription = "Official Driving License Credential";
-            FullName = licenseDto.FullName;
-            LicenseNo = licenseDto.LicenseId.ToString();
-            DriverId = licenseDto.DriverId.ToString();
-            NationalNo = licenseDto.NationalNo;
-            DateOfBirth = licenseDto.DateOfBirth.ToString("dd MMM yyyy");
-            IssueDate = licenseDto.IssueDate.ToString("dd MMM yyyy");
-            ExpirationDate = licenseDto.ExpirationDate.ToString("dd MMM yyyy");
-            LicenseClass = licenseDto.ClassName;
-            Notes = licenseDto.Notes ?? string.Empty;
-            ImagePath = licenseDto.ImagePath ?? string.Empty;
-
-            Gender = licenseDto.Gender switch
+        private static string FormatIssueReason(IssueReasonEnum reason, string firstTimeLabel)
+            => reason switch
             {
-                (int)DVLD.Contracts.Enums.Gender.Male => "Male",
-                (int)DVLD.Contracts.Enums.Gender.Female => "Female",
-                _ => "—"
-            };
-
-            IssueReason = licenseDto.IssueReason switch
-            {
-                IssueReasonEnum.FirstTime => "First Time",
+                IssueReasonEnum.FirstTime => firstTimeLabel,
                 IssueReasonEnum.Renew => "Renewal",
                 IssueReasonEnum.DamagedReplacement => "Damaged Replacement",
                 IssueReasonEnum.LostReplacement => "Lost Replacement",
-                _ => licenseDto.IssueReason.ToString()
+                _ => reason.ToString()
             };
-
-            bool isDateExpired = licenseDto.ExpirationDate.Date < DateTime.Today;
-            lblExpirationDate.ForeColor = isDateExpired
-                ? UITheme.WarningText
-                : UITheme.HeadingInk;
-
-            if (licenseDto.IsDetained)
-            {
-                Status = "Detained";
-                ExpiresIn = "Credential currently detained";
-                lblExpires.ForeColor = UITheme.DangerText;
-                return;
-            }
-
-            if (isDateExpired || !licenseDto.IsActive)
-            {
-                Status = isDateExpired ? "Expired" : "Inactive";
-                ExpiresIn = isDateExpired
-                    ? $"Expired on {licenseDto.ExpirationDate:dd MMM yyyy}"
-                    : "Inactive credential";
-                lblExpires.ForeColor = UITheme.WarningText;
-                return;
-            }
-
-            Status = "Active";
-            lblExpires.ForeColor = UITheme.SuccessText;
-            int daysLeft = (licenseDto.ExpirationDate.Date - DateTime.Today).Days;
-            ExpiresIn = daysLeft > 365
-                ? $"Valid  •  {daysLeft / 365} yr {(daysLeft % 365) / 30} mo left"
-                : daysLeft > 0
-                    ? $"Valid  •  {daysLeft} days left"
-                    : "Expires today";
-        }
     }
 }

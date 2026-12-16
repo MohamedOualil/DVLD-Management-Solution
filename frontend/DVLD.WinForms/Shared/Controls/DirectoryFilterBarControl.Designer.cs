@@ -30,6 +30,10 @@ namespace DVLD.WinForms.Shared.Controls
             cmbFilter = new Guna.UI2.WinForms.Guna2ComboBox();
             lblCountBadge = new Guna.UI2.WinForms.Guna2Button();
             btnPrimaryAction = new Guna.UI2.WinForms.Guna2Button();
+            lblFromDate = new Label();
+            dtpFromDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
+            lblToDate = new Label();
+            dtpToDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
             filterCard.SuspendLayout();
             SuspendLayout();
             // 
@@ -43,6 +47,10 @@ namespace DVLD.WinForms.Shared.Controls
             filterCard.Controls.Add(cmbFilter);
             filterCard.Controls.Add(lblCountBadge);
             filterCard.Controls.Add(btnPrimaryAction);
+            filterCard.Controls.Add(lblFromDate);
+            filterCard.Controls.Add(dtpFromDate);
+            filterCard.Controls.Add(lblToDate);
+            filterCard.Controls.Add(dtpToDate);
             filterCard.CustomizableEdges = customizableEdges1;
             filterCard.Dock = DockStyle.Fill;
             filterCard.FillColor = Color.White;
@@ -149,6 +157,80 @@ namespace DVLD.WinForms.Shared.Controls
             btnPrimaryAction.TabIndex = 3;
             btnPrimaryAction.Text = "+ Add Record";
             // 
+            // lblFromDate
+            // 
+            lblFromDate.AutoSize = true;
+            lblFromDate.BackColor = Color.Transparent;
+            lblFromDate.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            lblFromDate.ForeColor = Color.FromArgb(100, 116, 139);
+            lblFromDate.Location = new Point(14, 68);
+            lblFromDate.Name = "lblFromDate";
+            lblFromDate.TabIndex = 4;
+            lblFromDate.Text = "From";
+            lblFromDate.UseMnemonic = false;
+            lblFromDate.Visible = false;
+            // 
+            // dtpFromDate
+            // 
+            dtpFromDate.BorderColor = Color.FromArgb(220, 230, 238);
+            dtpFromDate.BorderRadius = 8;
+            dtpFromDate.BorderThickness = 1;
+            dtpFromDate.Checked = true;
+            dtpFromDate.CustomFormat = "dd MMM yyyy";
+            dtpFromDate.FillColor = Color.FromArgb(248, 250, 252);
+            dtpFromDate.FocusedColor = Color.FromArgb(13, 148, 136);
+            dtpFromDate.Font = new Font("Segoe UI", 9.25F);
+            dtpFromDate.ForeColor = Color.FromArgb(15, 23, 42);
+            dtpFromDate.Format = DateTimePickerFormat.Custom;
+            dtpFromDate.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
+            dtpFromDate.HoverState.FillColor = Color.FromArgb(248, 250, 252);
+            dtpFromDate.HoverState.ForeColor = Color.FromArgb(15, 23, 42);
+            dtpFromDate.Location = new Point(56, 57);
+            dtpFromDate.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
+            dtpFromDate.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
+            dtpFromDate.Name = "dtpFromDate";
+            dtpFromDate.Size = new Size(140, 38);
+            dtpFromDate.TabIndex = 5;
+            dtpFromDate.Value = new DateTime(2026, 1, 1, 0, 0, 0, 0);
+            dtpFromDate.Visible = false;
+            // 
+            // lblToDate
+            // 
+            lblToDate.AutoSize = true;
+            lblToDate.BackColor = Color.Transparent;
+            lblToDate.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            lblToDate.ForeColor = Color.FromArgb(100, 116, 139);
+            lblToDate.Location = new Point(208, 68);
+            lblToDate.Name = "lblToDate";
+            lblToDate.TabIndex = 6;
+            lblToDate.Text = "To";
+            lblToDate.UseMnemonic = false;
+            lblToDate.Visible = false;
+            // 
+            // dtpToDate
+            // 
+            dtpToDate.BorderColor = Color.FromArgb(220, 230, 238);
+            dtpToDate.BorderRadius = 8;
+            dtpToDate.BorderThickness = 1;
+            dtpToDate.Checked = true;
+            dtpToDate.CustomFormat = "dd MMM yyyy";
+            dtpToDate.FillColor = Color.FromArgb(248, 250, 252);
+            dtpToDate.FocusedColor = Color.FromArgb(13, 148, 136);
+            dtpToDate.Font = new Font("Segoe UI", 9.25F);
+            dtpToDate.ForeColor = Color.FromArgb(15, 23, 42);
+            dtpToDate.Format = DateTimePickerFormat.Custom;
+            dtpToDate.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
+            dtpToDate.HoverState.FillColor = Color.FromArgb(248, 250, 252);
+            dtpToDate.HoverState.ForeColor = Color.FromArgb(15, 23, 42);
+            dtpToDate.Location = new Point(234, 57);
+            dtpToDate.MaxDate = new DateTime(9998, 12, 31, 0, 0, 0, 0);
+            dtpToDate.MinDate = new DateTime(1753, 1, 1, 0, 0, 0, 0);
+            dtpToDate.Name = "dtpToDate";
+            dtpToDate.Size = new Size(140, 38);
+            dtpToDate.TabIndex = 7;
+            dtpToDate.Value = new DateTime(2026, 1, 1, 0, 0, 0, 0);
+            dtpToDate.Visible = false;
+            // 
             // DirectoryFilterBarControl
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -160,6 +242,7 @@ namespace DVLD.WinForms.Shared.Controls
             Name = "DirectoryFilterBarControl";
             Size = new Size(971, 60);
             filterCard.ResumeLayout(false);
+            filterCard.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -170,5 +253,9 @@ namespace DVLD.WinForms.Shared.Controls
         private Guna.UI2.WinForms.Guna2ComboBox cmbFilter;
         private Guna.UI2.WinForms.Guna2Button lblCountBadge;
         private Guna.UI2.WinForms.Guna2Button btnPrimaryAction;
+        private Label lblFromDate;
+        private Guna.UI2.WinForms.Guna2DateTimePicker dtpFromDate;
+        private Label lblToDate;
+        private Guna.UI2.WinForms.Guna2DateTimePicker dtpToDate;
     }
 }

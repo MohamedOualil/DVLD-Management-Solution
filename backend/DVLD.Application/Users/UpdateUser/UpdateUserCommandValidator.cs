@@ -1,20 +1,18 @@
-using DVLD.Application.Abstractions;
+using DVLD.Application.Common.Validation;
 using DVLD.Domain.Common;
-using System;
+using FluentValidation;
 
 namespace DVLD.Application.Users.UpdateUser
 {
-    public sealed class UpdateUserCommandValidator : IValidate<UpdateUserCommand>
+    public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
     {
-        public Result Validate(UpdateUserCommand request)
+        public UpdateUserCommandValidator()
         {
-            if (request.UserId <= 0)
-                return Result.Failure(DomainErrors.erUser.InvalidId);
+            RuleFor(x => x.UserId)
+                .GreaterThan(0).WithError(DomainErrors.erUser.InvalidId);
 
-            if (!Enum.IsDefined(request.Role))
-                return Result.Failure(DomainErrors.erUser.RolesRequired);
-
-            return Result.Success();
+            RuleFor(x => x.Role)
+                .IsInEnum().WithError(DomainErrors.erUser.RolesRequired);
         }
     }
 }

@@ -1,21 +1,11 @@
+#nullable enable
 using DVLD.Contracts.Common;
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.LocalLicenseApplications;
-using DVLD.Contracts.Tests;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication;
-using DVLD.WinForms.Shared.Controls;
-using DVLD.WinForms.Features.Applications.Detail;
-using DVLD.WinForms.Features.Auth;
-using DVLD.WinForms.Shared.Enums;
+using DVLD.WinForms.Shared.Infrastructure;
 using System;
-using System.Collections.Generic;
-using System.Drawing.Printing;
-using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace DVLD.WinForms.Features.Applications
 {
@@ -23,65 +13,60 @@ namespace DVLD.WinForms.Features.Applications
     {
         private readonly IApiClient _apiClient = apiClient;
 
-        public async Task<ApiResponse<PagedList<GetAllLocalApplicationsResponse>>> GetAllLocalApplicationsAsync(int pageNumber, int pageSize, string searchTerm, int statusId)
+        public Task<ApiResponse<PagedList<GetAllLocalApplicationsResponse>>> GetAllLocalApplicationsAsync(
+            int pageNumber,
+            int pageSize,
+            string searchTerm,
+            int statusId,
+            CancellationToken cancellationToken = default)
         {
-            string endpoint = $"LocalDrivingLicenseApplication?pageNumber={pageNumber}&pageSize={pageSize}";
+            string endpoint = $"local-applications?pageNumber={pageNumber}&pageSize={pageSize}";
             if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                endpoint += $"&searchTerm={Uri.EscapeDataString(searchTerm)}";
-            }
+                endpoint += $"&searchTerm={Uri.EscapeDataString(searchTerm.Trim())}";
             if (statusId > 0)
-            {
                 endpoint += $"&statusId={statusId}";
-            }
-            return await _apiClient.GetAsync<PagedList<GetAllLocalApplicationsResponse>>(endpoint);
+
+            return _apiClient.GetAsync<PagedList<GetAllLocalApplicationsResponse>>(endpoint, cancellationToken);
         }
 
-        public async Task<ApiResponse<LocalApplicationResponse>> GetApplicationDetails(int localId)
-        {
-            string endpoint = $"LocalDrivingLicenseApplication/{localId}";
+        public Task<ApiResponse<LocalApplicationDetailScreenResponse>> GetDetailScreenAsync(
+            int localApplicationId,
+            CancellationToken cancellationToken = default)
+            => _apiClient.GetAsync<LocalApplicationDetailScreenResponse>($"local-applications/{localApplicationId}/details", cancellationToken);
 
-            return await _apiClient.GetAsync<LocalApplicationResponse>(endpoint);
-        }
+        public Task<ApiResponse<IssueDrivingLicenseScreenResponse>> GetIssueContextAsync(
+            int localApplicationId,
+            CancellationToken cancellationToken = default)
+            => _apiClient.GetAsync<IssueDrivingLicenseScreenResponse>($"local-applications/{localApplicationId}/issue-context", cancellationToken);
 
-        public async Task<ApiResponse<ApplicantSummaryRespond>> GetApplicantSummary(int personId, int applicationTypeId)
-        {
-            string endpoint = $"LocalDrivingLicenseApplication/{personId}/type/{applicationTypeId}";
+        public Task<ApiResponse<ApplicantSummaryRespond>> GetApplicantSummary(
+            int personId,
+            int applicationTypeId,
+            CancellationToken cancellationToken = default)
+            => _apiClient.GetAsync<ApplicantSummaryRespond>($"local-applications/applicant-summary?personId={personId}&applicationTypeId={applicationTypeId}", cancellationToken);
 
-            return await _apiClient.GetAsync<ApplicantSummaryRespond>(endpoint);
-        }
+        public async Task<ApiResponse> UpdateDrivingLicenseApplication(
+            int localApplicationId,
+            LicenseClassEnum licenseType,
+            CancellationToken cancellationToken = default)
+            => await _apiClient.PutAsync<object>(
+                $"local-applications/{localApplicationId}",
+                new UpdateLocalDrivingLicenseApplicationRequest { LicenseClass = licenseType },
+                cancellationToken);
 
-        public async Task<ApiResponse> UpdateDrivingLicenceApplication(int localApplicationId, LicenseClassEnum licenseType)
-        {
-            return await _apiClient.PutAsync<object>(
-                $"LocalDrivingLicenseApplication/{localApplicationId}",
-                new UpdateLocalDrivingLicenseApplicationRequest { LicenseClass = licenseType });
-        }
+        public async Task<ApiResponse> CancelApplication(
+            int applicationId,
+            CancellationToken cancellationToken = default)
+            => await _apiClient.PostAsync<object>($"applications/{applicationId}/cancel", cancellationToken: cancellationToken);
 
-        public async Task<ApiResponse> CancelApplication(int applicationId)
-        {
-            return await _apiClient.PostAsync<object>(
-                $"Application/{applicationId}/cancel",
-                null);
-        }
+        public Task<ApiResponse<int>> CreateApplication(
+            CreateLocalDrivingLicenseApplicationRequest request,
+            CancellationToken cancellationToken = default)
+            => _apiClient.PostAsync<int>("local-applications", request, cancellationToken);
 
-        public async Task<ApiResponse<int>> CreateApplication(CreateLocalDrivingLicenseApplicationRequest request)
-        {
-            string endpoint = "LocalDrivingLicenseApplication";
-
-            return await _apiClient.PostAsync<int>(endpoint, request);
-        }
-
-        public Task<ApiResponse> DeleteApplication(int localId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<ApiResponse<TestRoadmapResponse>> GetTestResultsRoadmap(int localId)
-        {
-            string endpoint = $"Test/{localId}";
-
-            return await _apiClient.GetAsync<TestRoadmapResponse>(endpoint);
-        }
+        public async Task<ApiResponse> DeleteApplication(
+            int localId,
+            CancellationToken cancellationToken = default)
+            => await _apiClient.DeleteAsync<object>($"local-applications/{localId}", cancellationToken);
     }
 }

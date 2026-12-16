@@ -121,8 +121,8 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
             contentLayout.Controls.Add(licenseLookup, 0, 0);
             contentLayout.Controls.Add(replaceCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -209,6 +209,10 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblNewLicensePill.BorderRadius = 13;
             lblNewLicensePill.BorderThickness = 1;
             lblNewLicensePill.CustomizableEdges = customizableEdges3;
+            lblNewLicensePill.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
+            lblNewLicensePill.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
+            lblNewLicensePill.DisabledState.ForeColor = Color.FromArgb(71, 85, 105);
+            lblNewLicensePill.Enabled = false;
             lblNewLicensePill.FillColor = Color.FromArgb(248, 250, 252);
             lblNewLicensePill.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
             lblNewLicensePill.ForeColor = Color.FromArgb(71, 85, 105);
@@ -275,7 +279,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             rbDamaged.Size = new Size(184, 42);
             rbDamaged.TabIndex = 0;
             rbDamaged.TabStop = true;
-            rbDamaged.Text = "Damaged ($5.00)";
+            rbDamaged.Text = "Damaged";
             rbDamaged.UseMnemonic = false;
             rbDamaged.UseVisualStyleBackColor = false;
             // 
@@ -307,7 +311,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             rbLost.Padding = new Padding(10, 0, 6, 0);
             rbLost.Size = new Size(187, 42);
             rbLost.TabIndex = 0;
-            rbLost.Text = "Lost ($10.00)";
+            rbLost.Text = "Lost";
             rbLost.UseMnemonic = false;
             rbLost.UseVisualStyleBackColor = false;
             // 
@@ -348,7 +352,7 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblReplacementFee.Name = "lblReplacementFee";
             lblReplacementFee.Size = new Size(160, 22);
             lblReplacementFee.TabIndex = 1;
-            lblReplacementFee.Text = "$5.00";
+            lblReplacementFee.Text = "—";
             lblReplacementFee.UseMnemonic = false;
             // 
             // appDateBox

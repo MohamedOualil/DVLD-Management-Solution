@@ -63,7 +63,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchPanel.Margin = new Padding(0);
             searchPanel.Name = "searchPanel";
             searchPanel.ShadowDecoration.CustomizableEdges = customizableEdges8;
-            searchPanel.Size = new Size(986, 122);
+            searchPanel.Size = new Size(986, 130);
             searchPanel.TabIndex = 0;
             // 
             // searchHeading
@@ -71,7 +71,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchHeading.BackColor = Color.Transparent;
             searchHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             searchHeading.ForeColor = Color.FromArgb(15, 23, 42);
-            searchHeading.Location = new Point(16, 10);
+            searchHeading.Location = new Point(16, 8);
             searchHeading.Name = "searchHeading";
             searchHeading.Size = new Size(250, 24);
             searchHeading.TabIndex = 0;
@@ -82,7 +82,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             // 
             searchHint.BackColor = Color.Transparent;
             searchHint.ForeColor = Color.FromArgb(100, 116, 139);
-            searchHint.Location = new Point(16, 35);
+            searchHint.Location = new Point(16, 31);
             searchHint.Name = "searchHint";
             searchHint.Size = new Size(700, 18);
             searchHint.TabIndex = 1;
@@ -94,7 +94,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchByCaption.BackColor = Color.Transparent;
             searchByCaption.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
             searchByCaption.ForeColor = Color.FromArgb(71, 85, 105);
-            searchByCaption.Location = new Point(16, 59);
+            searchByCaption.Location = new Point(16, 53);
             searchByCaption.Name = "searchByCaption";
             searchByCaption.Size = new Size(180, 16);
             searchByCaption.TabIndex = 2;
@@ -106,7 +106,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchCaption.BackColor = Color.Transparent;
             searchCaption.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
             searchCaption.ForeColor = Color.FromArgb(71, 85, 105);
-            searchCaption.Location = new Point(212, 59);
+            searchCaption.Location = new Point(212, 53);
             searchCaption.Name = "searchCaption";
             searchCaption.Size = new Size(530, 16);
             searchCaption.TabIndex = 3;
@@ -127,7 +127,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             cbSearchBy.Font = new Font("Segoe UI", 9F);
             cbSearchBy.ForeColor = Color.FromArgb(15, 23, 42);
             cbSearchBy.ItemHeight = 30;
-            cbSearchBy.Location = new Point(16, 80);
+            cbSearchBy.Location = new Point(16, 72);
             cbSearchBy.Name = "cbSearchBy";
             cbSearchBy.ShadowDecoration.CustomizableEdges = customizableEdges2;
             cbSearchBy.Size = new Size(180, 36);
@@ -148,7 +148,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             txtSearch.Font = new Font("Segoe UI", 9F);
             txtSearch.ForeColor = Color.FromArgb(15, 23, 42);
             txtSearch.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtSearch.Location = new Point(212, 80);
+            txtSearch.Location = new Point(212, 72);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtSearch.PlaceholderText = "Enter person ID or national number";
@@ -175,7 +175,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             SearchButton.ForeColor = Color.White;
             SearchButton.HoverState.BorderColor = Color.FromArgb(15, 118, 110);
             SearchButton.HoverState.FillColor = Color.FromArgb(15, 118, 110);
-            SearchButton.Location = new Point(842, 80);
+            SearchButton.Location = new Point(842, 72);
             SearchButton.Name = "SearchButton";
             SearchButton.ShadowDecoration.CustomizableEdges = customizableEdges6;
             SearchButton.Size = new Size(128, 36);
@@ -212,11 +212,11 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             applicantPanel.Controls.Add(statusBanner);
             applicantPanel.CustomizableEdges = customizableEdges11;
             applicantPanel.FillColor = Color.White;
-            applicantPanel.Location = new Point(0, 134);
+            applicantPanel.Location = new Point(0, 138);
             applicantPanel.Margin = new Padding(0);
             applicantPanel.Name = "applicantPanel";
             applicantPanel.ShadowDecoration.CustomizableEdges = customizableEdges12;
-            applicantPanel.Size = new Size(986, 313);
+            applicantPanel.Size = new Size(986, 309);
             applicantPanel.TabIndex = 1;
             // 
             // applicantHeading
@@ -247,6 +247,7 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             personDetailControl1.Name = "personDetailControl1";
             personDetailControl1.Size = new Size(520, 265);
             personDetailControl1.TabIndex = 0;
+            personDetailControl1.Visible = false;
             // 
             // selectionHintHeading
             // 

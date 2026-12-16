@@ -31,12 +31,14 @@ namespace DVLD.WinForms.Shared.Controls
             categoryHeading = new Label();
             categoryHint = new Label();
             categoryDivider = new Panel();
-            gbContainer = new Guna.UI2.WinForms.Guna2GroupBox();
+            gbContainer = new Panel();
             guna2RadioButton1 = new Guna.UI2.WinForms.Guna2RadioButton();
             guna2RadioButton2 = new Guna.UI2.WinForms.Guna2RadioButton();
             guna2RadioButton3 = new Guna.UI2.WinForms.Guna2RadioButton();
             guna2RadioButton4 = new Guna.UI2.WinForms.Guna2RadioButton();
             guna2RadioButton5 = new Guna.UI2.WinForms.Guna2RadioButton();
+            guna2RadioButton6 = new Guna.UI2.WinForms.Guna2RadioButton();
+            guna2RadioButton7 = new Guna.UI2.WinForms.Guna2RadioButton();
             categoryFooter = new Label();
             summaryPanel = new Guna.UI2.WinForms.Guna2Panel();
             lblSummaryTag = new Label();
@@ -145,21 +147,22 @@ namespace DVLD.WinForms.Shared.Controls
             // 
             // gbContainer
             // 
-            gbContainer.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            gbContainer.BorderThickness = 0;
+            gbContainer.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            gbContainer.AutoScroll = true;
+            gbContainer.BackColor = Color.White;
             gbContainer.Controls.Add(guna2RadioButton1);
             gbContainer.Controls.Add(guna2RadioButton2);
             gbContainer.Controls.Add(guna2RadioButton3);
             gbContainer.Controls.Add(guna2RadioButton4);
             gbContainer.Controls.Add(guna2RadioButton5);
-            gbContainer.CustomBorderThickness = new Padding(0);
-            gbContainer.FillColor = Color.White;
+            gbContainer.Controls.Add(guna2RadioButton6);
+            gbContainer.Controls.Add(guna2RadioButton7);
             gbContainer.Font = new Font("Segoe UI", 9F);
-            gbContainer.Location = new Point(18, 60);
+            gbContainer.Location = new Point(18, 58);
             gbContainer.Name = "gbContainer";
-            gbContainer.Size = new Size(605, 244);
+            gbContainer.Padding = new Padding(0, 0, 4, 4);
+            gbContainer.Size = new Size(605, 240);
             gbContainer.TabIndex = 4;
-            gbContainer.Text = "";
             // 
             // guna2RadioButton1
             // 
@@ -176,12 +179,12 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton1.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
             guna2RadioButton1.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             guna2RadioButton1.FlatStyle = FlatStyle.Flat;
-            guna2RadioButton1.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            guna2RadioButton1.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             guna2RadioButton1.ForeColor = Color.FromArgb(15, 23, 42);
             guna2RadioButton1.Location = new Point(0, 0);
             guna2RadioButton1.Name = "guna2RadioButton1";
-            guna2RadioButton1.Padding = new Padding(16, 0, 12, 0);
-            guna2RadioButton1.Size = new Size(605, 44);
+            guna2RadioButton1.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton1.Size = new Size(582, 38);
             guna2RadioButton1.TabIndex = 0;
             guna2RadioButton1.Tag = "1";
             guna2RadioButton1.Text = "      Class 1 · Small Motorcycle";
@@ -208,12 +211,12 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton2.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
             guna2RadioButton2.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             guna2RadioButton2.FlatStyle = FlatStyle.Flat;
-            guna2RadioButton2.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            guna2RadioButton2.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             guna2RadioButton2.ForeColor = Color.FromArgb(15, 23, 42);
-            guna2RadioButton2.Location = new Point(0, 50);
+            guna2RadioButton2.Location = new Point(0, 44);
             guna2RadioButton2.Name = "guna2RadioButton2";
-            guna2RadioButton2.Padding = new Padding(16, 0, 12, 0);
-            guna2RadioButton2.Size = new Size(605, 44);
+            guna2RadioButton2.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton2.Size = new Size(582, 38);
             guna2RadioButton2.TabIndex = 1;
             guna2RadioButton2.Tag = "2";
             guna2RadioButton2.Text = "      Class 2 · Large Motorcycle";
@@ -240,12 +243,12 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton3.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
             guna2RadioButton3.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             guna2RadioButton3.FlatStyle = FlatStyle.Flat;
-            guna2RadioButton3.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            guna2RadioButton3.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             guna2RadioButton3.ForeColor = Color.FromArgb(15, 23, 42);
-            guna2RadioButton3.Location = new Point(0, 100);
+            guna2RadioButton3.Location = new Point(0, 88);
             guna2RadioButton3.Name = "guna2RadioButton3";
-            guna2RadioButton3.Padding = new Padding(16, 0, 12, 0);
-            guna2RadioButton3.Size = new Size(605, 44);
+            guna2RadioButton3.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton3.Size = new Size(582, 38);
             guna2RadioButton3.TabIndex = 2;
             guna2RadioButton3.Tag = "3";
             guna2RadioButton3.Text = "      Class 3 · Ordinary Motor Vehicle";
@@ -272,12 +275,12 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton4.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
             guna2RadioButton4.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             guna2RadioButton4.FlatStyle = FlatStyle.Flat;
-            guna2RadioButton4.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            guna2RadioButton4.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             guna2RadioButton4.ForeColor = Color.FromArgb(15, 23, 42);
-            guna2RadioButton4.Location = new Point(0, 150);
+            guna2RadioButton4.Location = new Point(0, 132);
             guna2RadioButton4.Name = "guna2RadioButton4";
-            guna2RadioButton4.Padding = new Padding(16, 0, 12, 0);
-            guna2RadioButton4.Size = new Size(605, 44);
+            guna2RadioButton4.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton4.Size = new Size(582, 38);
             guna2RadioButton4.TabIndex = 3;
             guna2RadioButton4.Tag = "4";
             guna2RadioButton4.Text = "      Class 4 · Commercial Vehicle";
@@ -304,12 +307,12 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton5.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
             guna2RadioButton5.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
             guna2RadioButton5.FlatStyle = FlatStyle.Flat;
-            guna2RadioButton5.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            guna2RadioButton5.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
             guna2RadioButton5.ForeColor = Color.FromArgb(15, 23, 42);
-            guna2RadioButton5.Location = new Point(0, 200);
+            guna2RadioButton5.Location = new Point(0, 176);
             guna2RadioButton5.Name = "guna2RadioButton5";
-            guna2RadioButton5.Padding = new Padding(16, 0, 12, 0);
-            guna2RadioButton5.Size = new Size(605, 44);
+            guna2RadioButton5.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton5.Size = new Size(582, 38);
             guna2RadioButton5.TabIndex = 4;
             guna2RadioButton5.Tag = "5";
             guna2RadioButton5.Text = "      Class 5 · Agricultural / Equipment";
@@ -321,15 +324,79 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton5.UseMnemonic = false;
             guna2RadioButton5.CheckedChanged += LicenseRadioButton_CheckedChanged;
             // 
+            // guna2RadioButton6
+            // 
+            guna2RadioButton6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            guna2RadioButton6.Appearance = Appearance.Button;
+            guna2RadioButton6.BackColor = Color.FromArgb(248, 250, 252);
+            guna2RadioButton6.CheckedState.BorderColor = Color.FromArgb(13, 148, 136);
+            guna2RadioButton6.CheckedState.BorderThickness = 1;
+            guna2RadioButton6.CheckedState.FillColor = Color.FromArgb(13, 148, 136);
+            guna2RadioButton6.CheckedState.InnerColor = Color.White;
+            guna2RadioButton6.Cursor = Cursors.Hand;
+            guna2RadioButton6.FlatAppearance.BorderColor = Color.FromArgb(219, 229, 242);
+            guna2RadioButton6.FlatAppearance.BorderSize = 1;
+            guna2RadioButton6.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
+            guna2RadioButton6.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+            guna2RadioButton6.FlatStyle = FlatStyle.Flat;
+            guna2RadioButton6.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            guna2RadioButton6.ForeColor = Color.FromArgb(15, 23, 42);
+            guna2RadioButton6.Location = new Point(0, 220);
+            guna2RadioButton6.Name = "guna2RadioButton6";
+            guna2RadioButton6.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton6.Size = new Size(582, 38);
+            guna2RadioButton6.TabIndex = 5;
+            guna2RadioButton6.Tag = "6";
+            guna2RadioButton6.Text = "      Class 6 · Small & Medium Bus";
+            guna2RadioButton6.TextAlign = ContentAlignment.MiddleLeft;
+            guna2RadioButton6.UncheckedState.BorderColor = Color.FromArgb(148, 163, 184);
+            guna2RadioButton6.UncheckedState.BorderThickness = 2;
+            guna2RadioButton6.UncheckedState.FillColor = Color.White;
+            guna2RadioButton6.UncheckedState.InnerColor = Color.White;
+            guna2RadioButton6.UseMnemonic = false;
+            guna2RadioButton6.CheckedChanged += LicenseRadioButton_CheckedChanged;
+            // 
+            // guna2RadioButton7
+            // 
+            guna2RadioButton7.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            guna2RadioButton7.Appearance = Appearance.Button;
+            guna2RadioButton7.BackColor = Color.FromArgb(248, 250, 252);
+            guna2RadioButton7.CheckedState.BorderColor = Color.FromArgb(13, 148, 136);
+            guna2RadioButton7.CheckedState.BorderThickness = 1;
+            guna2RadioButton7.CheckedState.FillColor = Color.FromArgb(13, 148, 136);
+            guna2RadioButton7.CheckedState.InnerColor = Color.White;
+            guna2RadioButton7.Cursor = Cursors.Hand;
+            guna2RadioButton7.FlatAppearance.BorderColor = Color.FromArgb(219, 229, 242);
+            guna2RadioButton7.FlatAppearance.BorderSize = 1;
+            guna2RadioButton7.FlatAppearance.CheckedBackColor = Color.FromArgb(240, 253, 250);
+            guna2RadioButton7.FlatAppearance.MouseOverBackColor = Color.FromArgb(241, 245, 249);
+            guna2RadioButton7.FlatStyle = FlatStyle.Flat;
+            guna2RadioButton7.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            guna2RadioButton7.ForeColor = Color.FromArgb(15, 23, 42);
+            guna2RadioButton7.Location = new Point(0, 264);
+            guna2RadioButton7.Name = "guna2RadioButton7";
+            guna2RadioButton7.Padding = new Padding(14, 0, 12, 0);
+            guna2RadioButton7.Size = new Size(582, 38);
+            guna2RadioButton7.TabIndex = 6;
+            guna2RadioButton7.Tag = "7";
+            guna2RadioButton7.Text = "      Class 7 · Truck & Heavy Vehicle";
+            guna2RadioButton7.TextAlign = ContentAlignment.MiddleLeft;
+            guna2RadioButton7.UncheckedState.BorderColor = Color.FromArgb(148, 163, 184);
+            guna2RadioButton7.UncheckedState.BorderThickness = 2;
+            guna2RadioButton7.UncheckedState.FillColor = Color.White;
+            guna2RadioButton7.UncheckedState.InnerColor = Color.White;
+            guna2RadioButton7.UseMnemonic = false;
+            guna2RadioButton7.CheckedChanged += LicenseRadioButton_CheckedChanged;
+            // 
             // categoryFooter
             // 
             categoryFooter.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             categoryFooter.BackColor = Color.Transparent;
             categoryFooter.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
             categoryFooter.ForeColor = Color.FromArgb(13, 148, 136);
-            categoryFooter.Location = new Point(18, 311);
+            categoryFooter.Location = new Point(18, 309);
             categoryFooter.Name = "categoryFooter";
-            categoryFooter.Size = new Size(605, 18);
+            categoryFooter.Size = new Size(605, 20);
             categoryFooter.TabIndex = 5;
             categoryFooter.Text = "Select a class to enable Confirm & Save.";
             categoryFooter.UseMnemonic = false;
@@ -537,7 +604,7 @@ namespace DVLD.WinForms.Shared.Controls
             // 
             // summaryHintBox
             // 
-            summaryHintBox.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            summaryHintBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             summaryHintBox.BackColor = Color.Transparent;
             summaryHintBox.BorderColor = Color.FromArgb(153, 246, 228);
             summaryHintBox.BorderRadius = 8;
@@ -545,10 +612,10 @@ namespace DVLD.WinForms.Shared.Controls
             summaryHintBox.Controls.Add(lblSummaryHint);
             summaryHintBox.CustomizableEdges = customizableEdges9;
             summaryHintBox.FillColor = Color.FromArgb(240, 253, 250);
-            summaryHintBox.Location = new Point(18, 246);
+            summaryHintBox.Location = new Point(18, 242);
             summaryHintBox.Name = "summaryHintBox";
             summaryHintBox.ShadowDecoration.CustomizableEdges = customizableEdges10;
-            summaryHintBox.Size = new Size(312, 74);
+            summaryHintBox.Size = new Size(312, 78);
             summaryHintBox.TabIndex = 9;
             // 
             // lblSummaryHint
@@ -598,12 +665,14 @@ namespace DVLD.WinForms.Shared.Controls
         private Label categoryHeading;
         private Label categoryHint;
         private Panel categoryDivider;
-        private Guna.UI2.WinForms.Guna2GroupBox gbContainer;
+        private Panel gbContainer;
         private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton1;
         private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton2;
         private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton3;
         private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton4;
         private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton5;
+        private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton6;
+        private Guna.UI2.WinForms.Guna2RadioButton guna2RadioButton7;
         private Label categoryFooter;
         private Guna.UI2.WinForms.Guna2Panel summaryPanel;
         private Label lblSummaryTag;

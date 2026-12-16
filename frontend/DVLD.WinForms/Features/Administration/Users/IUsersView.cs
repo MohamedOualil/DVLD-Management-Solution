@@ -1,28 +1,23 @@
 #nullable enable
 using DVLD.Contracts.Users;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using DVLD.WinForms.Shared.Controls;
 using System;
-using System.Collections.Generic;
 
 namespace DVLD.WinForms.Features.Administration.Users
 {
-    public interface IUsersView
+    public interface IUsersView : ILoadablePagedListView<UsersListResponse>
     {
-        event EventHandler? LoadRequested;
-        event EventHandler<int>? PageRequested;
-        event EventHandler? SearchOrFilterChanged;
         event EventHandler? AddUserRequested;
         event EventHandler<int>? ViewPersonRequested;
         event EventHandler<int>? EditUserRequested;
         event EventHandler<int>? ChangePasswordRequested;
 
-        string SearchTerm { get; }
-        int StatusFilterIndex { get; }
+        int SelectedFilterIndex { get; }
 
         void SetAdminAccessState(bool isAdmin, string title, string description, HeaderBadgeTone tone);
-        void DisplayUsers(IEnumerable<UsersListResponse> users);
-        void DisplayPagination(int pageNumber, int totalPages, int totalCount);
-        void SetLoading(bool isLoading);
-        void DisplayMessage(string message);
+        void ShowSuccess(string message);
+        void NotifyPasswordUpdatedAndReturnToSignIn();
     }
 }

@@ -1,5 +1,6 @@
 #nullable enable
 using DVLD.Contracts.LocalLicenseApplications;
+using DVLD.WinForms.Shared.Helpers;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -12,7 +13,7 @@ namespace DVLD.WinForms.Shared.Controls
     public partial class ApplicantBannerControl : UserControl
     {
         private int _personId;
-        private string _imagePath = string.Empty;
+        private byte[]? _photo;
 
         public event EventHandler<int>? ViewPersonRequested;
 
@@ -92,21 +93,13 @@ namespace DVLD.WinForms.Shared.Controls
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ImagePath
+        public byte[]? Photo
         {
-            get => _imagePath;
+            get => _photo;
             set
             {
-                _imagePath = value ?? string.Empty;
-                if (!string.IsNullOrWhiteSpace(value) && File.Exists(value))
-                {
-                    pbPhoto.ImageLocation = value;
-                }
-                else
-                {
-                    pbPhoto.ImageLocation = null;
-                    pbPhoto.Image = Properties.Resources.DefaultAvatar;
-                }
+                _photo = value;
+                PersonPhotoHelper.LoadFromBytes(pbPhoto, value);
             }
         }
 
@@ -122,6 +115,32 @@ namespace DVLD.WinForms.Shared.Controls
             }
         }
 
+        public void Bind(LocalApplicationBannerDto application)
+        {
+            ArgumentNullException.ThrowIfNull(application);
+
+            PersonId = application.PersonId;
+            FullName = application.FullName;
+            NationalNo = application.NationalNo;
+            DateOfBirthText = FormatBirthSummary(application.DateOfBirth, application.Age);
+            LocalApplicationId = application.LocalId > 0 ? application.LocalId.ToString() : "—";
+            LicenseClassName = application.LicenseClassName;
+            Photo = application.PersonPhoto;
+        }
+
+        public void Bind(IssueDrivingLicenseScreenResponse application)
+        {
+            ArgumentNullException.ThrowIfNull(application);
+
+            PersonId = application.PersonId;
+            FullName = application.FullName;
+            NationalNo = application.NationalNo;
+            DateOfBirthText = FormatBirthSummary(application.DateOfBirth, application.Age);
+            LocalApplicationId = application.LocalId > 0 ? application.LocalId.ToString() : "—";
+            LicenseClassName = application.LicenseClassName;
+            Photo = application.PersonPhoto;
+        }
+
         public void Bind(LocalApplicationResponse application)
         {
             ArgumentNullException.ThrowIfNull(application);
@@ -132,7 +151,7 @@ namespace DVLD.WinForms.Shared.Controls
             DateOfBirthText = FormatBirthSummary(application.DateOfBirth, application.Age);
             LocalApplicationId = application.LocalId > 0 ? application.LocalId.ToString() : "—";
             LicenseClassName = application.LicenseClassName;
-            ImagePath = application.PersonImagePath ?? string.Empty;
+            Photo = application.PersonPhoto;
         }
 
         public void Bind(ApplicantSummaryRespond applicant, int? localApplicationId = null, string? licenseClassName = null)
@@ -145,7 +164,7 @@ namespace DVLD.WinForms.Shared.Controls
             DateOfBirthText = FormatBirthSummary(applicant.DateOfBirth, applicant.Age);
             LocalApplicationId = localApplicationId is > 0 ? localApplicationId.Value.ToString() : "Pending";
             LicenseClassName = string.IsNullOrWhiteSpace(licenseClassName) ? "Select below" : licenseClassName;
-            ImagePath = applicant.ImagePath ?? string.Empty;
+            Photo = applicant.Photo;
         }
 
         public void Reset()
@@ -156,7 +175,7 @@ namespace DVLD.WinForms.Shared.Controls
             DateOfBirthText = "—";
             LocalApplicationId = string.Empty;
             LicenseClassName = "—";
-            ImagePath = string.Empty;
+            Photo = null;
         }
 
         private static string FormatBirthSummary(DateTime dateOfBirth, int age)

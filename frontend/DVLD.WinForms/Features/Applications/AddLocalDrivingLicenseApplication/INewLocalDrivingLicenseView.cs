@@ -1,22 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using DVLD.Contracts.LocalLicenseApplications;
+using System;
 
 namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
 {
     public interface INewLocalDrivingLicenseView
     {
-        bool IsEnableNextStepButton { set; }
-        void DisplayMessage(string message);
-        bool MessageLabel { set; }
-        void ShowChildView(object childView);
-        event EventHandler? OnNextStepRequsted;
-        event EventHandler? OnGoBackRequested;
-        void UpdateButtonsForState(enButtonStatus buttonState);
+        bool IsNextStepEnabled { set; }
+        string SelectedLicenseClassName { get; }
+        void ShowError(string message);
+        void ClearErrors();
+        void ShowPersonSelector(object personSelectorView);
+        void ShowApplicantInfo(ApplicantSummaryRespond applicant, string createdBy);
+        event EventHandler? NextStepRequested;
+        event EventHandler? GoBackRequested;
+        event EventHandler<int>? LicenseClassSelected;
+        void UpdateStepState(ApplicationWizardStep stepState);
 
-        void SetBusy(bool busy);
-        void ShowCreatedApplication(int localApplicationId);
+        void SetLoading(bool isLoading);
+        void ShowCreatedApplication(
+            int localApplicationId,
+            string applicantName,
+            string nationalNo,
+            string licenseClassName,
+            decimal applicationFee,
+            string createdBy);
     }
 }

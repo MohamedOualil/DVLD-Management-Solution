@@ -124,8 +124,8 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
             contentLayout.Controls.Add(licenseLookup, 0, 0);
             contentLayout.Controls.Add(permitCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -209,6 +209,10 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblPermitIdPill.BorderRadius = 13;
             lblPermitIdPill.BorderThickness = 1;
             lblPermitIdPill.CustomizableEdges = customizableEdges3;
+            lblPermitIdPill.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
+            lblPermitIdPill.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
+            lblPermitIdPill.DisabledState.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPermitIdPill.Enabled = false;
             lblPermitIdPill.FillColor = Color.FromArgb(248, 250, 252);
             lblPermitIdPill.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
             lblPermitIdPill.ForeColor = Color.FromArgb(71, 85, 105);
@@ -438,7 +442,7 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblApplicationFee.Name = "lblApplicationFee";
             lblApplicationFee.Size = new Size(64, 25);
             lblApplicationFee.TabIndex = 1;
-            lblApplicationFee.Text = "$50.00";
+            lblApplicationFee.Text = "—";
             lblApplicationFee.UseMnemonic = false;
             // 
             // lblCreatedByInline

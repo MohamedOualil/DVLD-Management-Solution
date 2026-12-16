@@ -92,7 +92,9 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             pnlStageBar.Name = "pnlStageBar";
             pnlStageBar.Size = new Size(955, 58);
             pnlStageBar.TabIndex = 0;
-            pnlStageBar.WrapContents = false;
+            pnlStageBar.AutoSize = true;
+            pnlStageBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            pnlStageBar.WrapContents = true;
 
             // 
             // btnStageAll

@@ -1,21 +1,22 @@
 #nullable enable
 using DVLD.Contracts.Persons;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using System;
-using System.Collections.Generic;
 
 namespace DVLD.WinForms.Features.Persons.ManagePeople
 {
-    public interface IPeopleView
+    public interface IPeopleView : ILoadablePagedListView<GetAllPersonResponse>
     {
-        event EventHandler? LoadRequested;
-        event EventHandler<int>? PageRequested;
         event EventHandler? AddPersonRequested;
         event EventHandler<int>? ViewPersonRequested;
         event EventHandler<int>? EditPersonRequested;
+        event EventHandler<int>? DeletePersonRequested;
 
-        void DisplayPeople(IEnumerable<GetAllPersonResponse> people);
-        void DisplayPagination(int pageNumber, int totalPages, int totalCount);
-        void SetLoading(bool isLoading);
-        void DisplayMessage(string message);
+        int SelectedFilterIndex { get; }
+
+        void SetCanDelete(bool canDelete);
+        bool ConfirmDelete(int personId);
+        void ShowSuccess(string message);
     }
 }

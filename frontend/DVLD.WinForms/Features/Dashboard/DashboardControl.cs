@@ -1,5 +1,6 @@
 using DVLD.Contracts.LocalLicenseApplications;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,28 +11,12 @@ namespace DVLD.WinForms.Features.Dashboard
 {
     public partial class DashboardControl : UserControl, IDashboardView
     {
-        public event EventHandler? OnViewLoaded;
-        public event EventHandler? OnViewAllApplicationsClicked;
-        public event EventHandler<int>? OnOpenApplicationDetailsRequested;
-
-        private static readonly Color Ink = Color.FromArgb(15, 23, 42);
-        private static readonly Color SecondaryInk = Color.FromArgb(100, 116, 139);
-        private static readonly Color BodyInk = Color.FromArgb(51, 65, 85);
-        private static readonly Color RowHover = Color.FromArgb(248, 250, 252);
-
-        private static readonly (Color Back, Color Fore)[] AvatarPalette =
-        {
-            (Color.FromArgb(204, 251, 241), Color.FromArgb(15, 118, 110)),
-            (Color.FromArgb(220, 252, 231), Color.FromArgb(21, 128, 61)),
-            (Color.FromArgb(243, 232, 255), Color.FromArgb(126, 34, 206)),
-            (Color.FromArgb(255, 237, 213), Color.FromArgb(194, 65, 12)),
-            (Color.FromArgb(252, 231, 243), Color.FromArgb(190, 24, 93)),
-            (Color.FromArgb(204, 251, 241), Color.FromArgb(15, 118, 110)),
-        };
+        public event EventHandler? LoadRequested;
+        public event EventHandler? ViewAllApplicationsRequested;
+        public event EventHandler<int>? OpenApplicationDetailsRequested;
 
         private readonly Font _avatarFont = new Font("Segoe UI Semibold", 8F);
         private readonly Font _nameFont = new Font("Segoe UI Semibold", 9F);
-        private readonly Font _badgeFont = new Font("Segoe UI Semibold", 8F);
         private readonly Font _progressFont = new Font("Segoe UI Semibold", 8.75F);
 
         public DashboardControl()
@@ -85,30 +70,29 @@ namespace DVLD.WinForms.Features.Dashboard
         private void ConfigureGridFormatting()
         {
             colLocalId.DefaultCellStyle.Format = "\\#0";
-            colLocalId.DefaultCellStyle.ForeColor = SecondaryInk;
+            colLocalId.DefaultCellStyle.ForeColor = UITheme.MutedInk;
 
             colApplicationDate.DefaultCellStyle.Format = "MMM dd, yyyy";
-            colApplicationDate.DefaultCellStyle.ForeColor = SecondaryInk;
+            colApplicationDate.DefaultCellStyle.ForeColor = UITheme.MutedInk;
 
             dgvRecentApps.CellPainting += DgvRecentApps_CellPainting;
-            dgvRecentApps.CellMouseEnter += DgvRecentApps_CellMouseEnter;
-            dgvRecentApps.CellMouseLeave += DgvRecentApps_CellMouseLeave;
+            DataGridViewUIHelper.AttachSmoothRowHover(dgvRecentApps, UITheme.RowHoverSubtle, Color.White);
+            pnlRecentGridWrap.SizeChanged += (_, _) => CenterEmptyLabel();
             Disposed += (_, _) =>
             {
                 _avatarFont.Dispose();
                 _nameFont.Dispose();
-                _badgeFont.Dispose();
                 _progressFont.Dispose();
             };
         }
 
         private void DashboardControl_Load(object? sender, EventArgs e)
         {
-            OnViewLoaded?.Invoke(this, EventArgs.Empty);
+            LoadRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void btnViewAllApps_Click(object? sender, EventArgs e)
-            => OnViewAllApplicationsClicked?.Invoke(this, EventArgs.Empty);
+            => ViewAllApplicationsRequested?.Invoke(this, EventArgs.Empty);
 
         private void dgvRecentApps_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
@@ -118,7 +102,7 @@ namespace DVLD.WinForms.Features.Dashboard
             var value = dgvRecentApps.Rows[e.RowIndex].Cells["colLocalId"].Value;
             if (value != null && int.TryParse(value.ToString(), out int localId) && localId > 0)
             {
-                OnOpenApplicationDetailsRequested?.Invoke(this, localId);
+                OpenApplicationDetailsRequested?.Invoke(this, localId);
             }
         }
 
@@ -158,39 +142,49 @@ namespace DVLD.WinForms.Features.Dashboard
 
         public void DisplayRecentApplications(IEnumerable<GetAllLocalApplicationsResponse> applications)
         {
-            dgvRecentApps.Rows.Clear();
+            dgvRecentApps.SuspendLayout();
+            try
+            {
+                dgvRecentApps.Rows.Clear();
 
-            foreach (var app in applications)
-            {
-                int rowIndex = dgvRecentApps.Rows.Add();
-                var row = dgvRecentApps.Rows[rowIndex];
-                row.Cells["colLocalId"].Value = app.LocalApplicationId;
-                row.Cells["colFullName"].Value = app.FullName;
-                row.Cells["colDrivingClass"].Value = app.DrivingClass;
-                row.Cells["colApplicationDate"].Value = app.ApplicationDate;
-                row.Cells["colStatus"].Value = app.StatusName;
-                row.Cells["colPassedTest"].Value = $"{app.PassedTest}/3";
-                row.Cells["colPassedTestId"].Value = app.PassedTest;
-            }
+                foreach (var app in applications)
+                {
+                    int rowIndex = dgvRecentApps.Rows.Add();
+                    var row = dgvRecentApps.Rows[rowIndex];
+                    row.Cells["colLocalId"].Value = app.LocalApplicationId;
+                    row.Cells["colFullName"].Value = app.FullName;
+                    row.Cells["colDrivingClass"].Value = app.DrivingClass;
+                    row.Cells["colApplicationDate"].Value = app.ApplicationDate;
+                    row.Cells["colStatus"].Value = app.StatusName;
+                    row.Cells["colPassedTest"].Value = $"{app.PassedTest}/3";
+                    row.Cells["colPassedTestId"].Value = app.PassedTest;
+                }
 
-            if (dgvRecentApps.Rows.Count == 0)
-            {
-                lblRecentEmpty.Text = "No recent applications found.";
-                lblRecentEmpty.Visible = true;
-                CenterEmptyLabel();
+                if (dgvRecentApps.Rows.Count == 0)
+                {
+                    lblRecentEmpty.Text = "No recent applications found.";
+                    lblRecentEmpty.ForeColor = UITheme.MutedInk;
+                    lblRecentEmpty.Visible = true;
+                    CenterEmptyLabel();
+                }
+                else
+                {
+                    lblRecentEmpty.Visible = false;
+                    dgvRecentApps.ClearSelection();
+                }
             }
-            else
+            finally
             {
-                lblRecentEmpty.Visible = false;
-                dgvRecentApps.ClearSelection();
+                dgvRecentApps.ResumeLayout();
             }
         }
 
-        public void SetLoadingState(bool isLoading)
+        public void SetLoading(bool isLoading)
         {
             if (isLoading && dgvRecentApps.Rows.Count == 0)
             {
                 lblRecentEmpty.Text = "Loading recent applications...";
+                lblRecentEmpty.ForeColor = UITheme.MutedInk;
                 lblRecentEmpty.Visible = true;
                 CenterEmptyLabel();
             }
@@ -200,6 +194,18 @@ namespace DVLD.WinForms.Features.Dashboard
             }
         }
 
+        public void ShowError(string message)
+        {
+            lblRecentEmpty.Text = string.IsNullOrWhiteSpace(message)
+                ? "Unable to load recent applications."
+                : message;
+            lblRecentEmpty.ForeColor = UITheme.DangerText;
+            lblRecentEmpty.Visible = true;
+            CenterEmptyLabel();
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, lblRecentEmpty.Text);
+        }
+
         private void CenterEmptyLabel()
         {
             lblRecentEmpty.Location = new Point(
@@ -207,21 +213,7 @@ namespace DVLD.WinForms.Features.Dashboard
                 Math.Max(0, (pnlRecentGridWrap.ClientSize.Height - lblRecentEmpty.Height) / 2));
         }
 
-        // --- Grid Hover & Custom Cell Painting ---
-
-        private void DgvRecentApps_CellMouseEnter(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0 || e.RowIndex >= dgvRecentApps.Rows.Count) return;
-            dgvRecentApps.Rows[e.RowIndex].DefaultCellStyle.BackColor = RowHover;
-            dgvRecentApps.Cursor = Cursors.Hand;
-        }
-
-        private void DgvRecentApps_CellMouseLeave(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0 || e.RowIndex >= dgvRecentApps.Rows.Count) return;
-            dgvRecentApps.Rows[e.RowIndex].DefaultCellStyle.BackColor = Color.White;
-            dgvRecentApps.Cursor = Cursors.Default;
-        }
+        // --- Custom Cell Painting ---
 
         private void DgvRecentApps_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
         {
@@ -229,7 +221,13 @@ namespace DVLD.WinForms.Features.Dashboard
                 return;
 
             string column = dgvRecentApps.Columns[e.ColumnIndex].Name;
-            if (column != "colFullName" && column != "colStatus" && column != "colPassedTest")
+            if (column == "colStatus")
+            {
+                DataGridViewUIHelper.DrawStatusBadge(e);
+                return;
+            }
+
+            if (column != "colFullName" && column != "colPassedTest")
                 return;
 
             e.Handled = true;
@@ -237,88 +235,48 @@ namespace DVLD.WinForms.Features.Dashboard
             e.Paint(e.ClipBounds, DataGridViewPaintParts.Border);
 
             var state = e.Graphics.Save();
-            e.Graphics.SetClip(e.CellBounds, CombineMode.Intersect);
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
-            int x = e.CellBounds.X + 10;
-            int middle = e.CellBounds.Y + e.CellBounds.Height / 2;
-            string text = e.Value.ToString() ?? string.Empty;
-
-            if (column == "colFullName")
+            try
             {
-                PaintApplicantCell(e.Graphics, e.CellBounds, x, middle, text);
-            }
-            else if (column == "colStatus")
-            {
-                PaintStatusPill(e.Graphics, e.CellBounds, x, middle, text);
-            }
-            else if (column == "colPassedTest")
-            {
-                int.TryParse(dgvRecentApps.Rows[e.RowIndex].Cells["colPassedTestId"].Value?.ToString(), out int passed);
-                Color badgeColor = passed >= 3 ? Color.FromArgb(21, 128, 61) : BodyInk;
-                TextRenderer.DrawText(e.Graphics, text, _progressFont,
-                    new Rectangle(x, e.CellBounds.Y, Math.Max(0, e.CellBounds.Width - 14), e.CellBounds.Height),
-                    badgeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            }
+                e.Graphics.SetClip(e.CellBounds, CombineMode.Intersect);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            e.Graphics.Restore(state);
+                int x = e.CellBounds.X + 10;
+                int middle = e.CellBounds.Y + e.CellBounds.Height / 2;
+                string text = e.Value.ToString() ?? string.Empty;
+
+                if (column == "colFullName")
+                {
+                    PaintApplicantCell(e.Graphics, e.CellBounds, x, middle, text);
+                }
+                else
+                {
+                    int.TryParse(dgvRecentApps.Rows[e.RowIndex].Cells["colPassedTestId"].Value?.ToString(), out int passed);
+                    Color badgeColor = passed >= 3 ? UITheme.SuccessText : UITheme.BodyInk;
+                    TextRenderer.DrawText(e.Graphics, text, _progressFont,
+                        new Rectangle(x, e.CellBounds.Y, Math.Max(0, e.CellBounds.Width - 14), e.CellBounds.Height),
+                        badgeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                }
+            }
+            finally
+            {
+                e.Graphics.Restore(state);
+            }
         }
 
         private void PaintApplicantCell(Graphics g, Rectangle cell, int x, int middle, string name)
         {
             const int size = 28;
-            var (back, fore) = AvatarPalette[Math.Abs(name.GetHashCode()) % AvatarPalette.Length];
+            var (back, fore) = UITheme.AvatarPalette[(uint)name.GetHashCode() % (uint)UITheme.AvatarPalette.Length];
             var circle = new Rectangle(x, middle - size / 2, size, size);
 
-            using (var brush = new SolidBrush(back))
-                g.FillEllipse(brush, circle);
+            g.FillEllipse(DataGridViewUIHelper.GetCachedBrush(back), circle);
 
-            TextRenderer.DrawText(g, Initials(name), _avatarFont, circle, fore,
+            TextRenderer.DrawText(g, DataGridViewUIHelper.ExtractInitials(name), _avatarFont, circle, fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             var textBounds = new Rectangle(circle.Right + 8, cell.Y, Math.Max(0, cell.Right - circle.Right - 12), cell.Height);
-            TextRenderer.DrawText(g, name, _nameFont, textBounds, Ink,
+            TextRenderer.DrawText(g, name, _nameFont, textBounds, UITheme.HeadingInk,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-
-        private void PaintStatusPill(Graphics g, Rectangle cell, int x, int middle, string text)
-        {
-            var (back, fore) = UITheme.ResolveStatusPillColors(text);
-
-            int width = Math.Min(cell.Width - 14, TextRenderer.MeasureText(text, _badgeFont).Width + 26);
-            if (width <= 20) return;
-
-            var pill = new Rectangle(x, middle - 11, width, 22);
-            using (var path = RoundedRect(pill, 11))
-            using (var brush = new SolidBrush(back))
-                g.FillPath(brush, path);
-
-            using (var dot = new SolidBrush(fore))
-                g.FillEllipse(dot, pill.X + 8, middle - 3, 6, 6);
-
-            TextRenderer.DrawText(g, text, _badgeFont,
-                new Rectangle(pill.X + 18, pill.Y, pill.Width - 20, pill.Height), fore,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-
-        private static string Initials(string name)
-        {
-            var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 0) return "?";
-            if (parts.Length == 1) return parts[0][..1].ToUpperInvariant();
-            return (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
-        }
-
-        private static GraphicsPath RoundedRect(Rectangle bounds, int radius)
-        {
-            int d = radius * 2;
-            var path = new GraphicsPath();
-            path.AddArc(bounds.Left, bounds.Top, d, d, 180, 90);
-            path.AddArc(bounds.Right - d, bounds.Top, d, d, 270, 90);
-            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
-            path.AddArc(bounds.Left, bounds.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
         }
     }
 }

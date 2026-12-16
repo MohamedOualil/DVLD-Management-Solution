@@ -29,63 +29,210 @@ namespace DVLD.WinForms.Features.Auth
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges18 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges19 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges4 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges3 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
-            guna2Elipse1 = new Guna.UI2.WinForms.Guna2Elipse(components);
-            guna2ShadowForm1 = new Guna.UI2.WinForms.Guna2ShadowForm(components);
-            pictureBox1 = new PictureBox();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges6 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges7 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges8 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges10 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges11 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges12 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges13 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges14 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges2 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges15 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges16 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges17 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
+            formElipse = new Guna.UI2.WinForms.Guna2Elipse(components);
+            formShadow = new Guna.UI2.WinForms.Guna2ShadowForm(components);
+            formDrag = new Guna.UI2.WinForms.Guna2DragControl(components);
+            pnlCard = new Guna.UI2.WinForms.Guna2Panel();
+            pnlTopAccent = new Panel();
+            btnMinimize = new Guna.UI2.WinForms.Guna2ControlBox();
+            btnClose = new Guna.UI2.WinForms.Guna2ControlBox();
+            pnlLogoBadge = new Guna.UI2.WinForms.Guna2Panel();
+            picBrandLogo = new PictureBox();
+            lblTitle = new Label();
+            lblSubtitle = new Label();
+            lblUsername = new Label();
             txtUsername = new Guna.UI2.WinForms.Guna2TextBox();
+            lblPassword = new Label();
             txtPassword = new Guna.UI2.WinForms.Guna2TextBox();
-            RemebermeSwitch = new Guna.UI2.WinForms.Guna2ToggleSwitch();
-            label1 = new Label();
+            swRememberMe = new Guna.UI2.WinForms.Guna2ToggleSwitch();
+            lblRememberMe = new Label();
             btnLogin = new Guna.UI2.WinForms.Guna2Button();
-            label2 = new Label();
-            guna2AnimateWindow1 = new Guna.UI2.WinForms.Guna2AnimateWindow(components);
-            guna2DragControl1 = new Guna.UI2.WinForms.Guna2DragControl(components);
-            guna2ControlBox1 = new Guna.UI2.WinForms.Guna2ControlBox();
-            guna2ControlBox2 = new Guna.UI2.WinForms.Guna2ControlBox();
+            pnlErrorBanner = new Guna.UI2.WinForms.Guna2Panel();
             lblErrorMessage = new Label();
-            loader = new Guna.UI2.WinForms.Guna2WinProgressIndicator();
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            prgLoading = new Guna.UI2.WinForms.Guna2WinProgressIndicator();
+            lblFooterHint = new Label();
+            headerDrag = new Guna.UI2.WinForms.Guna2DragControl(components);
+            pnlCard.SuspendLayout();
+            pnlLogoBadge.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picBrandLogo).BeginInit();
+            pnlErrorBanner.SuspendLayout();
             SuspendLayout();
             // 
-            // guna2Elipse1
+            // formElipse
             // 
-            guna2Elipse1.BorderRadius = 16;
-            guna2Elipse1.TargetControl = this;
+            formElipse.BorderRadius = 14;
+            formElipse.TargetControl = this;
             // 
-            // guna2ShadowForm1
+            // formShadow
             // 
-            guna2ShadowForm1.TargetForm = this;
+            formShadow.TargetForm = this;
             // 
-            // pictureBox1
+            // formDrag
             // 
-            pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(1, 15);
-            pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(411, 407);
-            pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
-            pictureBox1.TabIndex = 0;
-            pictureBox1.TabStop = false;
+            formDrag.DockIndicatorTransparencyValue = 0.6D;
+            formDrag.TargetControl = pnlCard;
+            formDrag.TransparentWhileDrag = false;
+            // 
+            // pnlCard
+            // 
+            pnlCard.BackColor = Color.White;
+            pnlCard.BorderColor = Color.FromArgb(203, 213, 225);
+            pnlCard.BorderRadius = 14;
+            pnlCard.BorderThickness = 1;
+            pnlCard.Controls.Add(pnlTopAccent);
+            pnlCard.Controls.Add(btnMinimize);
+            pnlCard.Controls.Add(btnClose);
+            pnlCard.Controls.Add(pnlLogoBadge);
+            pnlCard.Controls.Add(lblTitle);
+            pnlCard.Controls.Add(lblSubtitle);
+            pnlCard.Controls.Add(lblUsername);
+            pnlCard.Controls.Add(txtUsername);
+            pnlCard.Controls.Add(lblPassword);
+            pnlCard.Controls.Add(txtPassword);
+            pnlCard.Controls.Add(swRememberMe);
+            pnlCard.Controls.Add(lblRememberMe);
+            pnlCard.Controls.Add(btnLogin);
+            pnlCard.Controls.Add(pnlErrorBanner);
+            pnlCard.Controls.Add(prgLoading);
+            pnlCard.Controls.Add(lblFooterHint);
+            pnlCard.CustomizableEdges = customizableEdges18;
+            pnlCard.Dock = DockStyle.Fill;
+            pnlCard.FillColor = Color.White;
+            pnlCard.Location = new Point(0, 0);
+            pnlCard.Name = "pnlCard";
+            pnlCard.ShadowDecoration.CustomizableEdges = customizableEdges19;
+            pnlCard.Size = new Size(420, 520);
+            pnlCard.TabIndex = 0;
+            // 
+            // pnlTopAccent
+            // 
+            pnlTopAccent.BackColor = Color.FromArgb(13, 148, 136);
+            pnlTopAccent.Location = new Point(1, 1);
+            pnlTopAccent.Name = "pnlTopAccent";
+            pnlTopAccent.Size = new Size(418, 4);
+            pnlTopAccent.TabIndex = 0;
+            // 
+            // btnMinimize
+            // 
+            btnMinimize.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnMinimize.BorderRadius = 8;
+            btnMinimize.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.MinimizeBox;
+            btnMinimize.CustomizableEdges = customizableEdges3;
+            btnMinimize.FillColor = Color.Transparent;
+            btnMinimize.HoverState.FillColor = Color.FromArgb(241, 245, 249);
+            btnMinimize.HoverState.IconColor = Color.FromArgb(51, 65, 85);
+            btnMinimize.IconColor = Color.FromArgb(100, 116, 139);
+            btnMinimize.Location = new Point(344, 12);
+            btnMinimize.Name = "btnMinimize";
+            btnMinimize.ShadowDecoration.CustomizableEdges = customizableEdges4;
+            btnMinimize.Size = new Size(32, 32);
+            btnMinimize.TabIndex = 4;
+            // 
+            // btnClose
+            // 
+            btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnClose.BorderRadius = 8;
+            btnClose.CustomizableEdges = customizableEdges5;
+            btnClose.FillColor = Color.Transparent;
+            btnClose.HoverState.FillColor = Color.FromArgb(220, 38, 38);
+            btnClose.HoverState.IconColor = Color.White;
+            btnClose.IconColor = Color.FromArgb(100, 116, 139);
+            btnClose.Location = new Point(378, 12);
+            btnClose.Name = "btnClose";
+            btnClose.ShadowDecoration.CustomizableEdges = customizableEdges6;
+            btnClose.Size = new Size(32, 32);
+            btnClose.TabIndex = 5;
+            // 
+            // pnlLogoBadge
+            // 
+            pnlLogoBadge.BackColor = Color.Transparent;
+            pnlLogoBadge.BorderColor = Color.FromArgb(153, 246, 228);
+            pnlLogoBadge.BorderRadius = 12;
+            pnlLogoBadge.BorderThickness = 1;
+            pnlLogoBadge.Controls.Add(picBrandLogo);
+            pnlLogoBadge.CustomizableEdges = customizableEdges7;
+            pnlLogoBadge.FillColor = Color.FromArgb(240, 253, 250);
+            pnlLogoBadge.Location = new Point(186, 44);
+            pnlLogoBadge.Name = "pnlLogoBadge";
+            pnlLogoBadge.ShadowDecoration.CustomizableEdges = customizableEdges8;
+            pnlLogoBadge.Size = new Size(48, 48);
+            pnlLogoBadge.TabIndex = 6;
+            // 
+            // picBrandLogo
+            // 
+            picBrandLogo.BackColor = Color.Transparent;
+            picBrandLogo.Image = Properties.Resources.icons8_steering_wheel_48;
+            picBrandLogo.Location = new Point(10, 10);
+            picBrandLogo.Name = "picBrandLogo";
+            picBrandLogo.Size = new Size(28, 28);
+            picBrandLogo.SizeMode = PictureBoxSizeMode.Zoom;
+            picBrandLogo.TabIndex = 0;
+            picBrandLogo.TabStop = false;
+            // 
+            // lblTitle
+            // 
+            lblTitle.BackColor = Color.Transparent;
+            lblTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.FromArgb(15, 23, 42);
+            lblTitle.Location = new Point(36, 102);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(348, 28);
+            lblTitle.TabIndex = 7;
+            lblTitle.Text = "DVLD Sign In";
+            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            lblTitle.UseMnemonic = false;
+            // 
+            // lblSubtitle
+            // 
+            lblSubtitle.BackColor = Color.Transparent;
+            lblSubtitle.Font = new Font("Segoe UI", 9.25F);
+            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
+            lblSubtitle.Location = new Point(36, 131);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(348, 20);
+            lblSubtitle.TabIndex = 8;
+            lblSubtitle.Text = "Enter your operator credentials to continue";
+            lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
+            lblSubtitle.UseMnemonic = false;
+            // 
+            // lblUsername
+            // 
+            lblUsername.AutoSize = true;
+            lblUsername.BackColor = Color.Transparent;
+            lblUsername.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
+            lblUsername.ForeColor = Color.FromArgb(71, 85, 105);
+            lblUsername.Location = new Point(36, 172);
+            lblUsername.Name = "lblUsername";
+            lblUsername.Size = new Size(60, 15);
+            lblUsername.TabIndex = 9;
+            lblUsername.Text = "Username";
+            lblUsername.UseMnemonic = false;
             // 
             // txtUsername
             // 
-            txtUsername.BorderColor = Color.FromArgb(220, 230, 238);
-            txtUsername.BorderRadius = 8;
-            txtUsername.BorderThickness = 1;
-            txtUsername.CustomizableEdges = customizableEdges12;
+            txtUsername.BorderColor = Color.FromArgb(226, 232, 240);
+            txtUsername.BorderRadius = 10;
+            txtUsername.CustomizableEdges = customizableEdges9;
             txtUsername.DefaultText = "";
             txtUsername.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
             txtUsername.DisabledState.FillColor = Color.FromArgb(241, 245, 249);
@@ -96,23 +243,36 @@ namespace DVLD.WinForms.Features.Auth
             txtUsername.FocusedState.FillColor = Color.White;
             txtUsername.Font = new Font("Segoe UI", 9.5F);
             txtUsername.ForeColor = Color.FromArgb(15, 23, 42);
-            txtUsername.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtUsername.IconLeft = (Image)resources.GetObject("txtUsername.IconLeft");
-            txtUsername.Location = new Point(468, 128);
+            txtUsername.HoverState.BorderColor = Color.FromArgb(148, 163, 184);
+            txtUsername.IconLeft = Properties.Resources.icons8_users_32;
+            txtUsername.IconLeftSize = new Size(16, 16);
+            txtUsername.Location = new Point(36, 192);
             txtUsername.Name = "txtUsername";
             txtUsername.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
-            txtUsername.PlaceholderText = "Username";
+            txtUsername.PlaceholderText = "Enter your username";
             txtUsername.SelectedText = "";
-            txtUsername.ShadowDecoration.CustomizableEdges = customizableEdges13;
-            txtUsername.Size = new Size(268, 40);
+            txtUsername.ShadowDecoration.CustomizableEdges = customizableEdges10;
+            txtUsername.Size = new Size(348, 42);
             txtUsername.TabIndex = 0;
+            // 
+            // lblPassword
+            // 
+            lblPassword.AutoSize = true;
+            lblPassword.BackColor = Color.Transparent;
+            lblPassword.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
+            lblPassword.ForeColor = Color.FromArgb(71, 85, 105);
+            lblPassword.Location = new Point(36, 254);
+            lblPassword.Name = "lblPassword";
+            lblPassword.Size = new Size(57, 15);
+            lblPassword.TabIndex = 10;
+            lblPassword.Text = "Password";
+            lblPassword.UseMnemonic = false;
             // 
             // txtPassword
             // 
-            txtPassword.BorderColor = Color.FromArgb(220, 230, 238);
-            txtPassword.BorderRadius = 8;
-            txtPassword.BorderThickness = 1;
-            txtPassword.CustomizableEdges = customizableEdges10;
+            txtPassword.BorderColor = Color.FromArgb(226, 232, 240);
+            txtPassword.BorderRadius = 10;
+            txtPassword.CustomizableEdges = customizableEdges11;
             txtPassword.DefaultText = "";
             txtPassword.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
             txtPassword.DisabledState.FillColor = Color.FromArgb(241, 245, 249);
@@ -123,148 +283,136 @@ namespace DVLD.WinForms.Features.Auth
             txtPassword.FocusedState.FillColor = Color.White;
             txtPassword.Font = new Font("Segoe UI", 9.5F);
             txtPassword.ForeColor = Color.FromArgb(15, 23, 42);
-            txtPassword.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtPassword.IconLeft = (Image)resources.GetObject("txtPassword.IconLeft");
-            txtPassword.Location = new Point(468, 184);
+            txtPassword.HoverState.BorderColor = Color.FromArgb(148, 163, 184);
+            txtPassword.IconLeft = Properties.Resources.icons8_lock_32;
+            txtPassword.IconLeftSize = new Size(16, 16);
+            txtPassword.IconRight = Properties.Resources.icons8_view_30;
+            txtPassword.IconRightCursor = Cursors.Hand;
+            txtPassword.IconRightSize = new Size(16, 16);
+            txtPassword.Location = new Point(36, 274);
             txtPassword.Name = "txtPassword";
             txtPassword.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
-            txtPassword.PlaceholderText = "Password";
+            txtPassword.PlaceholderText = "Enter your password";
             txtPassword.SelectedText = "";
-            txtPassword.ShadowDecoration.CustomizableEdges = customizableEdges11;
-            txtPassword.Size = new Size(268, 40);
+            txtPassword.ShadowDecoration.CustomizableEdges = customizableEdges12;
+            txtPassword.Size = new Size(348, 42);
             txtPassword.TabIndex = 1;
             txtPassword.UseSystemPasswordChar = true;
             // 
-            // RemebermeSwitch
+            // swRememberMe
             // 
-            RemebermeSwitch.CheckedState.BorderColor = Color.FromArgb(13, 148, 136);
-            RemebermeSwitch.CheckedState.FillColor = Color.FromArgb(13, 148, 136);
-            RemebermeSwitch.CheckedState.InnerBorderColor = Color.White;
-            RemebermeSwitch.CheckedState.InnerColor = Color.White;
-            RemebermeSwitch.CustomizableEdges = customizableEdges8;
-            RemebermeSwitch.Location = new Point(468, 240);
-            RemebermeSwitch.Name = "RemebermeSwitch";
-            RemebermeSwitch.ShadowDecoration.CustomizableEdges = customizableEdges9;
-            RemebermeSwitch.Size = new Size(35, 20);
-            RemebermeSwitch.TabIndex = 2;
-            RemebermeSwitch.UncheckedState.BorderColor = Color.FromArgb(220, 230, 238);
-            RemebermeSwitch.UncheckedState.FillColor = Color.FromArgb(220, 230, 238);
-            RemebermeSwitch.UncheckedState.InnerBorderColor = Color.White;
-            RemebermeSwitch.UncheckedState.InnerColor = Color.White;
+            swRememberMe.CheckedState.BorderColor = Color.FromArgb(13, 148, 136);
+            swRememberMe.CheckedState.FillColor = Color.FromArgb(13, 148, 136);
+            swRememberMe.CheckedState.InnerBorderColor = Color.White;
+            swRememberMe.CheckedState.InnerColor = Color.White;
+            swRememberMe.Cursor = Cursors.Hand;
+            swRememberMe.CustomizableEdges = customizableEdges13;
+            swRememberMe.Location = new Point(36, 336);
+            swRememberMe.Name = "swRememberMe";
+            swRememberMe.ShadowDecoration.CustomizableEdges = customizableEdges14;
+            swRememberMe.Size = new Size(34, 18);
+            swRememberMe.TabIndex = 2;
+            swRememberMe.UncheckedState.BorderColor = Color.FromArgb(203, 213, 225);
+            swRememberMe.UncheckedState.FillColor = Color.FromArgb(203, 213, 225);
+            swRememberMe.UncheckedState.InnerBorderColor = Color.White;
+            swRememberMe.UncheckedState.InnerColor = Color.White;
             // 
-            // label1
+            // lblRememberMe
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.ForeColor = Color.FromArgb(71, 85, 105);
-            label1.Location = new Point(512, 241);
-            label1.Name = "label1";
-            label1.Size = new Size(89, 15);
-            label1.TabIndex = 4;
-            label1.Text = "Remember me";
-            label1.UseMnemonic = false;
+            lblRememberMe.AutoSize = true;
+            lblRememberMe.BackColor = Color.Transparent;
+            lblRememberMe.Cursor = Cursors.Hand;
+            lblRememberMe.Font = new Font("Segoe UI", 9F);
+            lblRememberMe.ForeColor = Color.FromArgb(71, 85, 105);
+            lblRememberMe.Location = new Point(78, 337);
+            lblRememberMe.Name = "lblRememberMe";
+            lblRememberMe.Size = new Size(88, 15);
+            lblRememberMe.TabIndex = 11;
+            lblRememberMe.Text = "Remember me ";
+            lblRememberMe.UseMnemonic = false;
             // 
             // btnLogin
             // 
-            btnLogin.Animated = true;
-            btnLogin.BorderColor = Color.FromArgb(13, 148, 136);
-            btnLogin.BorderRadius = 8;
-            btnLogin.BorderThickness = 1;
+            btnLogin.BorderRadius = 10;
             btnLogin.Cursor = Cursors.Hand;
             btnLogin.CustomizableEdges = customizableEdges1;
-            btnLogin.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
-            btnLogin.DisabledState.FillColor = Color.FromArgb(226, 232, 240);
-            btnLogin.DisabledState.ForeColor = Color.FromArgb(148, 163, 184);
+            btnLogin.DisabledState.BorderColor = Color.FromArgb(94, 179, 170);
+            btnLogin.DisabledState.CustomBorderColor = Color.FromArgb(94, 179, 170);
+            btnLogin.DisabledState.FillColor = Color.FromArgb(94, 179, 170);
+            btnLogin.DisabledState.ForeColor = Color.White;
             btnLogin.FillColor = Color.FromArgb(13, 148, 136);
-            btnLogin.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnLogin.Font = new Font("Segoe UI Semibold", 10.5F, FontStyle.Bold);
             btnLogin.ForeColor = Color.White;
-            btnLogin.HoverState.BorderColor = Color.FromArgb(15, 118, 110);
             btnLogin.HoverState.FillColor = Color.FromArgb(15, 118, 110);
-            btnLogin.Location = new Point(468, 286);
+            btnLogin.Location = new Point(36, 372);
             btnLogin.Name = "btnLogin";
             btnLogin.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            btnLogin.Size = new Size(268, 42);
+            btnLogin.Size = new Size(348, 44);
             btnLogin.TabIndex = 3;
             btnLogin.Text = "Sign In";
             btnLogin.Click += btnLogin_Click;
             // 
-            // label2
+            // pnlErrorBanner
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label2.ForeColor = Color.FromArgb(15, 23, 42);
-            label2.Location = new Point(468, 66);
-            label2.Name = "label2";
-            label2.Size = new Size(156, 30);
-            label2.TabIndex = 4;
-            label2.Text = "Sign in to DVLD";
-            label2.UseMnemonic = false;
-            // 
-            // guna2AnimateWindow1
-            // 
-            guna2AnimateWindow1.TargetForm = this;
-            // 
-            // guna2DragControl1
-            // 
-            guna2DragControl1.DockIndicatorTransparencyValue = 0.6D;
-            guna2DragControl1.TargetControl = this;
-            guna2DragControl1.UseTransparentDrag = true;
-            // 
-            // guna2ControlBox1
-            // 
-            guna2ControlBox1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            guna2ControlBox1.BorderRadius = 6;
-            guna2ControlBox1.CustomizableEdges = customizableEdges6;
-            guna2ControlBox1.FillColor = Color.Transparent;
-            guna2ControlBox1.HoverState.FillColor = Color.FromArgb(254, 226, 226);
-            guna2ControlBox1.HoverState.IconColor = Color.FromArgb(220, 38, 38);
-            guna2ControlBox1.IconColor = Color.FromArgb(100, 116, 139);
-            guna2ControlBox1.Location = new Point(738, 10);
-            guna2ControlBox1.Name = "guna2ControlBox1";
-            guna2ControlBox1.ShadowDecoration.CustomizableEdges = customizableEdges7;
-            guna2ControlBox1.Size = new Size(28, 28);
-            guna2ControlBox1.TabIndex = 0;
-            // 
-            // guna2ControlBox2
-            // 
-            guna2ControlBox2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            guna2ControlBox2.BorderRadius = 6;
-            guna2ControlBox2.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.MinimizeBox;
-            guna2ControlBox2.CustomizableEdges = customizableEdges4;
-            guna2ControlBox2.FillColor = Color.Transparent;
-            guna2ControlBox2.HoverState.FillColor = Color.FromArgb(241, 245, 249);
-            guna2ControlBox2.IconColor = Color.FromArgb(100, 116, 139);
-            guna2ControlBox2.Location = new Point(706, 10);
-            guna2ControlBox2.Name = "guna2ControlBox2";
-            guna2ControlBox2.ShadowDecoration.CustomizableEdges = customizableEdges5;
-            guna2ControlBox2.Size = new Size(28, 28);
-            guna2ControlBox2.TabIndex = 0;
+            pnlErrorBanner.BackColor = Color.Transparent;
+            pnlErrorBanner.BorderColor = Color.FromArgb(254, 202, 202);
+            pnlErrorBanner.BorderRadius = 8;
+            pnlErrorBanner.BorderThickness = 1;
+            pnlErrorBanner.Controls.Add(lblErrorMessage);
+            pnlErrorBanner.CustomizableEdges = customizableEdges15;
+            pnlErrorBanner.FillColor = Color.FromArgb(254, 242, 242);
+            pnlErrorBanner.Location = new Point(36, 426);
+            pnlErrorBanner.Name = "pnlErrorBanner";
+            pnlErrorBanner.ShadowDecoration.CustomizableEdges = customizableEdges16;
+            pnlErrorBanner.Size = new Size(348, 38);
+            pnlErrorBanner.TabIndex = 12;
+            pnlErrorBanner.Visible = false;
             // 
             // lblErrorMessage
             // 
             lblErrorMessage.AutoEllipsis = true;
-            lblErrorMessage.BackColor = Color.FromArgb(254, 226, 226);
-            lblErrorMessage.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblErrorMessage.BackColor = Color.Transparent;
+            lblErrorMessage.Dock = DockStyle.Fill;
+            lblErrorMessage.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
             lblErrorMessage.ForeColor = Color.FromArgb(185, 28, 28);
-            lblErrorMessage.Location = new Point(468, 342);
+            lblErrorMessage.Location = new Point(0, 0);
             lblErrorMessage.Name = "lblErrorMessage";
-            lblErrorMessage.Padding = new Padding(10, 4, 10, 4);
-            lblErrorMessage.Size = new Size(268, 38);
-            lblErrorMessage.TabIndex = 6;
-            lblErrorMessage.Text = "";
+            lblErrorMessage.Padding = new Padding(12, 0, 12, 0);
+            lblErrorMessage.Size = new Size(348, 38);
+            lblErrorMessage.TabIndex = 0;
             lblErrorMessage.TextAlign = ContentAlignment.MiddleLeft;
             lblErrorMessage.UseMnemonic = false;
-            lblErrorMessage.Visible = false;
             // 
-            // loader
+            // prgLoading
             // 
-            loader.AutoStart = true;
-            loader.Location = new Point(361, 151);
-            loader.Name = "loader";
-            loader.ShadowDecoration.CustomizableEdges = customizableEdges3;
-            loader.Size = new Size(90, 90);
-            loader.TabIndex = 7;
-            loader.Visible = false;
+            prgLoading.BackColor = Color.White;
+            prgLoading.CircleSize = 0.25F;
+            prgLoading.Location = new Point(196, 431);
+            prgLoading.Name = "prgLoading";
+            prgLoading.ProgressColor = Color.FromArgb(13, 148, 136);
+            prgLoading.ShadowDecoration.CustomizableEdges = customizableEdges17;
+            prgLoading.Size = new Size(28, 28);
+            prgLoading.TabIndex = 13;
+            prgLoading.Visible = false;
+            // 
+            // lblFooterHint
+            // 
+            lblFooterHint.BackColor = Color.Transparent;
+            lblFooterHint.Font = new Font("Segoe UI", 8.25F);
+            lblFooterHint.ForeColor = Color.FromArgb(148, 163, 184);
+            lblFooterHint.Location = new Point(36, 486);
+            lblFooterHint.Name = "lblFooterHint";
+            lblFooterHint.Size = new Size(348, 18);
+            lblFooterHint.TabIndex = 14;
+            lblFooterHint.Text = "Enter to sign in  ·  Esc to close  ·  v2.0";
+            lblFooterHint.TextAlign = ContentAlignment.MiddleCenter;
+            lblFooterHint.UseMnemonic = false;
+            // 
+            // headerDrag
+            // 
+            headerDrag.DockIndicatorTransparencyValue = 0.6D;
+            headerDrag.TargetControl = pnlTopAccent;
+            headerDrag.TransparentWhileDrag = false;
             // 
             // LoginForm
             // 
@@ -272,45 +420,48 @@ namespace DVLD.WinForms.Features.Auth
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
-            ClientSize = new Size(779, 444);
-            Controls.Add(loader);
-            Controls.Add(lblErrorMessage);
-            Controls.Add(guna2ControlBox2);
-            Controls.Add(guna2ControlBox1);
-            Controls.Add(btnLogin);
-            Controls.Add(label2);
-            Controls.Add(label1);
-            Controls.Add(RemebermeSwitch);
-            Controls.Add(txtPassword);
-            Controls.Add(txtUsername);
-            Controls.Add(pictureBox1);
+            ClientSize = new Size(420, 520);
+            Controls.Add(pnlCard);
             FormBorderStyle = FormBorderStyle.None;
             Icon = (Icon)resources.GetObject("$this.Icon");
-            MinimumSize = new Size(779, 444);
+            KeyPreview = true;
+            MaximumSize = new Size(420, 520);
+            MinimumSize = new Size(420, 520);
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "DVLD Login";
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            pnlCard.ResumeLayout(false);
+            pnlCard.PerformLayout();
+            pnlLogoBadge.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)picBrandLogo).EndInit();
+            pnlErrorBanner.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
 
-        private Guna.UI2.WinForms.Guna2Elipse guna2Elipse1;
-        private Guna.UI2.WinForms.Guna2ShadowForm guna2ShadowForm1;
+        private Guna.UI2.WinForms.Guna2Elipse formElipse;
+        private Guna.UI2.WinForms.Guna2ShadowForm formShadow;
+        private Guna.UI2.WinForms.Guna2DragControl formDrag;
+        private Guna.UI2.WinForms.Guna2DragControl headerDrag;
+        private Guna.UI2.WinForms.Guna2Panel pnlCard;
+        private System.Windows.Forms.Panel pnlTopAccent;
+        private Guna.UI2.WinForms.Guna2ControlBox btnMinimize;
+        private Guna.UI2.WinForms.Guna2ControlBox btnClose;
+        private Guna.UI2.WinForms.Guna2Panel pnlLogoBadge;
+        private System.Windows.Forms.PictureBox picBrandLogo;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblSubtitle;
+        private System.Windows.Forms.Label lblUsername;
         private Guna.UI2.WinForms.Guna2TextBox txtUsername;
-        private PictureBox pictureBox1;
+        private System.Windows.Forms.Label lblPassword;
         private Guna.UI2.WinForms.Guna2TextBox txtPassword;
-        private Label label1;
-        private Guna.UI2.WinForms.Guna2ToggleSwitch RemebermeSwitch;
+        private Guna.UI2.WinForms.Guna2ToggleSwitch swRememberMe;
+        private System.Windows.Forms.Label lblRememberMe;
         private Guna.UI2.WinForms.Guna2Button btnLogin;
-        private Label label2;
-        private Guna.UI2.WinForms.Guna2ControlBox guna2ControlBox1;
-        private Guna.UI2.WinForms.Guna2AnimateWindow guna2AnimateWindow1;
-        private Guna.UI2.WinForms.Guna2DragControl guna2DragControl1;
-        private Guna.UI2.WinForms.Guna2ControlBox guna2ControlBox2;
-        private Label lblErrorMessage;
-        private Guna.UI2.WinForms.Guna2WinProgressIndicator loader;
+        private Guna.UI2.WinForms.Guna2Panel pnlErrorBanner;
+        private System.Windows.Forms.Label lblErrorMessage;
+        private Guna.UI2.WinForms.Guna2WinProgressIndicator prgLoading;
+        private System.Windows.Forms.Label lblFooterHint;
     }
 }

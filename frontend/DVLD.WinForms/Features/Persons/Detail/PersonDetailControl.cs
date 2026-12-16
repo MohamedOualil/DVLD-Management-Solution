@@ -1,106 +1,71 @@
 #nullable enable
-using DVLD.Contracts.Enums;
 using DVLD.Contracts.Persons;
-using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Helpers;
 using System;
-using System.ComponentModel;
-using System.IO;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Persons.Detail
 {
-    public partial class PersonDetailControl : UserControl, IPersonDetailView
+    public partial class PersonDetailControl : UserControl
     {
         private static readonly Image MaleGenderBitmap = Properties.Resources.MaleIcon;
         private static readonly Image FemaleGenderBitmap = Properties.Resources.FemaleIcon;
+        private static readonly Image CalendarIconBitmap = Properties.Resources.icons8_date_16;
+        private readonly ToolTip _toolTip = new();
 
         public PersonDetailControl()
         {
             InitializeComponent();
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string FullName { set => lblFullName.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string DateofBirth { set => lblDateOfBirth.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string NationlNo { set => lblNationalNo.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Gender
-        {
-            set
+            pbPhoto.Image = PersonPhotoHelper.DefaultAvatar;
+            pictureBox4.Image = CalendarIconBitmap;
+            Disposed += (_, _) =>
             {
-                string display = string.IsNullOrWhiteSpace(value) ? "—" : value;
-                lblGender.Text = display;
-
-                if (display.Equals("Male", StringComparison.OrdinalIgnoreCase))
-                    GenderIcon.Image = MaleGenderBitmap;
-                else if (display.Equals("Female", StringComparison.OrdinalIgnoreCase))
-                    GenderIcon.Image = FemaleGenderBitmap;
-                else
-                    GenderIcon.Image = null;
-            }
+                PersonPhotoHelper.Clear(pbPhoto, fallbackImage: null);
+                _toolTip.Dispose();
+            };
         }
 
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Phone { set => lblPhone.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Email { set => lblEmail.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string Address { set => lblAddress.Text = string.IsNullOrWhiteSpace(value) ? "—" : value; }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string PersonId
-        {
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                {
-                    lblPersonId.Text = "—";
-                    return;
-                }
-
-                string trimmed = value.Trim();
-                lblPersonId.Text = trimmed.StartsWith('#') ? trimmed : $"#{trimmed}";
-            }
-        }
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string ImagePath
-        {
-            set
-            {
-                if (!string.IsNullOrWhiteSpace(value) && File.Exists(value))
-                {
-                    pbPhoto.ImageLocation = value;
-                }
-                else
-                {
-                    pbPhoto.ImageLocation = null;
-                    pbPhoto.Image = Properties.Resources.DefaultAvatar;
-                }
-            }
-        }
+        public void ClearPhoto() => PersonPhotoHelper.Clear(pbPhoto);
 
         public void PersonInitialized(PersonResponse personDto)
         {
             ArgumentNullException.ThrowIfNull(personDto);
 
-            NationlNo = personDto.NationalNo;
-            DateofBirth = personDto.DateOfBirth.ToString("dd MMM yyyy");
-            PersonId = personDto.PersonId.ToString();
-            FullName = personDto.GetFullName();
-            Address = personDto.GetFullAddress();
-            Email = personDto.Email ?? "—";
-            Phone = personDto.Phone;
-            ImagePath = personDto.ImagePath ?? string.Empty;
-            Gender = ((DVLD.Contracts.Enums.Gender)personDto.Gender).ToString();
+            lblPersonId.Text = personDto.PersonId > 0 ? $"#{personDto.PersonId}" : "—";
+            SetTextWithTooltip(lblNationalNo, personDto.NationalNo);
+            lblDateOfBirth.Text = personDto.DateOfBirth == default
+                ? "—"
+                : personDto.DateOfBirth.ToString("dd MMM yyyy");
+            SetTextWithTooltip(lblFullName, personDto.GetFullName());
+            SetTextWithTooltip(lblAddress, personDto.GetFullAddress());
+            SetTextWithTooltip(lblEmail, personDto.Email);
+            lblPhone.Text = string.IsNullOrWhiteSpace(personDto.Phone) ? "—" : personDto.Phone;
+
+            PersonPhotoHelper.LoadFromBytes(pbPhoto, personDto.Photo);
+            ApplyGender((byte)personDto.Gender);
+        }
+
+        private void SetTextWithTooltip(Label label, string? value)
+        {
+            string text = string.IsNullOrWhiteSpace(value) ? "—" : value;
+            label.Text = text;
+            _toolTip.SetToolTip(label, text == "—" ? null : text);
+        }
+
+        private void ApplyGender(byte genderValue)
+        {
+            string display = Enum.IsDefined(typeof(DVLD.Contracts.Enums.Gender), genderValue)
+                ? ((DVLD.Contracts.Enums.Gender)genderValue).ToString()
+                : "—";
+            lblGender.Text = display;
+
+            GenderIcon.Image = display switch
+            {
+                "Male" => MaleGenderBitmap,
+                "Female" => FemaleGenderBitmap,
+                _ => null
+            };
         }
     }
 }

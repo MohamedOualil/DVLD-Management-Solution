@@ -114,8 +114,8 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             // contentLayout
             // 
             contentLayout.ColumnCount = 2;
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 540F));
-            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
             contentLayout.Controls.Add(licenseLookup, 0, 0);
             contentLayout.Controls.Add(detainReleaseCard, 1, 0);
             contentLayout.Dock = DockStyle.Fill;
@@ -140,6 +140,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             // 
             // detainReleaseCard
             // 
+            detainReleaseCard.AutoScroll = true;
             detainReleaseCard.BackColor = Color.Transparent;
             detainReleaseCard.BorderColor = Color.FromArgb(220, 230, 238);
             detainReleaseCard.BorderRadius = 12;
@@ -201,6 +202,10 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblModePill.BorderRadius = 13;
             lblModePill.BorderThickness = 1;
             lblModePill.CustomizableEdges = customizableEdges3;
+            lblModePill.DisabledState.BorderColor = Color.FromArgb(226, 232, 240);
+            lblModePill.DisabledState.FillColor = Color.FromArgb(248, 250, 252);
+            lblModePill.DisabledState.ForeColor = Color.FromArgb(71, 85, 105);
+            lblModePill.Enabled = false;
             lblModePill.FillColor = Color.FromArgb(248, 250, 252);
             lblModePill.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
             lblModePill.ForeColor = Color.FromArgb(71, 85, 105);
@@ -304,7 +309,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblReleaseFee.Name = "lblReleaseFee";
             lblReleaseFee.Size = new Size(163, 22);
             lblReleaseFee.TabIndex = 1;
-            lblReleaseFee.Text = "$15.00";
+            lblReleaseFee.Text = "—";
             lblReleaseFee.UseMnemonic = false;
             // 
             // lblFineCaption
@@ -317,7 +322,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblFineCaption.Name = "lblFineCaption";
             lblFineCaption.Size = new Size(121, 13);
             lblFineCaption.TabIndex = 6;
-            lblFineCaption.Text = "DETENTION FINE (USD)";
+            lblFineCaption.Text = "DETENTION FINE (USD) *";
             lblFineCaption.UseMnemonic = false;
             // 
             // txtFineAmount
@@ -339,13 +344,13 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             txtFineAmount.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
             txtFineAmount.ForeColor = Color.FromArgb(15, 23, 42);
             txtFineAmount.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtFineAmount.Location = new Point(18, 143);
+            txtFineAmount.Location = new Point(18, 141);
             txtFineAmount.Name = "txtFineAmount";
             txtFineAmount.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtFineAmount.PlaceholderText = "Enter fine amount (e.g., 150.00)...";
             txtFineAmount.SelectedText = "";
             txtFineAmount.ShadowDecoration.CustomizableEdges = customizableEdges6;
-            txtFineAmount.Size = new Size(381, 38);
+            txtFineAmount.Size = new Size(381, 36);
             txtFineAmount.TabIndex = 7;
             txtFineAmount.TextOffset = new Point(8, 0);
             // 
@@ -355,7 +360,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblCreatedByCaption.BackColor = Color.Transparent;
             lblCreatedByCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
             lblCreatedByCaption.ForeColor = Color.FromArgb(148, 163, 184);
-            lblCreatedByCaption.Location = new Point(18, 190);
+            lblCreatedByCaption.Location = new Point(18, 200);
             lblCreatedByCaption.Name = "lblCreatedByCaption";
             lblCreatedByCaption.Size = new Size(63, 12);
             lblCreatedByCaption.TabIndex = 8;
@@ -366,7 +371,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblCreatedBy.BackColor = Color.Transparent;
             lblCreatedBy.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
             lblCreatedBy.ForeColor = Color.FromArgb(51, 65, 85);
-            lblCreatedBy.Location = new Point(18, 205);
+            lblCreatedBy.Location = new Point(18, 215);
             lblCreatedBy.Name = "lblCreatedBy";
             lblCreatedBy.Size = new Size(381, 18);
             lblCreatedBy.TabIndex = 9;
@@ -380,7 +385,7 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblNotesCaption.BackColor = Color.Transparent;
             lblNotesCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblNotesCaption.ForeColor = Color.FromArgb(51, 65, 85);
-            lblNotesCaption.Location = new Point(18, 232);
+            lblNotesCaption.Location = new Point(18, 240);
             lblNotesCaption.Name = "lblNotesCaption";
             lblNotesCaption.Size = new Size(160, 13);
             lblNotesCaption.TabIndex = 10;
@@ -403,14 +408,14 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             txtReasonNotes.Font = new Font("Segoe UI", 9F);
             txtReasonNotes.ForeColor = Color.FromArgb(15, 23, 42);
             txtReasonNotes.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtReasonNotes.Location = new Point(18, 250);
+            txtReasonNotes.Location = new Point(18, 258);
             txtReasonNotes.Multiline = true;
             txtReasonNotes.Name = "txtReasonNotes";
             txtReasonNotes.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtReasonNotes.PlaceholderText = "Reason for detention or release officer remarks...";
             txtReasonNotes.SelectedText = "";
             txtReasonNotes.ShadowDecoration.CustomizableEdges = customizableEdges8;
-            txtReasonNotes.Size = new Size(381, 72);
+            txtReasonNotes.Size = new Size(381, 64);
             txtReasonNotes.TabIndex = 11;
             // 
             // pageActionFooter

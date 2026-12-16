@@ -134,13 +134,13 @@ namespace DVLD.WinForms.Shared.Controls
             txtLicenseId.Font = new Font("Segoe UI", 9.5F);
             txtLicenseId.ForeColor = Color.FromArgb(15, 23, 42);
             txtLicenseId.HoverState.BorderColor = Color.FromArgb(153, 246, 228);
-            txtLicenseId.Location = new Point(18, 29);
+            txtLicenseId.Location = new Point(18, 27);
             txtLicenseId.Name = "txtLicenseId";
             txtLicenseId.PlaceholderForeColor = Color.FromArgb(148, 163, 184);
             txtLicenseId.PlaceholderText = "Enter License ID (e.g., 1024)...";
             txtLicenseId.SelectedText = "";
             txtLicenseId.ShadowDecoration.CustomizableEdges = customizableEdges2;
-            txtLicenseId.Size = new Size(256, 38);
+            txtLicenseId.Size = new Size(256, 36);
             txtLicenseId.TabIndex = 1;
             txtLicenseId.TextOffset = new Point(8, 0);
             // 
@@ -161,10 +161,10 @@ namespace DVLD.WinForms.Shared.Controls
             btnFindLicense.ForeColor = Color.White;
             btnFindLicense.HoverState.BorderColor = Color.FromArgb(15, 118, 110);
             btnFindLicense.HoverState.FillColor = Color.FromArgb(15, 118, 110);
-            btnFindLicense.Location = new Point(284, 29);
+            btnFindLicense.Location = new Point(284, 27);
             btnFindLicense.Name = "btnFindLicense";
             btnFindLicense.ShadowDecoration.CustomizableEdges = customizableEdges4;
-            btnFindLicense.Size = new Size(112, 38);
+            btnFindLicense.Size = new Size(112, 36);
             btnFindLicense.TabIndex = 2;
             btnFindLicense.Text = "Find License";
             // 
@@ -187,10 +187,10 @@ namespace DVLD.WinForms.Shared.Controls
             btnViewCard.HoverState.BorderColor = Color.FromArgb(13, 148, 136);
             btnViewCard.HoverState.FillColor = Color.FromArgb(13, 148, 136);
             btnViewCard.HoverState.ForeColor = Color.White;
-            btnViewCard.Location = new Point(404, 29);
+            btnViewCard.Location = new Point(404, 27);
             btnViewCard.Name = "btnViewCard";
             btnViewCard.ShadowDecoration.CustomizableEdges = customizableEdges6;
-            btnViewCard.Size = new Size(118, 38);
+            btnViewCard.Size = new Size(118, 36);
             btnViewCard.TabIndex = 3;
             btnViewCard.Text = "View Card ↗";
             // 
@@ -198,7 +198,7 @@ namespace DVLD.WinForms.Shared.Controls
             // 
             topDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             topDivider.BackColor = Color.FromArgb(226, 232, 240);
-            topDivider.Location = new Point(18, 78);
+            topDivider.Location = new Point(18, 83);
             topDivider.Name = "topDivider";
             topDivider.Size = new Size(504, 1);
             topDivider.TabIndex = 4;
@@ -209,7 +209,7 @@ namespace DVLD.WinForms.Shared.Controls
             lblSectionTitle.BackColor = Color.Transparent;
             lblSectionTitle.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblSectionTitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSectionTitle.Location = new Point(18, 88);
+            lblSectionTitle.Location = new Point(18, 92);
             lblSectionTitle.Name = "lblSectionTitle";
             lblSectionTitle.Size = new Size(125, 12);
             lblSectionTitle.TabIndex = 5;
@@ -223,7 +223,7 @@ namespace DVLD.WinForms.Shared.Controls
             lblHolderName.BackColor = Color.Transparent;
             lblHolderName.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblHolderName.ForeColor = Color.FromArgb(15, 23, 42);
-            lblHolderName.Location = new Point(17, 105);
+            lblHolderName.Location = new Point(17, 109);
             lblHolderName.Name = "lblHolderName";
             lblHolderName.Size = new Size(375, 24);
             lblHolderName.TabIndex = 6;
@@ -244,7 +244,7 @@ namespace DVLD.WinForms.Shared.Controls
             statusPill.HoverState.BorderColor = Color.FromArgb(226, 232, 240);
             statusPill.HoverState.FillColor = Color.FromArgb(248, 250, 252);
             statusPill.HoverState.ForeColor = Color.FromArgb(71, 85, 105);
-            statusPill.Location = new Point(406, 94);
+            statusPill.Location = new Point(406, 96);
             statusPill.Name = "statusPill";
             statusPill.PressedColor = Color.FromArgb(248, 250, 252);
             statusPill.ShadowDecoration.CustomizableEdges = customizableEdges8;

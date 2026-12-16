@@ -1,6 +1,6 @@
 using DVLD.Contracts.Auth;
 using DVLD.Contracts.Users;
-using DVLD.WinForms.Common;
+using DVLD.WinForms.Shared.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,9 +27,14 @@ namespace DVLD.WinForms.Features.Auth
             return await _apiClient.PostAsync<TokenResponse>("auth/refresh", new RefreshTokenRequest(refreshToken));
         }
 
+        public async Task<ApiResponse<object>> LogoutAsync(string refreshToken)
+        {
+            return await _apiClient.PostAsync<object>("auth/logout", new LogoutRequest(refreshToken));
+        }
+
         public async Task<ApiResponse<object>> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
         {
-            return await _apiClient.PatchAsync<object>($"User/{userId}/change-password", new ChangePasswordRequest
+            return await _apiClient.PatchAsync<object>($"users/{userId}/change-password", new ChangePasswordRequest
             {
                 CurrentPassword = currentPassword,
                 NewPassword = newPassword

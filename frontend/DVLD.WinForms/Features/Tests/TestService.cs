@@ -1,11 +1,7 @@
+#nullable enable
 using DVLD.Contracts.Tests;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Tests.ScheduleTest;
-using DVLD.WinForms.Features.Tests.RecordTestResult;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using DVLD.WinForms.Shared.Infrastructure;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Tests
@@ -13,25 +9,15 @@ namespace DVLD.WinForms.Features.Tests
     public class TestService(IApiClient apiClient) : ITestService
     {
         private readonly IApiClient _apiClient = apiClient;
-        public Task<ApiResponse<RecordTestResultResponse>> RecordTestResultAsync(TakeTestRequest request) =>
-            _apiClient.PostAsync<RecordTestResultResponse>("Test/Take", request);
 
-
-        public async Task<ApiResponse<TestDetailsResponse>> GetTestDetailsAsync(int localApplicationId, int testTypeId)
-        {
-            string endpoint = $"Test/local-applications/{localApplicationId}/test-types/{testTypeId}/details";
-
-            var response = await _apiClient.GetAsync<TestDetailsResponse>(endpoint);
-
-            return response;
-        }
+        public Task<ApiResponse<RecordTestResultResponse>> RecordTestResultAsync(
+            TakeTestRequest request,
+            CancellationToken cancellationToken = default)
+            => _apiClient.PostAsync<RecordTestResultResponse>($"test-appointments/{request.TestAppointmentId}/take", request, cancellationToken);
 
         public Task<ApiResponse<int>> CreateAppointmentAsync(
-                CreateTestRequest request)
-        {
-            return _apiClient.PostAsync<int>(
-                "Test/appointments",
-                request);
-        }
+            CreateTestRequest request,
+            CancellationToken cancellationToken = default)
+            => _apiClient.PostAsync<int>("test-appointments", request, cancellationToken);
     }
 }

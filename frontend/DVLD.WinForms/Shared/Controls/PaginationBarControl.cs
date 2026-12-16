@@ -1,4 +1,5 @@
 #nullable enable
+using DVLD.WinForms.Shared.Helpers;
 using System;
 using System.ComponentModel;
 using System.Drawing;
@@ -8,9 +9,12 @@ namespace DVLD.WinForms.Shared.Controls
 {
     public partial class PaginationBarControl : UserControl
     {
+        private static readonly Pen TopBorderPen = new(UITheme.SubtleBorder, 1);
+
         private int _currentPage = 1;
         private int _totalPages = 1;
         private int _totalCount;
+        private int? _lastVisibleCount;
         private string _itemLabel = "records";
         private bool _isLoading;
 
@@ -18,7 +22,7 @@ namespace DVLD.WinForms.Shared.Controls
 
         public PaginationBarControl()
         {
-            SetStyle(ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
             InitializeComponent();
 
             btnPrevious.Click += (_, _) =>
@@ -54,7 +58,7 @@ namespace DVLD.WinForms.Shared.Controls
             set
             {
                 _itemLabel = string.IsNullOrWhiteSpace(value) ? "records" : value.Trim();
-                UpdateDisplay();
+                UpdateDisplay(_lastVisibleCount);
             }
         }
 
@@ -68,6 +72,7 @@ namespace DVLD.WinForms.Shared.Controls
             _currentPage = Math.Max(1, pageNumber);
             _totalPages = Math.Max(1, totalPages);
             _totalCount = Math.Max(0, totalCount);
+            _lastVisibleCount = visibleCount;
 
             if (!string.IsNullOrWhiteSpace(itemLabel))
                 _itemLabel = itemLabel.Trim();
@@ -84,7 +89,7 @@ namespace DVLD.WinForms.Shared.Controls
             if (isLoading)
                 lblPaginationSummary.Text = $"Loading {_itemLabel}…";
             else
-                UpdateDisplay();
+                UpdateDisplay(_lastVisibleCount);
         }
 
         private void UpdateDisplay(int? visibleCount = null)
@@ -113,8 +118,7 @@ namespace DVLD.WinForms.Shared.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            using var borderPen = new Pen(Color.FromArgb(226, 232, 240), 1);
-            e.Graphics.DrawLine(borderPen, 0, 0, Width, 0);
+            e.Graphics.DrawLine(TopBorderPen, 0, 0, Width, 0);
         }
     }
 }
