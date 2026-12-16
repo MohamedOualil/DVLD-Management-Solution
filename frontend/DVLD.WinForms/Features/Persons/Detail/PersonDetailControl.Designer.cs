@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Persons.Detail
 {
     partial class PersonDetailControl
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
 
         #region Component Designer generated code
 
-        /// <summary> 
-        /// Required method for Designer support - do not modify 
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             photoFrame = new Guna.UI2.WinForms.Guna2Panel();
@@ -68,9 +57,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             addressBox.SuspendLayout();
             SuspendLayout();
 
-            //
-            // photoFrame
-            //
             photoFrame.BorderColor = Color.FromArgb(226, 232, 240);
             photoFrame.BorderRadius = 10;
             photoFrame.BorderThickness = 1;
@@ -82,9 +68,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             photoFrame.Size = new Size(112, 134);
             photoFrame.TabIndex = 0;
 
-            //
-            // pbPhoto
-            //
             pbPhoto.BackColor = Color.Transparent;
             pbPhoto.Dock = DockStyle.Fill;
             pbPhoto.Location = new Point(4, 4);
@@ -94,9 +77,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             pbPhoto.TabIndex = 0;
             pbPhoto.TabStop = false;
 
-            //
-            // personIdBadgePanel
-            //
             personIdBadgePanel.BorderColor = Color.FromArgb(226, 232, 240);
             personIdBadgePanel.BorderRadius = 8;
             personIdBadgePanel.BorderThickness = 1;
@@ -130,9 +110,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblPersonId.Text = "—";
             lblPersonId.UseMnemonic = false;
 
-            //
-            // nationalNoBadgePanel
-            //
             nationalNoBadgePanel.BorderColor = Color.FromArgb(153, 246, 228);
             nationalNoBadgePanel.BorderRadius = 8;
             nationalNoBadgePanel.BorderThickness = 1;
@@ -166,9 +143,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblNationalNo.Text = "—";
             lblNationalNo.UseMnemonic = false;
 
-            //
-            // lblPrimarySection
-            //
             lblPrimarySection.AutoSize = true;
             lblPrimarySection.BackColor = Color.Transparent;
             lblPrimarySection.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -180,9 +154,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblPrimarySection.Text = "PRIMARY INFORMATION";
             lblPrimarySection.UseMnemonic = false;
 
-            //
-            // lblFullNameCaption
-            //
             lblFullNameCaption.AutoSize = true;
             lblFullNameCaption.BackColor = Color.Transparent;
             lblFullNameCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -194,9 +165,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblFullNameCaption.Text = "FULL NAME";
             lblFullNameCaption.UseMnemonic = false;
 
-            //
-            // lblFullName
-            //
             lblFullName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblFullName.AutoEllipsis = true;
             lblFullName.BackColor = Color.Transparent;
@@ -209,9 +177,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblFullName.Text = "—";
             lblFullName.UseMnemonic = false;
 
-            //
-            // genderBox
-            //
             genderBox.BorderColor = Color.FromArgb(226, 232, 240);
             genderBox.BorderRadius = 8;
             genderBox.BorderThickness = 1;
@@ -254,9 +219,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblGender.Text = "—";
             lblGender.UseMnemonic = false;
 
-            //
-            // dobBox
-            //
             dobBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dobBox.BorderColor = Color.FromArgb(226, 232, 240);
             dobBox.BorderRadius = 8;
@@ -301,9 +263,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblDateOfBirth.Text = "—";
             lblDateOfBirth.UseMnemonic = false;
 
-            //
-            // sectionDivider
-            //
             sectionDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             sectionDivider.BackColor = Color.FromArgb(226, 232, 240);
             sectionDivider.Location = new Point(134, 130);
@@ -311,9 +270,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             sectionDivider.Size = new Size(378, 1);
             sectionDivider.TabIndex = 8;
 
-            //
-            // lblContactSection
-            //
             lblContactSection.AutoSize = true;
             lblContactSection.BackColor = Color.Transparent;
             lblContactSection.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -325,9 +281,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblContactSection.Text = "CONTACT & RESIDENCE";
             lblContactSection.UseMnemonic = false;
 
-            //
-            // lblPhoneCaption & lblPhone
-            //
             lblPhoneCaption.AutoSize = true;
             lblPhoneCaption.BackColor = Color.Transparent;
             lblPhoneCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -350,9 +303,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblPhone.Text = "—";
             lblPhone.UseMnemonic = false;
 
-            //
-            // lblEmailCaption & lblEmail
-            //
             lblEmailCaption.AutoSize = true;
             lblEmailCaption.BackColor = Color.Transparent;
             lblEmailCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -376,9 +326,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblEmail.Text = "—";
             lblEmail.UseMnemonic = false;
 
-            //
-            // addressBox
-            //
             addressBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             addressBox.BorderColor = Color.FromArgb(226, 232, 240);
             addressBox.BorderRadius = 8;
@@ -414,9 +361,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblAddress.Text = "—";
             lblAddress.UseMnemonic = false;
 
-            //
-            // PersonDetailControl
-            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;

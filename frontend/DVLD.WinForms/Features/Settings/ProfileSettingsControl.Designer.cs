@@ -92,9 +92,6 @@ namespace DVLD.WinForms.Features.Settings
             profileFooterBar.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // cardProfile
-            // 
             cardProfile.BackColor = System.Drawing.Color.Transparent;
             cardProfile.BorderColor = System.Drawing.Color.FromArgb(220, 230, 238);
             cardProfile.BorderRadius = 12;
@@ -110,9 +107,6 @@ namespace DVLD.WinForms.Features.Settings
             cardProfile.Size = new System.Drawing.Size(971, 404);
             cardProfile.TabIndex = 0;
 
-            // 
-            // profileCardLayout
-            // 
             profileCardLayout.BackColor = System.Drawing.Color.Transparent;
             profileCardLayout.ColumnCount = 1;
             profileCardLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -134,9 +128,6 @@ namespace DVLD.WinForms.Features.Settings
             profileCardLayout.Size = new System.Drawing.Size(927, 374);
             profileCardLayout.TabIndex = 0;
 
-            // 
-            // profileHeaderPanel
-            // 
             profileHeaderPanel.BackColor = System.Drawing.Color.Transparent;
             profileHeaderPanel.Controls.Add(pnlHeaderAccent);
             profileHeaderPanel.Controls.Add(lblSectionTitle);
@@ -149,9 +140,6 @@ namespace DVLD.WinForms.Features.Settings
             profileHeaderPanel.Size = new System.Drawing.Size(927, 42);
             profileHeaderPanel.TabIndex = 0;
 
-            // 
-            // pnlHeaderAccent
-            // 
             pnlHeaderAccent.BackColor = System.Drawing.Color.Transparent;
             pnlHeaderAccent.BorderRadius = 2;
             pnlHeaderAccent.CustomizableEdges = customizableEdges3;
@@ -162,9 +150,6 @@ namespace DVLD.WinForms.Features.Settings
             pnlHeaderAccent.Size = new System.Drawing.Size(4, 28);
             pnlHeaderAccent.TabIndex = 0;
 
-            // 
-            // lblSectionTitle
-            // 
             lblSectionTitle.AutoSize = true;
             lblSectionTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
             lblSectionTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
@@ -175,9 +160,6 @@ namespace DVLD.WinForms.Features.Settings
             lblSectionTitle.Text = "Personal & Contact Details";
             lblSectionTitle.UseMnemonic = false;
 
-            // 
-            // lblSectionSubtitle
-            // 
             lblSectionSubtitle.AutoSize = true;
             lblSectionSubtitle.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             lblSectionSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
@@ -188,9 +170,6 @@ namespace DVLD.WinForms.Features.Settings
             lblSectionSubtitle.Text = "Keep your operator identity, contact channels, and residential address up to date.";
             lblSectionSubtitle.UseMnemonic = false;
 
-            // 
-            // lblRequiredHint
-            // 
             lblRequiredHint.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             lblRequiredHint.AutoSize = true;
             lblRequiredHint.Font = new System.Drawing.Font("Segoe UI", 8F);
@@ -203,9 +182,6 @@ namespace DVLD.WinForms.Features.Settings
             lblRequiredHint.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             lblRequiredHint.UseMnemonic = false;
 
-            // 
-            // profileHeaderDivider
-            // 
             profileHeaderDivider.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             profileHeaderDivider.Dock = System.Windows.Forms.DockStyle.Fill;
             profileHeaderDivider.Location = new System.Drawing.Point(0, 42);
@@ -214,9 +190,6 @@ namespace DVLD.WinForms.Features.Settings
             profileHeaderDivider.Size = new System.Drawing.Size(927, 1);
             profileHeaderDivider.TabIndex = 1;
 
-            // 
-            // profileSectionsLayout
-            // 
             profileSectionsLayout.AutoScroll = true;
             profileSectionsLayout.BackColor = System.Drawing.Color.Transparent;
             profileSectionsLayout.ColumnCount = 1;
@@ -241,9 +214,6 @@ namespace DVLD.WinForms.Features.Settings
             profileSectionsLayout.Size = new System.Drawing.Size(927, 271);
             profileSectionsLayout.TabIndex = 2;
 
-            // 
-            // lblGroupIdentity
-            // 
             lblGroupIdentity.BackColor = System.Drawing.Color.Transparent;
             lblGroupIdentity.Dock = System.Windows.Forms.DockStyle.Fill;
             lblGroupIdentity.Font = new System.Drawing.Font("Segoe UI Semibold", 7.5F, System.Drawing.FontStyle.Bold);
@@ -257,9 +227,6 @@ namespace DVLD.WinForms.Features.Settings
             lblGroupIdentity.Text = "IDENTITY & LEGAL NAME";
             lblGroupIdentity.UseMnemonic = false;
 
-            // 
-            // identityRowGrid
-            // 
             identityRowGrid.BackColor = System.Drawing.Color.Transparent;
             identityRowGrid.ColumnCount = 4;
             identityRowGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
@@ -279,9 +246,6 @@ namespace DVLD.WinForms.Features.Settings
             identityRowGrid.Size = new System.Drawing.Size(927, 70);
             identityRowGrid.TabIndex = 1;
 
-            // 
-            // pnlFirstName
-            // 
             pnlFirstName.BackColor = System.Drawing.Color.Transparent;
             pnlFirstName.Controls.Add(lblFirstName);
             pnlFirstName.Controls.Add(_txtFirstName);
@@ -318,9 +282,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtFirstName.Size = new System.Drawing.Size(224, 36);
             _txtFirstName.TabIndex = 1;
 
-            // 
-            // pnlSecondName
-            // 
             pnlSecondName.BackColor = System.Drawing.Color.Transparent;
             pnlSecondName.Controls.Add(lblSecondName);
             pnlSecondName.Controls.Add(_txtSecondName);
@@ -357,9 +318,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtSecondName.Size = new System.Drawing.Size(217, 36);
             _txtSecondName.TabIndex = 1;
 
-            // 
-            // pnlThirdName
-            // 
             pnlThirdName.BackColor = System.Drawing.Color.Transparent;
             pnlThirdName.Controls.Add(lblThirdName);
             pnlThirdName.Controls.Add(_txtThirdName);
@@ -396,9 +354,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtThirdName.Size = new System.Drawing.Size(217, 36);
             _txtThirdName.TabIndex = 1;
 
-            // 
-            // pnlLastName
-            // 
             pnlLastName.BackColor = System.Drawing.Color.Transparent;
             pnlLastName.Controls.Add(lblLastName);
             pnlLastName.Controls.Add(_txtLastName);
@@ -435,9 +390,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtLastName.Size = new System.Drawing.Size(227, 36);
             _txtLastName.TabIndex = 1;
 
-            // 
-            // lblGroupContact
-            // 
             lblGroupContact.BackColor = System.Drawing.Color.Transparent;
             lblGroupContact.Dock = System.Windows.Forms.DockStyle.Fill;
             lblGroupContact.Font = new System.Drawing.Font("Segoe UI Semibold", 7.5F, System.Drawing.FontStyle.Bold);
@@ -451,9 +403,6 @@ namespace DVLD.WinForms.Features.Settings
             lblGroupContact.Text = "CONTACT & REGISTRY ID";
             lblGroupContact.UseMnemonic = false;
 
-            // 
-            // contactRowGrid
-            // 
             contactRowGrid.BackColor = System.Drawing.Color.Transparent;
             contactRowGrid.ColumnCount = 3;
             contactRowGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 28F));
@@ -471,9 +420,6 @@ namespace DVLD.WinForms.Features.Settings
             contactRowGrid.Size = new System.Drawing.Size(927, 70);
             contactRowGrid.TabIndex = 3;
 
-            // 
-            // pnlNationalNo
-            // 
             pnlNationalNo.BackColor = System.Drawing.Color.Transparent;
             pnlNationalNo.Controls.Add(lblNationalNo);
             pnlNationalNo.Controls.Add(_txtNationalNo);
@@ -509,9 +455,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtNationalNo.TabIndex = 1;
             _txtNationalNo.TabStop = false;
 
-            // 
-            // pnlPhone
-            // 
             pnlPhone.BackColor = System.Drawing.Color.Transparent;
             pnlPhone.Controls.Add(lblPhone);
             pnlPhone.Controls.Add(_txtPhone);
@@ -548,9 +491,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtPhone.Size = new System.Drawing.Size(301, 36);
             _txtPhone.TabIndex = 1;
 
-            // 
-            // pnlEmail
-            // 
             pnlEmail.BackColor = System.Drawing.Color.Transparent;
             pnlEmail.Controls.Add(lblEmail);
             pnlEmail.Controls.Add(_txtEmail);
@@ -589,9 +529,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtEmail.Size = new System.Drawing.Size(346, 36);
             _txtEmail.TabIndex = 1;
 
-            // 
-            // lblGroupAddress
-            // 
             lblGroupAddress.BackColor = System.Drawing.Color.Transparent;
             lblGroupAddress.Dock = System.Windows.Forms.DockStyle.Fill;
             lblGroupAddress.Font = new System.Drawing.Font("Segoe UI Semibold", 7.5F, System.Drawing.FontStyle.Bold);
@@ -605,9 +542,6 @@ namespace DVLD.WinForms.Features.Settings
             lblGroupAddress.Text = "RESIDENTIAL ADDRESS";
             lblGroupAddress.UseMnemonic = false;
 
-            // 
-            // addressRowGrid
-            // 
             addressRowGrid.BackColor = System.Drawing.Color.Transparent;
             addressRowGrid.ColumnCount = 3;
             addressRowGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 26F));
@@ -625,9 +559,6 @@ namespace DVLD.WinForms.Features.Settings
             addressRowGrid.Size = new System.Drawing.Size(927, 70);
             addressRowGrid.TabIndex = 5;
 
-            // 
-            // pnlCity
-            // 
             pnlCity.BackColor = System.Drawing.Color.Transparent;
             pnlCity.Controls.Add(lblCity);
             pnlCity.Controls.Add(_txtCity);
@@ -664,9 +595,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtCity.Size = new System.Drawing.Size(234, 36);
             _txtCity.TabIndex = 1;
 
-            // 
-            // pnlState
-            // 
             pnlState.BackColor = System.Drawing.Color.Transparent;
             pnlState.Controls.Add(lblState);
             pnlState.Controls.Add(_txtState);
@@ -703,9 +631,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtState.Size = new System.Drawing.Size(227, 36);
             _txtState.TabIndex = 1;
 
-            // 
-            // pnlStreet
-            // 
             pnlStreet.BackColor = System.Drawing.Color.Transparent;
             pnlStreet.Controls.Add(lblStreet);
             pnlStreet.Controls.Add(_txtStreet);
@@ -742,9 +667,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtStreet.Size = new System.Drawing.Size(438, 36);
             _txtStreet.TabIndex = 1;
 
-            // 
-            // profileFooterDivider
-            // 
             profileFooterDivider.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             profileFooterDivider.Dock = System.Windows.Forms.DockStyle.Fill;
             profileFooterDivider.Location = new System.Drawing.Point(0, 324);
@@ -753,9 +675,6 @@ namespace DVLD.WinForms.Features.Settings
             profileFooterDivider.Size = new System.Drawing.Size(927, 1);
             profileFooterDivider.TabIndex = 3;
 
-            // 
-            // profileFooterBar
-            // 
             profileFooterBar.BackColor = System.Drawing.Color.Transparent;
             profileFooterBar.ColumnCount = 2;
             profileFooterBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -771,9 +690,6 @@ namespace DVLD.WinForms.Features.Settings
             profileFooterBar.Size = new System.Drawing.Size(927, 42);
             profileFooterBar.TabIndex = 4;
 
-            // 
-            // _lblFeedback
-            // 
             _lblFeedback.AutoEllipsis = true;
             _lblFeedback.BackColor = System.Drawing.Color.Transparent;
             _lblFeedback.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -787,9 +703,6 @@ namespace DVLD.WinForms.Features.Settings
             _lblFeedback.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             _lblFeedback.UseMnemonic = false;
 
-            // 
-            // _btnSaveProfile
-            // 
             _btnSaveProfile.BorderRadius = 8;
             _btnSaveProfile.Cursor = System.Windows.Forms.Cursors.Hand;
             _btnSaveProfile.CustomizableEdges = customizableEdges5;
@@ -812,9 +725,6 @@ namespace DVLD.WinForms.Features.Settings
             _btnSaveProfile.TabIndex = 1;
             _btnSaveProfile.Text = "Save Profile Changes";
 
-            // 
-            // ProfileSettingsControl
-            // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(243, 247, 249);

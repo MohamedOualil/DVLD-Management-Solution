@@ -58,7 +58,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             }
             catch
             {
-                // Handled inside SearchForPersonCardAsync
             }
         }
 

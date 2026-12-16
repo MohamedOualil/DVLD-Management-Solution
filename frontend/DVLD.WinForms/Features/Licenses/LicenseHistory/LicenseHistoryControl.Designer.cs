@@ -110,9 +110,6 @@ partial class LicenseHistoryControl
         ((System.ComponentModel.ISupportInitialize)internationalGrid).BeginInit();
         SuspendLayout();
 
-        //
-        // pageHeader
-        //
         pageHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         pageHeader.BackColor = Color.Transparent;
         pageHeader.BackButtonText = "← Close";
@@ -128,9 +125,6 @@ partial class LicenseHistoryControl
         pageHeader.TabIndex = 0;
         pageHeader.Title = "Driver License History";
 
-        //
-        // personPanel
-        //
         personPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         personPanel.BorderColor = Color.FromArgb(220, 230, 238);
         personPanel.BorderRadius = 12;
@@ -142,9 +136,6 @@ partial class LicenseHistoryControl
         personPanel.Size = new Size(535, 258);
         personPanel.TabIndex = 4;
 
-        //
-        // personDetails (embedded redesigned PersonDetailControl)
-        //
         personDetails.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         personDetails.BackColor = Color.White;
         personDetails.Location = new Point(12, 2);
@@ -152,9 +143,6 @@ partial class LicenseHistoryControl
         personDetails.Size = new Size(511, 254);
         personDetails.TabIndex = 0;
 
-        //
-        // summaryPanel
-        //
         summaryPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         summaryPanel.BorderColor = Color.FromArgb(220, 230, 238);
         summaryPanel.BorderRadius = 12;
@@ -171,9 +159,6 @@ partial class LicenseHistoryControl
         summaryPanel.Size = new Size(395, 258);
         summaryPanel.TabIndex = 5;
 
-        //
-        // summaryHeading & summarySubheading
-        //
         summaryHeading.AutoSize = true;
         summaryHeading.BackColor = Color.Transparent;
         summaryHeading.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -196,9 +181,6 @@ partial class LicenseHistoryControl
         summarySubheading.Text = "Overview of issued licenses and active standing";
         summarySubheading.UseMnemonic = false;
 
-        //
-        // localCountPanel
-        //
         localCountPanel.BorderColor = Color.FromArgb(153, 246, 228);
         localCountPanel.BorderRadius = 10;
         localCountPanel.BorderThickness = 1;
@@ -244,9 +226,6 @@ partial class LicenseHistoryControl
         localCountCaption.Text = "Local Licenses";
         localCountCaption.UseMnemonic = false;
 
-        //
-        // internationalCountPanel
-        //
         internationalCountPanel.BorderColor = Color.FromArgb(226, 232, 240);
         internationalCountPanel.BorderRadius = 10;
         internationalCountPanel.BorderThickness = 1;
@@ -292,9 +271,6 @@ partial class LicenseHistoryControl
         internationalCountCaption.Text = "Int'l Permits";
         internationalCountCaption.UseMnemonic = false;
 
-        //
-        // standingPanel
-        //
         standingPanel.BorderColor = Color.FromArgb(226, 232, 240);
         standingPanel.BorderRadius = 8;
         standingPanel.BorderThickness = 1;
@@ -328,9 +304,6 @@ partial class LicenseHistoryControl
         lblStandingDesc.Text = "Load a driver record to evaluate credential standing";
         lblStandingDesc.UseMnemonic = false;
 
-        //
-        // hintPanel
-        //
         hintPanel.BorderColor = Color.FromArgb(226, 232, 240);
         hintPanel.BorderRadius = 8;
         hintPanel.BorderThickness = 1;
@@ -364,9 +337,6 @@ partial class LicenseHistoryControl
         hintText.TextAlign = ContentAlignment.MiddleLeft;
         hintText.UseMnemonic = false;
 
-        //
-        // historyPanel
-        //
         historyPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         historyPanel.BorderColor = Color.FromArgb(220, 230, 238);
         historyPanel.BorderRadius = 12;
@@ -380,9 +350,6 @@ partial class LicenseHistoryControl
         historyPanel.Size = new Size(944, 256);
         historyPanel.TabIndex = 6;
 
-        //
-        // historyToolbar
-        //
         historyToolbar.BackColor = Color.White;
         historyToolbar.Controls.Add(tabSwitcherPanel);
         historyToolbar.Controls.Add(txtFilterHistory);
@@ -392,9 +359,6 @@ partial class LicenseHistoryControl
         historyToolbar.Size = new Size(912, 48);
         historyToolbar.TabIndex = 0;
 
-        //
-        // tabSwitcherPanel
-        //
         tabSwitcherPanel.BorderColor = Color.FromArgb(226, 232, 240);
         tabSwitcherPanel.BorderRadius = 9;
         tabSwitcherPanel.BorderThickness = 1;
@@ -436,9 +400,6 @@ partial class LicenseHistoryControl
         btnInternationalTab.TabIndex = 1;
         btnInternationalTab.Text = "International Permits";
 
-        //
-        // txtFilterHistory
-        //
         txtFilterHistory.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         txtFilterHistory.BorderColor = Color.FromArgb(226, 232, 240);
         txtFilterHistory.BorderRadius = 8;
@@ -456,9 +417,6 @@ partial class LicenseHistoryControl
         txtFilterHistory.TabIndex = 1;
         txtFilterHistory.TextOffset = new Point(6, 0);
 
-        //
-        // historyContentHost
-        //
         historyContentHost.BackColor = Color.White;
         historyContentHost.Controls.Add(localTab);
         historyContentHost.Controls.Add(internationalTab);
@@ -468,9 +426,6 @@ partial class LicenseHistoryControl
         historyContentHost.Size = new Size(912, 190);
         historyContentHost.TabIndex = 1;
 
-        //
-        // localTab
-        //
         localTab.BackColor = Color.White;
         localTab.Controls.Add(localGridHost);
         localTab.Controls.Add(localPaginationBar);
@@ -480,9 +435,6 @@ partial class LicenseHistoryControl
         localTab.Size = new Size(931, 231);
         localTab.TabIndex = 0;
 
-        //
-        // localGridHost
-        //
         localGridHost.BackColor = Color.White;
         localGridHost.Controls.Add(localMessage);
         localGridHost.Controls.Add(localGrid);
@@ -492,9 +444,6 @@ partial class LicenseHistoryControl
         localGridHost.Size = new Size(931, 185);
         localGridHost.TabIndex = 0;
 
-        //
-        // localGrid
-        //
         localGrid.AllowUserToAddRows = false;
         localGrid.AllowUserToDeleteRows = false;
         localGrid.AllowUserToResizeRows = false;
@@ -634,9 +583,6 @@ partial class LicenseHistoryControl
         localActionColumn.TrackVisitedState = false;
         localActionColumn.UseColumnTextForLinkValue = true;
 
-        //
-        // localMessage
-        //
         localMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         localMessage.BackColor = Color.Transparent;
         localMessage.Font = new Font("Segoe UI", 10F);
@@ -650,9 +596,6 @@ partial class LicenseHistoryControl
         localMessage.UseMnemonic = false;
         localMessage.Visible = false;
 
-        //
-        // localPaginationBar
-        //
         localPaginationBar.BackColor = Color.White;
         localPaginationBar.Dock = DockStyle.Bottom;
         localPaginationBar.Font = new Font("Segoe UI", 9F);
@@ -662,9 +605,6 @@ partial class LicenseHistoryControl
         localPaginationBar.Size = new Size(931, 46);
         localPaginationBar.TabIndex = 1;
 
-        //
-        // internationalTab
-        //
         internationalTab.BackColor = Color.White;
         internationalTab.Controls.Add(internationalGridHost);
         internationalTab.Controls.Add(internationalPaginationBar);
@@ -675,9 +615,6 @@ partial class LicenseHistoryControl
         internationalTab.TabIndex = 1;
         internationalTab.Visible = false;
 
-        //
-        // internationalGridHost
-        //
         internationalGridHost.BackColor = Color.White;
         internationalGridHost.Controls.Add(internationalMessage);
         internationalGridHost.Controls.Add(internationalGrid);
@@ -687,9 +624,6 @@ partial class LicenseHistoryControl
         internationalGridHost.Size = new Size(931, 185);
         internationalGridHost.TabIndex = 0;
 
-        //
-        // internationalGrid
-        //
         internationalGrid.AllowUserToAddRows = false;
         internationalGrid.AllowUserToDeleteRows = false;
         internationalGrid.AllowUserToResizeRows = false;
@@ -831,9 +765,6 @@ partial class LicenseHistoryControl
         internationalActionColumn.TrackVisitedState = false;
         internationalActionColumn.UseColumnTextForLinkValue = true;
 
-        //
-        // internationalMessage
-        //
         internationalMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         internationalMessage.BackColor = Color.Transparent;
         internationalMessage.Font = new Font("Segoe UI", 10F);
@@ -847,9 +778,6 @@ partial class LicenseHistoryControl
         internationalMessage.UseMnemonic = false;
         internationalMessage.Visible = false;
 
-        //
-        // internationalPaginationBar
-        //
         internationalPaginationBar.BackColor = Color.White;
         internationalPaginationBar.Dock = DockStyle.Bottom;
         internationalPaginationBar.Font = new Font("Segoe UI", 9F);
@@ -859,9 +787,6 @@ partial class LicenseHistoryControl
         internationalPaginationBar.Size = new Size(931, 46);
         internationalPaginationBar.TabIndex = 1;
 
-        //
-        // LicenseHistoryControl
-        //
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(243, 247, 249);

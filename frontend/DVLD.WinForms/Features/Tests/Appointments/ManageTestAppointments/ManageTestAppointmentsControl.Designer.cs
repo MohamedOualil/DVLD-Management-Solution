@@ -78,9 +78,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             QueueActionMenu.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlStageBar
-            // 
             pnlStageBar.BackColor = Color.Transparent;
             pnlStageBar.Controls.Add(btnStageAll);
             pnlStageBar.Controls.Add(btnStageVision);
@@ -96,9 +93,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             pnlStageBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pnlStageBar.WrapContents = true;
 
-            // 
-            // btnStageAll
-            // 
             btnStageAll.BorderColor = Color.FromArgb(13, 148, 136);
             btnStageAll.BorderRadius = 10;
             btnStageAll.BorderThickness = 1;
@@ -115,9 +109,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnStageAll.TabIndex = 0;
             btnStageAll.Text = "All Active Exams (0)";
 
-            // 
-            // btnStageVision
-            // 
             btnStageVision.BorderColor = Color.FromArgb(226, 232, 240);
             btnStageVision.BorderRadius = 10;
             btnStageVision.BorderThickness = 1;
@@ -134,9 +125,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnStageVision.TabIndex = 1;
             btnStageVision.Text = "Vision Test Queue (0)";
 
-            // 
-            // btnStageWritten
-            // 
             btnStageWritten.BorderColor = Color.FromArgb(226, 232, 240);
             btnStageWritten.BorderRadius = 10;
             btnStageWritten.BorderThickness = 1;
@@ -153,9 +141,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnStageWritten.TabIndex = 2;
             btnStageWritten.Text = "Written Test Queue (0)";
 
-            // 
-            // btnStageStreet
-            // 
             btnStageStreet.BorderColor = Color.FromArgb(226, 232, 240);
             btnStageStreet.BorderRadius = 10;
             btnStageStreet.BorderThickness = 1;
@@ -172,9 +157,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnStageStreet.TabIndex = 3;
             btnStageStreet.Text = "Street Test Queue (0)";
 
-            // 
-            // gridCard
-            // 
             gridCard.BackColor = Color.Transparent;
             gridCard.BorderColor = Color.FromArgb(220, 230, 238);
             gridCard.BorderRadius = 12;
@@ -188,9 +170,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             gridCard.Size = new Size(955, 535);
             gridCard.TabIndex = 1;
 
-            // 
-            // cardInnerHost
-            // 
             cardInnerHost.BackColor = Color.White;
             cardInnerHost.Controls.Add(gridHost);
             cardInnerHost.Controls.Add(pnlToolbar);
@@ -201,9 +180,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             cardInnerHost.Size = new Size(951, 531);
             cardInnerHost.TabIndex = 0;
 
-            // 
-            // pnlToolbar
-            // 
             pnlToolbar.BackColor = Color.White;
             pnlToolbar.Controls.Add(btnManageSelected);
             pnlToolbar.Controls.Add(cbStatusFilter);
@@ -215,9 +191,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             pnlToolbar.Size = new Size(951, 72);
             pnlToolbar.TabIndex = 0;
 
-            // 
-            // txtSearch
-            // 
             txtSearch.BorderColor = Color.FromArgb(226, 232, 240);
             txtSearch.BorderRadius = 10;
             txtSearch.Cursor = Cursors.IBeam;
@@ -238,9 +211,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             txtSearch.TabIndex = 0;
             txtSearch.TextOffset = new Point(8, 0);
 
-            // 
-            // cbStageFilter
-            // 
             cbStageFilter.BackColor = Color.Transparent;
             cbStageFilter.BorderColor = Color.FromArgb(226, 232, 240);
             cbStageFilter.BorderRadius = 10;
@@ -266,9 +236,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             cbStageFilter.Size = new Size(190, 40);
             cbStageFilter.TabIndex = 1;
 
-            // 
-            // cbStatusFilter
-            // 
             cbStatusFilter.BackColor = Color.Transparent;
             cbStatusFilter.BorderColor = Color.FromArgb(226, 232, 240);
             cbStatusFilter.BorderRadius = 10;
@@ -287,9 +254,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             cbStatusFilter.Size = new Size(155, 40);
             cbStatusFilter.TabIndex = 2;
 
-            // 
-            // btnManageSelected
-            // 
             btnManageSelected.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnManageSelected.BorderRadius = 10;
             btnManageSelected.Cursor = Cursors.Hand;
@@ -303,9 +267,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             btnManageSelected.TabIndex = 3;
             btnManageSelected.Text = "Schedule / Manage Test ↗";
 
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(lblEmptyState);
             gridHost.Controls.Add(AppointmentsQueueGrid);
@@ -315,9 +276,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             gridHost.Size = new Size(951, 413);
             gridHost.TabIndex = 1;
 
-            // 
-            // lblEmptyState
-            // 
             lblEmptyState.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEmptyState.BackColor = Color.Transparent;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
@@ -331,9 +289,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             lblEmptyState.UseMnemonic = false;
             lblEmptyState.Visible = false;
 
-            // 
-            // AppointmentsQueueGrid
-            // 
             AppointmentsQueueGrid.AllowUserToAddRows = false;
             AppointmentsQueueGrid.AllowUserToDeleteRows = false;
             AppointmentsQueueGrid.AllowUserToResizeRows = false;
@@ -447,9 +402,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             colStatusId.ReadOnly = true;
             colStatusId.Visible = false;
 
-            // 
-            // paginationFooter
-            // 
             paginationFooter.BackColor = Color.FromArgb(248, 250, 252);
             paginationFooter.Dock = DockStyle.Bottom;
             paginationFooter.Font = new Font("Segoe UI", 9F);
@@ -460,9 +412,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             paginationFooter.Size = new Size(951, 46);
             paginationFooter.TabIndex = 2;
 
-            // 
-            // QueueActionMenu
-            // 
             QueueActionMenu.BackColor = Color.White;
             QueueActionMenu.Font = new Font("Segoe UI", 9.5F);
             QueueActionMenu.Items.AddRange(new ToolStripItem[]
@@ -510,9 +459,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
             menuLicenceHistory.Size = new Size(255, 22);
             menuLicenceHistory.Text = "Applicant Licence History";
 
-            // 
-            // ManageTestAppointmentsControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

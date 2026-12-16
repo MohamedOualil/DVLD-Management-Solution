@@ -8,10 +8,6 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Reusable WinForms error presentation component that coordinates inline field errors
-    /// with a pluggable global-error sink.
-    /// </summary>
     public sealed class FormErrorComponent : IFormErrorDisplay, IDisposable
     {
         private readonly Control _host;

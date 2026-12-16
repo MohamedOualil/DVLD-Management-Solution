@@ -63,9 +63,6 @@ namespace DVLD.WinForms.Features.Settings
             contentHost.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pageLayout
-            // 
             pageLayout.BackColor = System.Drawing.Color.Transparent;
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -89,9 +86,6 @@ namespace DVLD.WinForms.Features.Settings
             pageLayout.Size = new System.Drawing.Size(1020, 676);
             pageLayout.TabIndex = 0;
 
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = System.Drawing.Color.Transparent;
             pageHeader.BadgeText = "● Administrator";
             pageHeader.BadgeTone = Shared.Controls.HeaderBadgeTone.Info;
@@ -108,9 +102,6 @@ namespace DVLD.WinForms.Features.Settings
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Account & Operator Settings";
 
-            // 
-            // _identityBannerCard
-            // 
             _identityBannerCard.BackColor = System.Drawing.Color.Transparent;
             _identityBannerCard.BorderColor = System.Drawing.Color.FromArgb(220, 230, 238);
             _identityBannerCard.BorderRadius = 12;
@@ -127,9 +118,6 @@ namespace DVLD.WinForms.Features.Settings
             _identityBannerCard.Size = new System.Drawing.Size(988, 82);
             _identityBannerCard.TabIndex = 1;
 
-            // 
-            // identityLayout
-            // 
             identityLayout.BackColor = System.Drawing.Color.Transparent;
             identityLayout.ColumnCount = 2;
             identityLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -145,9 +133,6 @@ namespace DVLD.WinForms.Features.Settings
             identityLayout.Size = new System.Drawing.Size(952, 58);
             identityLayout.TabIndex = 0;
 
-            // 
-            // identityLeftLayout
-            // 
             identityLeftLayout.BackColor = System.Drawing.Color.Transparent;
             identityLeftLayout.ColumnCount = 3;
             identityLeftLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 66F));
@@ -165,9 +150,6 @@ namespace DVLD.WinForms.Features.Settings
             identityLeftLayout.Size = new System.Drawing.Size(592, 58);
             identityLeftLayout.TabIndex = 0;
 
-            // 
-            // pnlAvatarFrame
-            // 
             pnlAvatarFrame.BackColor = System.Drawing.Color.Transparent;
             pnlAvatarFrame.BorderColor = System.Drawing.Color.FromArgb(153, 246, 228);
             pnlAvatarFrame.BorderRadius = 27;
@@ -183,9 +165,6 @@ namespace DVLD.WinForms.Features.Settings
             pnlAvatarFrame.Size = new System.Drawing.Size(54, 54);
             pnlAvatarFrame.TabIndex = 0;
 
-            // 
-            // _pbAvatar
-            // 
             _pbAvatar.BackColor = System.Drawing.Color.FromArgb(13, 148, 136);
             _pbAvatar.Controls.Add(_lblAvatarInitials);
             _pbAvatar.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -199,9 +178,6 @@ namespace DVLD.WinForms.Features.Settings
             _pbAvatar.TabIndex = 0;
             _pbAvatar.TabStop = false;
 
-            // 
-            // _lblAvatarInitials
-            // 
             _lblAvatarInitials.BackColor = System.Drawing.Color.Transparent;
             _lblAvatarInitials.Dock = System.Windows.Forms.DockStyle.Fill;
             _lblAvatarInitials.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
@@ -214,9 +190,6 @@ namespace DVLD.WinForms.Features.Settings
             _lblAvatarInitials.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             _lblAvatarInitials.UseMnemonic = false;
 
-            // 
-            // identityTextPanel
-            // 
             identityTextPanel.BackColor = System.Drawing.Color.Transparent;
             identityTextPanel.Controls.Add(_lblProfileName);
             identityTextPanel.Controls.Add(_lblProfileSubtitle);
@@ -227,9 +200,6 @@ namespace DVLD.WinForms.Features.Settings
             identityTextPanel.Size = new System.Drawing.Size(392, 58);
             identityTextPanel.TabIndex = 1;
 
-            // 
-            // _lblProfileName
-            // 
             _lblProfileName.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             _lblProfileName.AutoEllipsis = true;
             _lblProfileName.BackColor = System.Drawing.Color.Transparent;
@@ -242,9 +212,6 @@ namespace DVLD.WinForms.Features.Settings
             _lblProfileName.Text = "Operator Account";
             _lblProfileName.UseMnemonic = false;
 
-            // 
-            // _lblProfileSubtitle
-            // 
             _lblProfileSubtitle.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             _lblProfileSubtitle.AutoEllipsis = true;
             _lblProfileSubtitle.BackColor = System.Drawing.Color.Transparent;
@@ -257,9 +224,6 @@ namespace DVLD.WinForms.Features.Settings
             _lblProfileSubtitle.Text = "Administrator";
             _lblProfileSubtitle.UseMnemonic = false;
 
-            // 
-            // _btnChangePhoto
-            // 
             _btnChangePhoto.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
             _btnChangePhoto.BorderRadius = 8;
             _btnChangePhoto.BorderThickness = 1;
@@ -282,9 +246,6 @@ namespace DVLD.WinForms.Features.Settings
             _btnChangePhoto.TabIndex = 2;
             _btnChangePhoto.Text = "Change Photo";
 
-            // 
-            // navTabsTrack
-            // 
             navTabsTrack.BackColor = System.Drawing.Color.Transparent;
             navTabsTrack.BorderColor = System.Drawing.Color.FromArgb(226, 232, 240);
             navTabsTrack.BorderRadius = 10;
@@ -302,9 +263,6 @@ namespace DVLD.WinForms.Features.Settings
             navTabsTrack.Size = new System.Drawing.Size(346, 44);
             navTabsTrack.TabIndex = 1;
 
-            // 
-            // navTabsLayout
-            // 
             navTabsLayout.BackColor = System.Drawing.Color.Transparent;
             navTabsLayout.ColumnCount = 2;
             navTabsLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -320,9 +278,6 @@ namespace DVLD.WinForms.Features.Settings
             navTabsLayout.Size = new System.Drawing.Size(338, 36);
             navTabsLayout.TabIndex = 0;
 
-            // 
-            // _btnTabEditProfile
-            // 
             _btnTabEditProfile.BorderRadius = 7;
             _btnTabEditProfile.Cursor = System.Windows.Forms.Cursors.Hand;
             _btnTabEditProfile.CustomizableEdges = customizableEdges10;
@@ -338,9 +293,6 @@ namespace DVLD.WinForms.Features.Settings
             _btnTabEditProfile.TabIndex = 0;
             _btnTabEditProfile.Text = "Profile Details";
 
-            // 
-            // _btnTabChangePassword
-            // 
             _btnTabChangePassword.BorderRadius = 7;
             _btnTabChangePassword.Cursor = System.Windows.Forms.Cursors.Hand;
             _btnTabChangePassword.CustomizableEdges = customizableEdges12;
@@ -357,9 +309,6 @@ namespace DVLD.WinForms.Features.Settings
             _btnTabChangePassword.Text = "Password & Security";
             _btnTabChangePassword.TextFormatNoPrefix = true;
 
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = System.Drawing.Color.Transparent;
             statusBanner.Description = "Review or update your personal identity details below. Changes sync with your DVLD operator account.";
             statusBanner.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -372,9 +321,6 @@ namespace DVLD.WinForms.Features.Settings
             statusBanner.Title = "Operator Profile Ready";
             statusBanner.Tone = Shared.Controls.HeaderBadgeTone.Info;
 
-            // 
-            // contentHost
-            // 
             contentHost.AutoScroll = true;
             contentHost.BackColor = System.Drawing.Color.Transparent;
             contentHost.Controls.Add(_profileSettingsControl);
@@ -386,9 +332,6 @@ namespace DVLD.WinForms.Features.Settings
             contentHost.Size = new System.Drawing.Size(988, 410);
             contentHost.TabIndex = 3;
 
-            // 
-            // _profileSettingsControl
-            // 
             _profileSettingsControl.BackColor = System.Drawing.Color.FromArgb(243, 247, 249);
             _profileSettingsControl.Dock = System.Windows.Forms.DockStyle.Fill;
             _profileSettingsControl.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -397,9 +340,6 @@ namespace DVLD.WinForms.Features.Settings
             _profileSettingsControl.Size = new System.Drawing.Size(988, 410);
             _profileSettingsControl.TabIndex = 0;
 
-            // 
-            // _passwordSecurityControl
-            // 
             _passwordSecurityControl.BackColor = System.Drawing.Color.FromArgb(243, 247, 249);
             _passwordSecurityControl.Dock = System.Windows.Forms.DockStyle.Fill;
             _passwordSecurityControl.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -409,9 +349,6 @@ namespace DVLD.WinForms.Features.Settings
             _passwordSecurityControl.TabIndex = 1;
             _passwordSecurityControl.Visible = false;
 
-            // 
-            // SettingsControl
-            // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(243, 247, 249);

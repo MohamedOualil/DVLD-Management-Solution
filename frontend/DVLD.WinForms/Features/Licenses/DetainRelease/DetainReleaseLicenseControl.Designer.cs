@@ -52,9 +52,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             dateBox.SuspendLayout();
             feeBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -79,9 +76,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 586);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Hold / Release";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Warning;
@@ -96,9 +90,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             pageHeader.Subtitle = "Place an administrative hold (detain) on a licence or release an existing detention";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Detain & Release Driving Licence";
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search for a licence on the left to automatically switch between Detain and Release mode.";
             statusBanner.Dock = DockStyle.Fill;
@@ -110,9 +101,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             statusBanner.TabIndex = 1;
             statusBanner.Title = "Awaiting License Selection";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
@@ -126,9 +114,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 340);
             contentLayout.TabIndex = 2;
-            // 
-            // licenseLookup
-            // 
             licenseLookup.BackColor = Color.Transparent;
             licenseLookup.Dock = DockStyle.Fill;
             licenseLookup.Font = new Font("Segoe UI", 9F);
@@ -137,9 +122,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             licenseLookup.Name = "licenseLookup";
             licenseLookup.Size = new Size(540, 340);
             licenseLookup.TabIndex = 0;
-            // 
-            // detainReleaseCard
-            // 
             detainReleaseCard.AutoScroll = true;
             detainReleaseCard.BackColor = Color.Transparent;
             detainReleaseCard.BorderColor = Color.FromArgb(220, 230, 238);
@@ -166,9 +148,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             detainReleaseCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             detainReleaseCard.Size = new Size(417, 340);
             detainReleaseCard.TabIndex = 1;
-            // 
-            // lblCardTag
-            // 
             lblCardTag.AutoSize = true;
             lblCardTag.BackColor = Color.Transparent;
             lblCardTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -179,9 +158,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblCardTag.TabIndex = 0;
             lblCardTag.Text = "DETENTION & RELEASE";
             lblCardTag.UseMnemonic = false;
-            // 
-            // lblCardTitle
-            // 
             lblCardTitle.AutoSize = true;
             lblCardTitle.BackColor = Color.Transparent;
             lblCardTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -192,9 +168,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblCardTitle.TabIndex = 1;
             lblCardTitle.Text = "Detention Action Details";
             lblCardTitle.UseMnemonic = false;
-            // 
-            // lblModePill
-            // 
             lblModePill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblModePill.Animated = false;
             lblModePill.BackColor = Color.Transparent;
@@ -220,18 +193,12 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblModePill.TabIndex = 2;
             lblModePill.TabStop = false;
             lblModePill.Text = "○ Mode: Auto";
-            // 
-            // cardDivider
-            // 
             cardDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cardDivider.BackColor = Color.FromArgb(226, 232, 240);
             cardDivider.Location = new Point(18, 56);
             cardDivider.Name = "cardDivider";
             cardDivider.Size = new Size(381, 1);
             cardDivider.TabIndex = 3;
-            // 
-            // dateBox
-            // 
             dateBox.BackColor = Color.Transparent;
             dateBox.BorderColor = Color.FromArgb(226, 232, 240);
             dateBox.BorderRadius = 8;
@@ -243,9 +210,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             dateBox.Name = "dateBox";
             dateBox.Size = new Size(184, 50);
             dateBox.TabIndex = 4;
-            // 
-            // lblDateCaption
-            // 
             lblDateCaption.AutoSize = true;
             lblDateCaption.BackColor = Color.Transparent;
             lblDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -256,9 +220,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblDateCaption.TabIndex = 0;
             lblDateCaption.Text = "ACTION DATE";
             lblDateCaption.UseMnemonic = false;
-            // 
-            // lblActionDate
-            // 
             lblActionDate.AutoEllipsis = true;
             lblActionDate.BackColor = Color.Transparent;
             lblActionDate.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -269,9 +230,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblActionDate.TabIndex = 1;
             lblActionDate.Text = "—";
             lblActionDate.UseMnemonic = false;
-            // 
-            // feeBox
-            // 
             feeBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             feeBox.BackColor = Color.Transparent;
             feeBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -284,9 +242,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             feeBox.Name = "feeBox";
             feeBox.Size = new Size(187, 50);
             feeBox.TabIndex = 5;
-            // 
-            // lblFeeCaption
-            // 
             lblFeeCaption.AutoSize = true;
             lblFeeCaption.BackColor = Color.Transparent;
             lblFeeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -297,9 +252,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblFeeCaption.TabIndex = 0;
             lblFeeCaption.Text = "RELEASE APP FEE";
             lblFeeCaption.UseMnemonic = false;
-            // 
-            // lblReleaseFee
-            // 
             lblReleaseFee.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblReleaseFee.AutoEllipsis = true;
             lblReleaseFee.BackColor = Color.Transparent;
@@ -311,9 +263,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblReleaseFee.TabIndex = 1;
             lblReleaseFee.Text = "—";
             lblReleaseFee.UseMnemonic = false;
-            // 
-            // lblFineCaption
-            // 
             lblFineCaption.AutoSize = true;
             lblFineCaption.BackColor = Color.Transparent;
             lblFineCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -324,9 +273,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblFineCaption.TabIndex = 6;
             lblFineCaption.Text = "DETENTION FINE (USD) *";
             lblFineCaption.UseMnemonic = false;
-            // 
-            // txtFineAmount
-            // 
             txtFineAmount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtFineAmount.BorderColor = Color.FromArgb(220, 230, 238);
             txtFineAmount.BorderRadius = 8;
@@ -353,9 +299,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             txtFineAmount.Size = new Size(381, 36);
             txtFineAmount.TabIndex = 7;
             txtFineAmount.TextOffset = new Point(8, 0);
-            // 
-            // lblCreatedByCaption & lblCreatedBy
-            // 
             lblCreatedByCaption.AutoSize = true;
             lblCreatedByCaption.BackColor = Color.Transparent;
             lblCreatedByCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -378,9 +321,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             lblCreatedBy.Text = "—";
             lblCreatedBy.UseMnemonic = false;
 
-            // 
-            // lblNotesCaption & txtReasonNotes
-            // 
             lblNotesCaption.AutoSize = true;
             lblNotesCaption.BackColor = Color.Transparent;
             lblNotesCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -417,9 +357,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             txtReasonNotes.ShadowDecoration.CustomizableEdges = customizableEdges8;
             txtReasonNotes.Size = new Size(381, 64);
             txtReasonNotes.TabIndex = 11;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -433,9 +370,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             pageActionFooter.ShowSecondaryButton = true;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
-            // 
-            // DetainReleaseLicenseControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

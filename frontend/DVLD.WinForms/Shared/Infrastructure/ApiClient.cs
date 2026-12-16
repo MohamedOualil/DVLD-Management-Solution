@@ -90,7 +90,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
             Func<HttpRequestMessage> requestFactory,
             CancellationToken cancellationToken = default)
         {
-            // Proactive check: if access token has already expired and user is logged in
             if (_session.IsLoggedIn && _session.IsAccessTokenExpired)
             {
                 await _refreshTokenService.RefreshTokenAsync(forceRefresh: false, cancellationToken: cancellationToken);
@@ -102,7 +101,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
             var response = await SendTrackedAsync(request, cancellationToken);
 
-            // Reactive check: on 401 Unauthorized for a logged in user, force refresh and retry once
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && _session.IsLoggedIn)
             {
                 bool refreshed = await _refreshTokenService.RefreshTokenAsync(

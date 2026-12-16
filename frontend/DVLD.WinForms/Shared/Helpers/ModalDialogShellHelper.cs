@@ -6,18 +6,10 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Adds a rounded outer border and Escape-key close behavior to borderless modal dialogs.
-    /// </summary>
     public static class ModalDialogShellHelper
     {
-        // Cached border pen shared across all modal dialogs so Paint events don't allocate a Pen.
         private static readonly Pen ShellBorderPen = new(UITheme.OuterModalBorder, 2f);
 
-        /// <summary>
-        /// Wires Escape-key dismissal and rounded shell border painting onto <paramref name="form"/>
-        /// and any edge-docked child controls that overlap the dialog border.
-        /// </summary>
         public static void Attach(
             Form form,
             float borderRadius = 12f,
@@ -40,7 +32,6 @@ namespace DVLD.WinForms.Shared.Helpers
                 e.Handled = true;
             };
 
-            // Paints the form's outer rounded border translated into the sender control's coordinates.
             void PaintShellBorder(object? sender, PaintEventArgs e)
             {
                 if (sender is not Control control || form.ClientSize.Width < 4 || form.ClientSize.Height < 4)

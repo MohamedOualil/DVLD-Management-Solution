@@ -53,7 +53,6 @@ namespace DVLD.WinForms.Features.Licenses
             }
             finally
             {
-                // A newer search or reset owns the loading state once this token is cancelled.
                 if (!IsDisposed && !ct.IsCancellationRequested)
                     View.SetSearching(false);
             }
@@ -89,7 +88,6 @@ namespace DVLD.WinForms.Features.Licenses
 
         protected virtual void OnLookupDisposing() { }
 
-        // A null result means this presenter has already handled the outcome.
         protected async Task<ApiResponse<int>?> RunSaveAsync(Func<Task<ApiResponse<int>>> save)
         {
             _isSaving = true;

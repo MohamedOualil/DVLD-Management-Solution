@@ -42,14 +42,12 @@ namespace DVLD.WinForms.Shared.Infrastructure
             where TPresenter : BasePresenter<TView>
             where TView : class;
 
-        // --- History (Back / Next / Refresh) ---
         bool CanGoBack { get; }
         bool CanGoForward { get; }
         Type? CurrentPresenterType { get; }
 
         bool HasChanges { get; set; }
 
-        /// <summary>Raised whenever the history changes, so the UI can enable/disable the buttons.</summary>
         event EventHandler? HistoryChanged;
 
         ShellPageHeaderState? CurrentPageHeader { get; }

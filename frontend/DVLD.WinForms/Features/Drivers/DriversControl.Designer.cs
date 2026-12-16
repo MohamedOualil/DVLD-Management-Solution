@@ -50,9 +50,6 @@ namespace DVLD.WinForms.Features.Drivers
             ((System.ComponentModel.ISupportInitialize)driversGrid).BeginInit();
             SuspendLayout();
 
-            // 
-            // pageLayout
-            // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(pageHeader, 0, 0);
@@ -72,9 +69,6 @@ namespace DVLD.WinForms.Features.Drivers
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
 
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Licensed Drivers";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Success;
@@ -91,9 +85,6 @@ namespace DVLD.WinForms.Features.Drivers
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Drivers Directory";
 
-            // 
-            // filterBar
-            // 
             filterBar.BackColor = Color.Transparent;
             filterBar.CountText = "0 drivers";
             filterBar.Dock = DockStyle.Fill;
@@ -108,9 +99,6 @@ namespace DVLD.WinForms.Features.Drivers
             filterBar.Size = new Size(971, 60);
             filterBar.TabIndex = 1;
 
-            // 
-            // gridCard
-            // 
             gridCard.BackColor = Color.Transparent;
             gridCard.BorderColor = Color.FromArgb(220, 230, 238);
             gridCard.BorderRadius = 12;
@@ -128,9 +116,6 @@ namespace DVLD.WinForms.Features.Drivers
             gridCard.Size = new Size(971, 457);
             gridCard.TabIndex = 2;
 
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(lblEmptyState);
             gridHost.Controls.Add(driversGrid);
@@ -140,9 +125,6 @@ namespace DVLD.WinForms.Features.Drivers
             gridHost.Size = new Size(969, 406);
             gridHost.TabIndex = 0;
 
-            // 
-            // driversGrid
-            // 
             driversGrid.AllowUserToAddRows = false;
             driversGrid.AllowUserToDeleteRows = false;
             driversGrid.AllowUserToResizeRows = false;
@@ -283,9 +265,6 @@ namespace DVLD.WinForms.Features.Drivers
             colLicenseHistory.TrackVisitedState = false;
             colLicenseHistory.UseColumnTextForLinkValue = true;
 
-            // 
-            // lblEmptyState
-            // 
             lblEmptyState.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEmptyState.BackColor = Color.Transparent;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
@@ -299,9 +278,6 @@ namespace DVLD.WinForms.Features.Drivers
             lblEmptyState.UseMnemonic = false;
             lblEmptyState.Visible = false;
 
-            // 
-            // paginationBar
-            // 
             paginationBar.BackColor = Color.FromArgb(248, 250, 252);
             paginationBar.Dock = DockStyle.Bottom;
             paginationBar.Font = new Font("Segoe UI", 9F);
@@ -311,9 +287,6 @@ namespace DVLD.WinForms.Features.Drivers
             paginationBar.Size = new Size(969, 46);
             paginationBar.TabIndex = 1;
 
-            // 
-            // DriversControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

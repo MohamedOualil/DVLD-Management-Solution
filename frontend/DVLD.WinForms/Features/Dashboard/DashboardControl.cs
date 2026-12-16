@@ -106,7 +106,6 @@ namespace DVLD.WinForms.Features.Dashboard
             }
         }
 
-        // --- IDashboardView Implementation ---
 
         public void SetWelcomeHeader(string displayName, string roleText, string currentDateText)
         {
@@ -213,7 +212,6 @@ namespace DVLD.WinForms.Features.Dashboard
                 Math.Max(0, (pnlRecentGridWrap.ClientSize.Height - lblRecentEmpty.Height) / 2));
         }
 
-        // --- Custom Cell Painting ---
 
         private void DgvRecentApps_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
         {

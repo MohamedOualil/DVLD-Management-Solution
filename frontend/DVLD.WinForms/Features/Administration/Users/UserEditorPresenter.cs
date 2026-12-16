@@ -108,7 +108,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             if (IsDisposed || _mode != UserEditorMode.Create)
                 return;
 
-            // An earlier response must never link a citizen after the search text changes.
             ++_lookupVersion;
             CancelAndDisposeLoadToken();
             View.SetLookupBusy(false);

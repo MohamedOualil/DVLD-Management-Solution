@@ -38,7 +38,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
             await _semaphore.WaitAsync(cancellationToken);
             try
             {
-                // Double-check: If another concurrent call already refreshed while waiting on the lock
                 if (!forceRefresh && !_session.IsAccessTokenExpired && !string.IsNullOrEmpty(_session.CurrentToken))
                 {
                     return true;

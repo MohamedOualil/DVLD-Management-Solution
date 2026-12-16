@@ -159,7 +159,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
                 return;
             }
 
-            // Update both presenter state and UI.
             SetDirty(false);
             SetStep(ApplicationWizardStep.CreateApplication);
             View.ShowCreatedApplication(
@@ -247,7 +246,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             _selectedLicenseClassId = null;
             _selectedLicenseClassName = string.Empty;
 
-            // Move to step 2 only after loading and displaying succeeded.
             SetStep(ApplicationWizardStep.ApplicantInfoStep);
         }
 

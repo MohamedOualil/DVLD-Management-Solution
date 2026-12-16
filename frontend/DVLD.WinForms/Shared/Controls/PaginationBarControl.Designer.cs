@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Controls
 {
     partial class PaginationBarControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Controls
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -41,9 +30,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnNext = new Guna.UI2.WinForms.Guna2Button();
             pageBadgePanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // lblPaginationSummary
-            // 
             lblPaginationSummary.AutoSize = true;
             lblPaginationSummary.BackColor = Color.Transparent;
             lblPaginationSummary.Font = new Font("Segoe UI", 8.75F);
@@ -54,9 +40,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblPaginationSummary.TabIndex = 0;
             lblPaginationSummary.Text = "Showing 0 of 0 records";
             lblPaginationSummary.UseMnemonic = false;
-            // 
-            // btnPrevious
-            // 
             btnPrevious.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnPrevious.BackColor = Color.Transparent;
             btnPrevious.BorderColor = Color.FromArgb(226, 232, 240);
@@ -79,9 +62,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnPrevious.Size = new Size(34, 30);
             btnPrevious.TabIndex = 1;
             btnPrevious.Text = "<";
-            // 
-            // pageBadgePanel
-            // 
             pageBadgePanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             pageBadgePanel.BackColor = Color.Transparent;
             pageBadgePanel.BorderRadius = 6;
@@ -93,9 +73,6 @@ namespace DVLD.WinForms.Shared.Controls
             pageBadgePanel.ShadowDecoration.CustomizableEdges = customizableEdges4;
             pageBadgePanel.Size = new Size(36, 30);
             pageBadgePanel.TabIndex = 2;
-            // 
-            // lblCurrentPage
-            // 
             lblCurrentPage.BackColor = Color.Transparent;
             lblCurrentPage.Dock = DockStyle.Fill;
             lblCurrentPage.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -107,9 +84,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCurrentPage.Text = "1";
             lblCurrentPage.TextAlign = ContentAlignment.MiddleCenter;
             lblCurrentPage.UseMnemonic = false;
-            // 
-            // btnNext
-            // 
             btnNext.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnNext.BackColor = Color.Transparent;
             btnNext.BorderColor = Color.FromArgb(226, 232, 240);
@@ -132,9 +106,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnNext.Size = new Size(34, 30);
             btnNext.TabIndex = 3;
             btnNext.Text = ">";
-            // 
-            // PaginationBarControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);

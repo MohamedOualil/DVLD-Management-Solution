@@ -62,9 +62,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             feeBox.SuspendLayout();
             ruleNoticeBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -89,9 +86,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 586);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Global Permit";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
@@ -106,9 +100,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             pageHeader.Subtitle = "Issue a 1-year International Driving Permit backed by an active Class 3 local licence";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "International Driving Permit";
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search for an active Class 3 (Ordinary) local driving licence to verify eligibility.";
             statusBanner.Dock = DockStyle.Fill;
@@ -120,9 +111,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             statusBanner.TabIndex = 1;
             statusBanner.Title = "Awaiting Local License Lookup";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
@@ -136,9 +124,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 340);
             contentLayout.TabIndex = 2;
-            // 
-            // licenseLookup
-            // 
             licenseLookup.BackColor = Color.Transparent;
             licenseLookup.Dock = DockStyle.Fill;
             licenseLookup.Font = new Font("Segoe UI", 9F);
@@ -147,9 +132,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             licenseLookup.Name = "licenseLookup";
             licenseLookup.Size = new Size(540, 340);
             licenseLookup.TabIndex = 0;
-            // 
-            // permitCard
-            // 
             permitCard.BackColor = Color.Transparent;
             permitCard.BorderColor = Color.FromArgb(220, 230, 238);
             permitCard.BorderRadius = 12;
@@ -173,9 +155,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             permitCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             permitCard.Size = new Size(417, 340);
             permitCard.TabIndex = 1;
-            // 
-            // lblCardTag
-            // 
             lblCardTag.AutoSize = true;
             lblCardTag.BackColor = Color.Transparent;
             lblCardTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -186,9 +165,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblCardTag.TabIndex = 0;
             lblCardTag.Text = "INTERNATIONAL PERMIT";
             lblCardTag.UseMnemonic = false;
-            // 
-            // lblCardTitle
-            // 
             lblCardTitle.AutoSize = true;
             lblCardTitle.BackColor = Color.Transparent;
             lblCardTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -199,9 +175,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblCardTitle.TabIndex = 1;
             lblCardTitle.Text = "Permit Issuance Summary";
             lblCardTitle.UseMnemonic = false;
-            // 
-            // lblPermitIdPill
-            // 
             lblPermitIdPill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblPermitIdPill.Animated = false;
             lblPermitIdPill.BackColor = Color.Transparent;
@@ -227,18 +200,12 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblPermitIdPill.TabIndex = 2;
             lblPermitIdPill.TabStop = false;
             lblPermitIdPill.Text = "Permit: Pending";
-            // 
-            // cardDivider
-            // 
             cardDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cardDivider.BackColor = Color.FromArgb(226, 232, 240);
             cardDivider.Location = new Point(18, 56);
             cardDivider.Name = "cardDivider";
             cardDivider.Size = new Size(381, 1);
             cardDivider.TabIndex = 3;
-            // 
-            // localIdBox
-            // 
             localIdBox.BackColor = Color.Transparent;
             localIdBox.BorderColor = Color.FromArgb(226, 232, 240);
             localIdBox.BorderRadius = 8;
@@ -250,9 +217,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             localIdBox.Name = "localIdBox";
             localIdBox.Size = new Size(184, 52);
             localIdBox.TabIndex = 4;
-            // 
-            // lblLocalIdCaption
-            // 
             lblLocalIdCaption.AutoSize = true;
             lblLocalIdCaption.BackColor = Color.Transparent;
             lblLocalIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -263,9 +227,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblLocalIdCaption.TabIndex = 0;
             lblLocalIdCaption.Text = "LOCAL LICENSE ID";
             lblLocalIdCaption.UseMnemonic = false;
-            // 
-            // lblLocalLicenseId
-            // 
             lblLocalLicenseId.AutoEllipsis = true;
             lblLocalLicenseId.BackColor = Color.Transparent;
             lblLocalLicenseId.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -276,9 +237,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblLocalLicenseId.TabIndex = 1;
             lblLocalLicenseId.Text = "—";
             lblLocalLicenseId.UseMnemonic = false;
-            // 
-            // driverIdBox
-            // 
             driverIdBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             driverIdBox.BackColor = Color.Transparent;
             driverIdBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -291,9 +249,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             driverIdBox.Name = "driverIdBox";
             driverIdBox.Size = new Size(187, 52);
             driverIdBox.TabIndex = 5;
-            // 
-            // lblDriverIdCaption
-            // 
             lblDriverIdCaption.AutoSize = true;
             lblDriverIdCaption.BackColor = Color.Transparent;
             lblDriverIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -304,9 +259,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblDriverIdCaption.TabIndex = 0;
             lblDriverIdCaption.Text = "DRIVER ID";
             lblDriverIdCaption.UseMnemonic = false;
-            // 
-            // lblDriverId
-            // 
             lblDriverId.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblDriverId.AutoEllipsis = true;
             lblDriverId.BackColor = Color.Transparent;
@@ -318,9 +270,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblDriverId.TabIndex = 1;
             lblDriverId.Text = "—";
             lblDriverId.UseMnemonic = false;
-            // 
-            // issueDateBox
-            // 
             issueDateBox.BackColor = Color.Transparent;
             issueDateBox.BorderColor = Color.FromArgb(226, 232, 240);
             issueDateBox.BorderRadius = 8;
@@ -332,9 +281,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             issueDateBox.Name = "issueDateBox";
             issueDateBox.Size = new Size(184, 52);
             issueDateBox.TabIndex = 6;
-            // 
-            // lblIssueDateCaption
-            // 
             lblIssueDateCaption.AutoSize = true;
             lblIssueDateCaption.BackColor = Color.Transparent;
             lblIssueDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -345,9 +291,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblIssueDateCaption.TabIndex = 0;
             lblIssueDateCaption.Text = "ISSUE DATE";
             lblIssueDateCaption.UseMnemonic = false;
-            // 
-            // lblIssueDate
-            // 
             lblIssueDate.AutoEllipsis = true;
             lblIssueDate.BackColor = Color.Transparent;
             lblIssueDate.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold);
@@ -358,9 +301,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblIssueDate.TabIndex = 1;
             lblIssueDate.Text = "—";
             lblIssueDate.UseMnemonic = false;
-            // 
-            // expiryDateBox
-            // 
             expiryDateBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             expiryDateBox.BackColor = Color.Transparent;
             expiryDateBox.BorderColor = Color.FromArgb(153, 246, 228);
@@ -373,9 +313,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             expiryDateBox.Name = "expiryDateBox";
             expiryDateBox.Size = new Size(187, 52);
             expiryDateBox.TabIndex = 7;
-            // 
-            // lblExpiryDateCaption
-            // 
             lblExpiryDateCaption.AutoSize = true;
             lblExpiryDateCaption.BackColor = Color.Transparent;
             lblExpiryDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -386,9 +323,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblExpiryDateCaption.TabIndex = 0;
             lblExpiryDateCaption.Text = "EXPIRATION (+1 YEAR)";
             lblExpiryDateCaption.UseMnemonic = false;
-            // 
-            // lblExpirationDate
-            // 
             lblExpirationDate.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblExpirationDate.AutoEllipsis = true;
             lblExpirationDate.BackColor = Color.Transparent;
@@ -400,9 +334,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblExpirationDate.TabIndex = 1;
             lblExpirationDate.Text = "—";
             lblExpirationDate.UseMnemonic = false;
-            // 
-            // feeBox
-            // 
             feeBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             feeBox.BackColor = Color.Transparent;
             feeBox.BorderColor = Color.FromArgb(187, 247, 208);
@@ -418,9 +349,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             feeBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             feeBox.Size = new Size(381, 62);
             feeBox.TabIndex = 8;
-            // 
-            // lblFeeCaption
-            // 
             lblFeeCaption.AutoSize = true;
             lblFeeCaption.BackColor = Color.Transparent;
             lblFeeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -431,9 +359,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblFeeCaption.TabIndex = 0;
             lblFeeCaption.Text = "INTERNATIONAL PERMIT FEE";
             lblFeeCaption.UseMnemonic = false;
-            // 
-            // lblApplicationFee
-            // 
             lblApplicationFee.AutoSize = true;
             lblApplicationFee.BackColor = Color.Transparent;
             lblApplicationFee.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
@@ -444,9 +369,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblApplicationFee.TabIndex = 1;
             lblApplicationFee.Text = "—";
             lblApplicationFee.UseMnemonic = false;
-            // 
-            // lblCreatedByInline
-            // 
             lblCreatedByInline.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCreatedByInline.BackColor = Color.Transparent;
             lblCreatedByInline.Font = new Font("Segoe UI", 8.5F);
@@ -458,9 +380,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblCreatedByInline.Text = "Officer: —";
             lblCreatedByInline.TextAlign = ContentAlignment.MiddleRight;
             lblCreatedByInline.UseMnemonic = false;
-            // 
-            // ruleNoticeBox
-            // 
             ruleNoticeBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             ruleNoticeBox.BackColor = Color.Transparent;
             ruleNoticeBox.BorderColor = Color.FromArgb(153, 246, 228);
@@ -474,9 +393,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             ruleNoticeBox.ShadowDecoration.CustomizableEdges = customizableEdges8;
             ruleNoticeBox.Size = new Size(381, 62);
             ruleNoticeBox.TabIndex = 9;
-            // 
-            // lblRuleNotice
-            // 
             lblRuleNotice.BackColor = Color.Transparent;
             lblRuleNotice.Dock = DockStyle.Fill;
             lblRuleNotice.Font = new Font("Segoe UI", 8.5F);
@@ -489,9 +405,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             lblRuleNotice.Text = "Eligibility: Requires an active, non-detained Class 3 (Ordinary Driving License) and no currently active International Driving Permit.";
             lblRuleNotice.TextAlign = ContentAlignment.MiddleLeft;
             lblRuleNotice.UseMnemonic = false;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -505,9 +418,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             pageActionFooter.ShowSecondaryButton = true;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
-            // 
-            // InternationalPermitControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

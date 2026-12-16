@@ -48,9 +48,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             IntlActionMenu.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlIntlToolbar
-            // 
             pnlIntlToolbar.BackColor = Color.White;
             pnlIntlToolbar.Controls.Add(txtIntlSearch);
             pnlIntlToolbar.Controls.Add(cbIntlStatus);
@@ -60,9 +57,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             pnlIntlToolbar.Size = new Size(943, 72);
             pnlIntlToolbar.TabIndex = 1;
 
-            // 
-            // txtIntlSearch
-            // 
             txtIntlSearch.BorderColor = Color.FromArgb(220, 230, 238);
             txtIntlSearch.BorderRadius = 8;
             txtIntlSearch.Cursor = Cursors.IBeam;
@@ -83,9 +77,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             txtIntlSearch.TabIndex = 0;
             txtIntlSearch.TextOffset = new Point(8, 0);
 
-            // 
-            // cbIntlStatus
-            // 
             cbIntlStatus.BackColor = Color.Transparent;
             cbIntlStatus.BorderColor = Color.FromArgb(220, 230, 238);
             cbIntlStatus.BorderRadius = 8;
@@ -104,9 +95,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             cbIntlStatus.Size = new Size(170, 40);
             cbIntlStatus.TabIndex = 1;
 
-            // 
-            // lblIntlMessage
-            // 
             lblIntlMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblIntlMessage.BackColor = Color.Transparent;
             lblIntlMessage.Font = new Font("Segoe UI", 10F);
@@ -120,9 +108,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             lblIntlMessage.UseMnemonic = false;
             lblIntlMessage.Visible = false;
 
-            // 
-            // IntlDataGridView
-            // 
             IntlDataGridView.AllowUserToAddRows = false;
             IntlDataGridView.AllowUserToDeleteRows = false;
             IntlDataGridView.AllowUserToResizeRows = false;
@@ -237,9 +222,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             IntlPersonId.ReadOnly = true;
             IntlPersonId.Visible = false;
 
-            // 
-            // intlPaginationFooter
-            // 
             intlPaginationFooter.BackColor = Color.FromArgb(248, 250, 252);
             intlPaginationFooter.Dock = DockStyle.Bottom;
             intlPaginationFooter.Font = new Font("Segoe UI", 9F);
@@ -250,9 +232,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             intlPaginationFooter.Size = new Size(943, 46);
             intlPaginationFooter.TabIndex = 2;
 
-            // 
-            // IntlActionMenu
-            // 
             IntlActionMenu.BackColor = Color.White;
             IntlActionMenu.Font = new Font("Segoe UI", 9.5F);
             IntlActionMenu.ImageScalingSize = new Size(18, 18);
@@ -272,9 +251,6 @@ namespace DVLD.WinForms.Features.Applications.InternationalLicenses
             IntlShowHistory.Size = new Size(219, 22);
             IntlShowHistory.Text = "Driver License History";
 
-            // 
-            // InternationalLicensesTabControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;

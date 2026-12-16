@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
 {
     partial class LicenseCardControl
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
 
         #region Component Designer generated code
 
-        /// <summary> 
-        /// Required method for Designer support - do not modify 
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges cardOuterEdges = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -139,9 +128,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             classPillPanel.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // cardOuterPanel
-            // 
             cardOuterPanel.BackColor = Color.Transparent;
             cardOuterPanel.BorderColor = Color.FromArgb(220, 230, 238);
             cardOuterPanel.BorderRadius = 12;
@@ -159,9 +145,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             cardOuterPanel.Size = new Size(720, 380);
             cardOuterPanel.TabIndex = 0;
 
-            // 
-            // headerBanner
-            // 
             headerBannerEdges.BottomLeft = false;
             headerBannerEdges.BottomRight = false;
             headerBanner.BackColor = Color.Transparent;
@@ -181,9 +164,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             headerBanner.Size = new Size(718, 62);
             headerBanner.TabIndex = 0;
 
-            // 
-            // emblemBadge
-            // 
             emblemBadge.BackColor = Color.Transparent;
             emblemBadge.BorderRadius = 8;
             emblemBadge.Controls.Add(lblEmblem);
@@ -195,9 +175,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             emblemBadge.Size = new Size(38, 38);
             emblemBadge.TabIndex = 0;
 
-            // 
-            // lblEmblem
-            // 
             lblEmblem.BackColor = Color.Transparent;
             lblEmblem.Dock = DockStyle.Fill;
             lblEmblem.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -210,9 +187,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblEmblem.TextAlign = ContentAlignment.MiddleCenter;
             lblEmblem.UseMnemonic = false;
 
-            // 
-            // lblAuthorityTitle
-            // 
             lblAuthorityTitle.AutoSize = true;
             lblAuthorityTitle.BackColor = Color.Transparent;
             lblAuthorityTitle.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -224,9 +198,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblAuthorityTitle.Text = "DRIVER & VEHICLE LICENSING DEPARTMENT";
             lblAuthorityTitle.UseMnemonic = false;
 
-            // 
-            // lblClassDesc
-            // 
             lblClassDesc.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblClassDesc.AutoEllipsis = true;
             lblClassDesc.AutoSize = false;
@@ -241,9 +212,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblClassDesc.TextAlign = ContentAlignment.MiddleLeft;
             lblClassDesc.UseMnemonic = false;
 
-            // 
-            // classPillPanel
-            // 
             classPillPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             classPillPanel.BackColor = Color.Transparent;
             classPillPanel.BorderColor = Color.FromArgb(45, 212, 191);
@@ -259,9 +227,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             classPillPanel.Size = new Size(250, 34);
             classPillPanel.TabIndex = 3;
 
-            // 
-            // lblClassName
-            // 
             lblClassName.AutoEllipsis = true;
             lblClassName.BackColor = Color.Transparent;
             lblClassName.Dock = DockStyle.Fill;
@@ -275,9 +240,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblClassName.TextAlign = ContentAlignment.MiddleCenter;
             lblClassName.UseMnemonic = false;
 
-            // 
-            // cardBodyPanel
-            // 
             cardBodyPanel.BackColor = Color.White;
             cardBodyPanel.Controls.Add(photoFrame);
             cardBodyPanel.Controls.Add(licenseNoBadgePanel);
@@ -300,9 +262,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             cardBodyPanel.Size = new Size(718, 272);
             cardBodyPanel.TabIndex = 1;
 
-            // 
-            // photoFrame
-            // 
             photoFrame.BackColor = Color.Transparent;
             photoFrame.BorderColor = Color.FromArgb(220, 230, 238);
             photoFrame.BorderRadius = 10;
@@ -317,9 +276,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             photoFrame.Size = new Size(136, 144);
             photoFrame.TabIndex = 0;
 
-            // 
-            // pbPhoto
-            // 
             pbPhoto.BackColor = Color.FromArgb(248, 250, 252);
             pbPhoto.Dock = DockStyle.Fill;
             pbPhoto.Image = Properties.Resources.DefaultAvatar;
@@ -330,9 +286,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             pbPhoto.TabIndex = 0;
             pbPhoto.TabStop = false;
 
-            // 
-            // licenseNoBadgePanel
-            // 
             licenseNoBadgePanel.BackColor = Color.Transparent;
             licenseNoBadgePanel.BorderColor = Color.FromArgb(153, 246, 228);
             licenseNoBadgePanel.BorderRadius = 8;
@@ -347,9 +300,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             licenseNoBadgePanel.Size = new Size(136, 44);
             licenseNoBadgePanel.TabIndex = 1;
 
-            // 
-            // lblLicenseNoTitle
-            // 
             lblLicenseNoTitle.AutoSize = true;
             lblLicenseNoTitle.BackColor = Color.Transparent;
             lblLicenseNoTitle.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -361,9 +311,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblLicenseNoTitle.Text = "LICENSE NO";
             lblLicenseNoTitle.UseMnemonic = false;
 
-            // 
-            // lblLicenseNo
-            // 
             lblLicenseNo.AutoEllipsis = true;
             lblLicenseNo.BackColor = Color.Transparent;
             lblLicenseNo.Font = new Font("Consolas", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -376,9 +323,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblLicenseNo.TextAlign = ContentAlignment.MiddleLeft;
             lblLicenseNo.UseMnemonic = false;
 
-            // 
-            // driverIdBadgePanel
-            // 
             driverIdBadgePanel.BackColor = Color.Transparent;
             driverIdBadgePanel.BorderColor = Color.FromArgb(226, 232, 240);
             driverIdBadgePanel.BorderRadius = 8;
@@ -393,9 +337,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             driverIdBadgePanel.Size = new Size(136, 44);
             driverIdBadgePanel.TabIndex = 2;
 
-            // 
-            // lblDriverIdTitle
-            // 
             lblDriverIdTitle.AutoSize = true;
             lblDriverIdTitle.BackColor = Color.Transparent;
             lblDriverIdTitle.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -407,9 +348,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDriverIdTitle.Text = "DRIVER ID";
             lblDriverIdTitle.UseMnemonic = false;
 
-            // 
-            // lblDriverId
-            // 
             lblDriverId.AutoEllipsis = true;
             lblDriverId.BackColor = Color.Transparent;
             lblDriverId.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -422,9 +360,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDriverId.TextAlign = ContentAlignment.MiddleLeft;
             lblDriverId.UseMnemonic = false;
 
-            // 
-            // lblHolderSection
-            // 
             lblHolderSection.AutoSize = true;
             lblHolderSection.BackColor = Color.Transparent;
             lblHolderSection.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -436,9 +371,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblHolderSection.Text = "LICENSE HOLDER & IDENTITY";
             lblHolderSection.UseMnemonic = false;
 
-            // 
-            // lblFullNameCap
-            // 
             lblFullNameCap.AutoSize = true;
             lblFullNameCap.BackColor = Color.Transparent;
             lblFullNameCap.Font = new Font("Segoe UI", 7F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -450,9 +382,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblFullNameCap.Text = "FULL NAME";
             lblFullNameCap.UseMnemonic = false;
 
-            // 
-            // lblFullName
-            // 
             lblFullName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblFullName.AutoEllipsis = true;
             lblFullName.BackColor = Color.Transparent;
@@ -466,9 +395,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblFullName.TextAlign = ContentAlignment.MiddleLeft;
             lblFullName.UseMnemonic = false;
 
-            // 
-            // nationalNoBox
-            // 
             nationalNoBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             nationalNoBox.BackColor = Color.Transparent;
             nationalNoBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -484,9 +410,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             nationalNoBox.Size = new Size(172, 44);
             nationalNoBox.TabIndex = 6;
 
-            // 
-            // lblNationalNoCap
-            // 
             lblNationalNoCap.AutoSize = true;
             lblNationalNoCap.BackColor = Color.Transparent;
             lblNationalNoCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -498,9 +421,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblNationalNoCap.Text = "NATIONAL NO";
             lblNationalNoCap.UseMnemonic = false;
 
-            // 
-            // lblNationalNo
-            // 
             lblNationalNo.AutoEllipsis = true;
             lblNationalNo.BackColor = Color.Transparent;
             lblNationalNo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -513,9 +433,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblNationalNo.TextAlign = ContentAlignment.MiddleLeft;
             lblNationalNo.UseMnemonic = false;
 
-            // 
-            // genderBox
-            // 
             genderBox.BackColor = Color.Transparent;
             genderBox.BorderColor = Color.FromArgb(226, 232, 240);
             genderBox.BorderRadius = 8;
@@ -531,9 +448,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             genderBox.Size = new Size(168, 48);
             genderBox.TabIndex = 7;
 
-            // 
-            // lblGenderCap
-            // 
             lblGenderCap.AutoSize = true;
             lblGenderCap.BackColor = Color.Transparent;
             lblGenderCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -545,9 +459,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblGenderCap.Text = "GENDER";
             lblGenderCap.UseMnemonic = false;
 
-            // 
-            // GenderIcon
-            // 
             GenderIcon.BackColor = Color.Transparent;
             GenderIcon.Location = new Point(12, 23);
             GenderIcon.Name = "GenderIcon";
@@ -556,9 +467,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             GenderIcon.TabIndex = 1;
             GenderIcon.TabStop = false;
 
-            // 
-            // lblGender
-            // 
             lblGender.AutoEllipsis = true;
             lblGender.BackColor = Color.Transparent;
             lblGender.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -571,9 +479,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblGender.TextAlign = ContentAlignment.MiddleLeft;
             lblGender.UseMnemonic = false;
 
-            // 
-            // dobBox
-            // 
             dobBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dobBox.BackColor = Color.Transparent;
             dobBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -589,9 +494,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             dobBox.Size = new Size(170, 48);
             dobBox.TabIndex = 8;
 
-            // 
-            // lblDobCap
-            // 
             lblDobCap.AutoSize = true;
             lblDobCap.BackColor = Color.Transparent;
             lblDobCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -603,9 +505,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDobCap.Text = "DATE OF BIRTH";
             lblDobCap.UseMnemonic = false;
 
-            // 
-            // lblDateOfBirth
-            // 
             lblDateOfBirth.AutoEllipsis = true;
             lblDateOfBirth.BackColor = Color.Transparent;
             lblDateOfBirth.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -618,9 +517,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDateOfBirth.TextAlign = ContentAlignment.MiddleLeft;
             lblDateOfBirth.UseMnemonic = false;
 
-            // 
-            // reasonBox
-            // 
             reasonBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             reasonBox.BackColor = Color.Transparent;
             reasonBox.BorderColor = Color.FromArgb(153, 246, 228);
@@ -636,9 +532,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             reasonBox.Size = new Size(172, 48);
             reasonBox.TabIndex = 9;
 
-            // 
-            // lblIssueReasonCap
-            // 
             lblIssueReasonCap.AutoSize = true;
             lblIssueReasonCap.BackColor = Color.Transparent;
             lblIssueReasonCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -650,9 +543,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblIssueReasonCap.Text = "ISSUE REASON";
             lblIssueReasonCap.UseMnemonic = false;
 
-            // 
-            // lblIssueReason
-            // 
             lblIssueReason.AutoEllipsis = true;
             lblIssueReason.BackColor = Color.Transparent;
             lblIssueReason.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -665,9 +555,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblIssueReason.TextAlign = ContentAlignment.MiddleLeft;
             lblIssueReason.UseMnemonic = false;
 
-            // 
-            // sectionDivider
-            // 
             sectionDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             sectionDivider.BackColor = Color.FromArgb(226, 232, 240);
             sectionDivider.Location = new Point(171, 140);
@@ -675,9 +562,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             sectionDivider.Size = new Size(530, 1);
             sectionDivider.TabIndex = 10;
 
-            // 
-            // lblValiditySection
-            // 
             lblValiditySection.AutoSize = true;
             lblValiditySection.BackColor = Color.Transparent;
             lblValiditySection.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -689,9 +573,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblValiditySection.Text = "VALIDITY & ENDORSEMENTS";
             lblValiditySection.UseMnemonic = false;
 
-            // 
-            // issueDateBox
-            // 
             issueDateBox.BackColor = Color.Transparent;
             issueDateBox.BorderColor = Color.FromArgb(226, 232, 240);
             issueDateBox.BorderRadius = 8;
@@ -706,9 +587,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             issueDateBox.Size = new Size(168, 44);
             issueDateBox.TabIndex = 12;
 
-            // 
-            // lblIssueDateCap
-            // 
             lblIssueDateCap.AutoSize = true;
             lblIssueDateCap.BackColor = Color.Transparent;
             lblIssueDateCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -720,9 +598,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblIssueDateCap.Text = "ISSUE DATE";
             lblIssueDateCap.UseMnemonic = false;
 
-            // 
-            // lblIssueDate
-            // 
             lblIssueDate.AutoEllipsis = true;
             lblIssueDate.BackColor = Color.Transparent;
             lblIssueDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -735,9 +610,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblIssueDate.TextAlign = ContentAlignment.MiddleLeft;
             lblIssueDate.UseMnemonic = false;
 
-            // 
-            // expDateBox
-            // 
             expDateBox.BackColor = Color.Transparent;
             expDateBox.BorderColor = Color.FromArgb(226, 232, 240);
             expDateBox.BorderRadius = 8;
@@ -752,9 +624,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             expDateBox.Size = new Size(168, 44);
             expDateBox.TabIndex = 13;
 
-            // 
-            // lblExpDateCap
-            // 
             lblExpDateCap.AutoSize = true;
             lblExpDateCap.BackColor = Color.Transparent;
             lblExpDateCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -766,9 +635,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblExpDateCap.Text = "EXPIRATION DATE";
             lblExpDateCap.UseMnemonic = false;
 
-            // 
-            // lblExpirationDate
-            // 
             lblExpirationDate.AutoEllipsis = true;
             lblExpirationDate.BackColor = Color.Transparent;
             lblExpirationDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -781,9 +647,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblExpirationDate.TextAlign = ContentAlignment.MiddleLeft;
             lblExpirationDate.UseMnemonic = false;
 
-            // 
-            // notesPanel
-            // 
             notesPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             notesPanel.BackColor = Color.Transparent;
             notesPanel.BorderColor = Color.FromArgb(226, 232, 240);
@@ -799,9 +662,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             notesPanel.Size = new Size(352, 92);
             notesPanel.TabIndex = 14;
 
-            // 
-            // lblNotesCap
-            // 
             lblNotesCap.AutoSize = true;
             lblNotesCap.BackColor = Color.Transparent;
             lblNotesCap.Font = new Font("Segoe UI", 6.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -813,9 +673,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblNotesCap.Text = "RESTRICTIONS & NOTES";
             lblNotesCap.UseMnemonic = false;
 
-            // 
-            // lblNotes
-            // 
             lblNotes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblNotes.AutoEllipsis = true;
             lblNotes.BackColor = Color.Transparent;
@@ -828,9 +685,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblNotes.Text = "No restrictions or special notes recorded.";
             lblNotes.UseMnemonic = false;
 
-            // 
-            // statusPanel
-            // 
             statusPanelEdges.TopLeft = false;
             statusPanelEdges.TopRight = false;
             statusPanel.BackColor = Color.Transparent;
@@ -849,9 +703,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             statusPanel.Size = new Size(718, 44);
             statusPanel.TabIndex = 2;
 
-            // 
-            // statusTopDivider
-            // 
             statusTopDivider.BackColor = Color.FromArgb(226, 232, 240);
             statusTopDivider.Dock = DockStyle.Top;
             statusTopDivider.Location = new Point(0, 0);
@@ -859,9 +710,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             statusTopDivider.Size = new Size(718, 1);
             statusTopDivider.TabIndex = 0;
 
-            // 
-            // statusPill
-            // 
             statusPill.BackColor = Color.Transparent;
             statusPill.BorderRadius = 13;
             statusPill.Controls.Add(lblStatusText);
@@ -873,9 +721,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             statusPill.Size = new Size(106, 26);
             statusPill.TabIndex = 1;
 
-            // 
-            // lblStatusText
-            // 
             lblStatusText.BackColor = Color.Transparent;
             lblStatusText.Dock = DockStyle.Fill;
             lblStatusText.Font = new Font("Segoe UI", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -888,9 +733,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblStatusText.TextAlign = ContentAlignment.MiddleCenter;
             lblStatusText.UseMnemonic = false;
 
-            // 
-            // detainedPill
-            // 
             detainedPill.BackColor = Color.Transparent;
             detainedPill.BorderColor = Color.FromArgb(226, 232, 240);
             detainedPill.BorderRadius = 13;
@@ -905,9 +747,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             detainedPill.Size = new Size(140, 26);
             detainedPill.TabIndex = 2;
 
-            // 
-            // lblDetainedDot
-            // 
             lblDetainedDot.AutoSize = true;
             lblDetainedDot.BackColor = Color.Transparent;
             lblDetainedDot.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -919,9 +758,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDetainedDot.Text = "●";
             lblDetainedDot.UseMnemonic = false;
 
-            // 
-            // lblDetainedText
-            // 
             lblDetainedText.AutoEllipsis = true;
             lblDetainedText.BackColor = Color.Transparent;
             lblDetainedText.Font = new Font("Segoe UI", 8F, FontStyle.Bold, GraphicsUnit.Point, 0);
@@ -933,9 +769,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblDetainedText.Text = "Clear Record";
             lblDetainedText.UseMnemonic = false;
 
-            // 
-            // lblLicenseClass
-            // 
             lblLicenseClass.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblLicenseClass.AutoEllipsis = true;
             lblLicenseClass.BackColor = Color.Transparent;
@@ -949,9 +782,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblLicenseClass.TextAlign = ContentAlignment.MiddleLeft;
             lblLicenseClass.UseMnemonic = false;
 
-            // 
-            // lblExpires
-            // 
             lblExpires.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblExpires.AutoEllipsis = true;
             lblExpires.BackColor = Color.Transparent;
@@ -965,9 +795,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             lblExpires.TextAlign = ContentAlignment.MiddleRight;
             lblExpires.UseMnemonic = false;
 
-            // 
-            // LicenseCardControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

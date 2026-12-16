@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Controls
 {
     partial class PageHeaderControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Controls
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -47,9 +36,6 @@ namespace DVLD.WinForms.Shared.Controls
             headerCard.SuspendLayout();
             statusBadgePanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // headerCard
-            // 
             headerCard.BackColor = Color.Transparent;
             headerCard.BorderColor = Color.FromArgb(226, 232, 240);
             headerCard.BorderRadius = 10;
@@ -67,9 +53,6 @@ namespace DVLD.WinForms.Shared.Controls
             headerCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             headerCard.Size = new Size(971, 68);
             headerCard.TabIndex = 0;
-            // 
-            // statusBadgePanel
-            // 
             statusBadgePanel.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             statusBadgePanel.BackColor = Color.Transparent;
             statusBadgePanel.BorderColor = Color.FromArgb(153, 246, 228);
@@ -84,9 +67,6 @@ namespace DVLD.WinForms.Shared.Controls
             statusBadgePanel.ShadowDecoration.CustomizableEdges = customizableEdges4;
             statusBadgePanel.Size = new Size(114, 24);
             statusBadgePanel.TabIndex = 3;
-            // 
-            // statusDot
-            // 
             statusDot.BackColor = Color.Transparent;
             statusDot.BorderRadius = 3;
             statusDot.CustomizableEdges = customizableEdges5;
@@ -96,9 +76,6 @@ namespace DVLD.WinForms.Shared.Controls
             statusDot.ShadowDecoration.CustomizableEdges = customizableEdges6;
             statusDot.Size = new Size(6, 6);
             statusDot.TabIndex = 0;
-            // 
-            // lblBadgeText
-            // 
             lblBadgeText.AutoEllipsis = true;
             lblBadgeText.BackColor = Color.Transparent;
             lblBadgeText.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
@@ -110,9 +87,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblBadgeText.Text = "Active Record";
             lblBadgeText.TextAlign = ContentAlignment.MiddleLeft;
             lblBadgeText.UseMnemonic = false;
-            // 
-            // lblTitle
-            // 
             lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblTitle.AutoEllipsis = true;
             lblTitle.BackColor = Color.Transparent;
@@ -124,9 +98,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblTitle.TabIndex = 1;
             lblTitle.Text = "Page Header Title";
             lblTitle.UseMnemonic = false;
-            // 
-            // lblSubtitle
-            // 
             lblSubtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblSubtitle.AutoEllipsis = true;
             lblSubtitle.BackColor = Color.Transparent;
@@ -138,9 +109,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSubtitle.TabIndex = 2;
             lblSubtitle.Text = "Manage and review details for this record";
             lblSubtitle.UseMnemonic = false;
-            // 
-            // btnBack
-            // 
             btnBack.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             btnBack.BackColor = Color.Transparent;
             btnBack.BorderColor = Color.FromArgb(226, 232, 240);
@@ -159,9 +127,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnBack.Size = new Size(32, 32);
             btnBack.TabIndex = 4;
             btnBack.Text = "✕";
-            // 
-            // bottomHairline
-            // 
             bottomHairline.BackColor = Color.FromArgb(226, 232, 240);
             bottomHairline.Dock = DockStyle.Bottom;
             bottomHairline.Location = new Point(0, 67);
@@ -169,9 +134,6 @@ namespace DVLD.WinForms.Shared.Controls
             bottomHairline.Size = new Size(971, 1);
             bottomHairline.TabIndex = 5;
             bottomHairline.Visible = false;
-            // 
-            // PageHeaderControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

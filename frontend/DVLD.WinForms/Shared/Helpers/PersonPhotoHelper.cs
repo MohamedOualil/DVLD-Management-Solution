@@ -20,10 +20,6 @@ namespace DVLD.WinForms.Shared.Helpers
         public static PhotoSelectionResult Success(string filePath, byte[] bytes) => new(false, true, filePath, bytes, null);
     }
 
-    /// <summary>
-    /// Centralizes citizen/profile photo picking, validation, media-type lookup,
-    /// and PictureBox loading/clearing.
-    /// </summary>
     public static class PersonPhotoHelper
     {
         public const long MaxFileSizeBytes = 2 * 1024 * 1024;
@@ -203,7 +199,7 @@ namespace DVLD.WinForms.Shared.Helpers
 
                 const int maxDisplayDim = 512;
                 if (temp.Width <= maxDisplayDim && temp.Height <= maxDisplayDim)
-                    return new Bitmap(temp); // Copy so MemoryStream can close safely
+                    return new Bitmap(temp);
 
                 float scale = Math.Min((float)maxDisplayDim / temp.Width, (float)maxDisplayDim / temp.Height);
                 int targetWidth = Math.Max(1, (int)Math.Round(temp.Width * scale));

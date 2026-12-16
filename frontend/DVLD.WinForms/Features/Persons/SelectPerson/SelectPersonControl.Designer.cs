@@ -43,9 +43,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchPanel.SuspendLayout();
             applicantPanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // searchPanel
-            // 
             searchPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             searchPanel.BorderColor = Color.FromArgb(220, 230, 238);
             searchPanel.BorderRadius = 12;
@@ -65,9 +62,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchPanel.ShadowDecoration.CustomizableEdges = customizableEdges8;
             searchPanel.Size = new Size(986, 130);
             searchPanel.TabIndex = 0;
-            // 
-            // searchHeading
-            // 
             searchHeading.BackColor = Color.Transparent;
             searchHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             searchHeading.ForeColor = Color.FromArgb(15, 23, 42);
@@ -77,9 +71,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchHeading.TabIndex = 0;
             searchHeading.Text = "Find a person";
             searchHeading.UseMnemonic = false;
-            // 
-            // searchHint
-            // 
             searchHint.BackColor = Color.Transparent;
             searchHint.ForeColor = Color.FromArgb(100, 116, 139);
             searchHint.Location = new Point(16, 31);
@@ -88,9 +79,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchHint.TabIndex = 1;
             searchHint.Text = "Search by person ID or national number.";
             searchHint.UseMnemonic = false;
-            // 
-            // searchByCaption
-            // 
             searchByCaption.BackColor = Color.Transparent;
             searchByCaption.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
             searchByCaption.ForeColor = Color.FromArgb(71, 85, 105);
@@ -100,9 +88,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchByCaption.TabIndex = 2;
             searchByCaption.Text = "SEARCH BY";
             searchByCaption.UseMnemonic = false;
-            // 
-            // searchCaption
-            // 
             searchCaption.BackColor = Color.Transparent;
             searchCaption.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
             searchCaption.ForeColor = Color.FromArgb(71, 85, 105);
@@ -112,9 +97,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             searchCaption.TabIndex = 3;
             searchCaption.Text = "PERSON ID";
             searchCaption.UseMnemonic = false;
-            // 
-            // cbSearchBy
-            // 
             cbSearchBy.BackColor = Color.Transparent;
             cbSearchBy.BorderColor = Color.FromArgb(203, 213, 225);
             cbSearchBy.BorderRadius = 8;
@@ -133,9 +115,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             cbSearchBy.Size = new Size(180, 36);
             cbSearchBy.TabIndex = 0;
             cbSearchBy.SelectedIndexChanged += cbSearchBy_SelectedIndexChanged;
-            // 
-            // txtSearch
-            // 
             txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtSearch.BorderColor = Color.FromArgb(203, 213, 225);
             txtSearch.BorderRadius = 8;
@@ -158,9 +137,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             txtSearch.TabIndex = 1;
             txtSearch.TextChanged += txtSearch_TextChanged;
             txtSearch.KeyDown += txtSearch_KeyDown;
-            // 
-            // SearchButton
-            // 
             SearchButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             SearchButton.BorderColor = Color.FromArgb(13, 148, 136);
             SearchButton.BorderRadius = 8;
@@ -182,9 +158,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             SearchButton.TabIndex = 2;
             SearchButton.Text = "Search";
             SearchButton.Click += SearchButton_Click;
-            // 
-            // statusBanner
-            // 
             statusBanner.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search for an applicant above.";
@@ -197,9 +170,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             statusBanner.Title = "Search unsuccessful";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Danger;
             statusBanner.Visible = false;
-            // 
-            // applicantPanel
-            // 
             applicantPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             applicantPanel.BorderColor = Color.FromArgb(220, 230, 238);
             applicantPanel.BorderRadius = 12;
@@ -218,9 +188,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             applicantPanel.ShadowDecoration.CustomizableEdges = customizableEdges12;
             applicantPanel.Size = new Size(986, 309);
             applicantPanel.TabIndex = 1;
-            // 
-            // applicantHeading
-            // 
             applicantHeading.BackColor = Color.Transparent;
             applicantHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             applicantHeading.ForeColor = Color.FromArgb(15, 23, 42);
@@ -230,27 +197,18 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             applicantHeading.TabIndex = 0;
             applicantHeading.Text = "Applicant information";
             applicantHeading.UseMnemonic = false;
-            // 
-            // personDivider
-            // 
             personDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             personDivider.BackColor = Color.FromArgb(226, 232, 240);
             personDivider.Location = new Point(1, 40);
             personDivider.Name = "personDivider";
             personDivider.Size = new Size(984, 1);
             personDivider.TabIndex = 1;
-            // 
-            // personDetailControl1
-            // 
             personDetailControl1.BackColor = Color.White;
             personDetailControl1.Location = new Point(17, 43);
             personDetailControl1.Name = "personDetailControl1";
             personDetailControl1.Size = new Size(520, 265);
             personDetailControl1.TabIndex = 0;
             personDetailControl1.Visible = false;
-            // 
-            // selectionHintHeading
-            // 
             selectionHintHeading.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             selectionHintHeading.BackColor = Color.Transparent;
             selectionHintHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -261,9 +219,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             selectionHintHeading.TabIndex = 2;
             selectionHintHeading.Text = "Before you continue";
             selectionHintHeading.UseMnemonic = false;
-            // 
-            // selectionHint
-            // 
             selectionHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             selectionHint.BackColor = Color.Transparent;
             selectionHint.Font = new Font("Segoe UI", 10F);
@@ -274,9 +229,6 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
             selectionHint.TabIndex = 3;
             selectionHint.Text = "Check the applicant's identity and contact details before continuing to licence class selection.";
             selectionHint.UseMnemonic = false;
-            // 
-            // SelectPersonControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

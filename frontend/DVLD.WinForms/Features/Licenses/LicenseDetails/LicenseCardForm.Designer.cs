@@ -72,7 +72,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             formDrag.TargetControl = headerPanel;
             formDrag.UseTransparentDrag = true;
 
-            // Header strip
             headerPanel.BackColor = Color.White;
             headerPanel.Controls.Add(headerIconBadge);
             headerPanel.Controls.Add(titleLabel);
@@ -188,7 +187,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             headerDivider.Size = new Size(768, 1);
             headerDivider.TabIndex = 6;
 
-            // Body canvas
             bodyPanel.BackColor = Color.FromArgb(243, 247, 249);
             bodyPanel.Controls.Add(cardContainerPanel);
             bodyPanel.Dock = DockStyle.Fill;
@@ -216,7 +214,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             licenseCardControl1.Size = new Size(720, 380);
             licenseCardControl1.TabIndex = 0;
 
-            // Footer bar
             footerPanel.BackColor = Color.White;
             footerPanel.Controls.Add(closeButton);
             footerPanel.Controls.Add(lblFooterHint);
@@ -262,7 +259,6 @@ namespace DVLD.WinForms.Features.Licenses.LicenseDetails
             closeButton.TabIndex = 2;
             closeButton.Text = "Close";
 
-            // LicenseCardForm
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

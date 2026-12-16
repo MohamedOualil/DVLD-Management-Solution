@@ -37,9 +37,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             contentLayout.SuspendLayout();
             notesCard.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -67,9 +64,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 641);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● First Issuance";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
@@ -84,9 +78,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             pageHeader.Subtitle = "Verify examination eligibility and issue the first-time driving licence";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Issue Driving Licence";
-            // 
-            // applicantBanner
-            // 
             applicantBanner.BackColor = Color.Transparent;
             applicantBanner.Dock = DockStyle.Fill;
             applicantBanner.Font = new Font("Segoe UI", 9F);
@@ -96,9 +87,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             applicantBanner.ShowViewPersonButton = true;
             applicantBanner.Size = new Size(971, 96);
             applicantBanner.TabIndex = 1;
-            // 
-            // eligibilityBanner
-            // 
             eligibilityBanner.BackColor = Color.Transparent;
             eligibilityBanner.Description = "Checking passed examination records and application standing…";
             eligibilityBanner.Dock = DockStyle.Fill;
@@ -110,9 +98,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             eligibilityBanner.TabIndex = 2;
             eligibilityBanner.Title = "Loading application information…";
             eligibilityBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
@@ -126,9 +111,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 289);
             contentLayout.TabIndex = 3;
-            // 
-            // applicationMetadataCard
-            // 
             applicationMetadataCard.BackColor = Color.Transparent;
             applicationMetadataCard.Dock = DockStyle.Fill;
             applicationMetadataCard.Font = new Font("Segoe UI", 9F);
@@ -138,9 +120,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             applicationMetadataCard.Name = "applicationMetadataCard";
             applicationMetadataCard.Size = new Size(430, 289);
             applicationMetadataCard.TabIndex = 0;
-            // 
-            // notesCard
-            // 
             notesCard.BackColor = Color.Transparent;
             notesCard.BorderColor = Color.FromArgb(220, 230, 238);
             notesCard.BorderRadius = 12;
@@ -160,9 +139,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             notesCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             notesCard.Size = new Size(527, 289);
             notesCard.TabIndex = 1;
-            // 
-            // lblNotesTag
-            // 
             lblNotesTag.AutoSize = true;
             lblNotesTag.BackColor = Color.Transparent;
             lblNotesTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -173,9 +149,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             lblNotesTag.TabIndex = 0;
             lblNotesTag.Text = "ISSUANCE NOTES";
             lblNotesTag.UseMnemonic = false;
-            // 
-            // lblNotesTitle
-            // 
             lblNotesTitle.AutoSize = true;
             lblNotesTitle.BackColor = Color.Transparent;
             lblNotesTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -186,9 +159,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             lblNotesTitle.TabIndex = 1;
             lblNotesTitle.Text = "Licence Remarks & Conditions";
             lblNotesTitle.UseMnemonic = false;
-            // 
-            // lblNotesOptional
-            // 
             lblNotesOptional.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblNotesOptional.AutoSize = true;
             lblNotesOptional.BackColor = Color.Transparent;
@@ -200,18 +170,12 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             lblNotesOptional.TabIndex = 2;
             lblNotesOptional.Text = "Optional";
             lblNotesOptional.UseMnemonic = false;
-            // 
-            // notesDivider
-            // 
             notesDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             notesDivider.BackColor = Color.FromArgb(226, 232, 240);
             notesDivider.Location = new Point(18, 56);
             notesDivider.Name = "notesDivider";
             notesDivider.Size = new Size(491, 1);
             notesDivider.TabIndex = 3;
-            // 
-            // lblNotesPrompt
-            // 
             lblNotesPrompt.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblNotesPrompt.BackColor = Color.Transparent;
             lblNotesPrompt.Font = new Font("Segoe UI", 8.75F);
@@ -222,9 +186,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             lblNotesPrompt.TabIndex = 4;
             lblNotesPrompt.Text = "Record any driving restrictions, medical endorsements, or inspector comments to attach to this licence.";
             lblNotesPrompt.UseMnemonic = false;
-            // 
-            // notesTextBox
-            // 
             notesTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             notesTextBox.BorderColor = Color.FromArgb(220, 230, 238);
             notesTextBox.BorderRadius = 8;
@@ -251,9 +212,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             notesTextBox.Size = new Size(491, 163);
             notesTextBox.TabIndex = 5;
             notesTextBox.TextChanged += notesTextBox_TextChanged;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -267,9 +225,6 @@ namespace DVLD.WinForms.Features.Applications.IssueDrivingLicense
             pageActionFooter.ShowSecondaryButton = false;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 4;
-            // 
-            // IssueDrivingLicenseControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

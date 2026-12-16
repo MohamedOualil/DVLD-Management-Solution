@@ -41,9 +41,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             detailsLayout.SuspendLayout();
             applicantPanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -67,9 +64,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 627);
             pageLayout.TabIndex = 0;
-            // 
-            // actionBarPanel
-            // 
             actionBarPanel.BackColor = Color.Transparent;
             actionBarPanel.Controls.Add(lblOverviewCaption);
             actionBarPanel.Controls.Add(btnMoreActions);
@@ -80,9 +74,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             actionBarPanel.Name = "actionBarPanel";
             actionBarPanel.Size = new Size(971, 36);
             actionBarPanel.TabIndex = 0;
-            // 
-            // lblOverviewCaption
-            // 
             lblOverviewCaption.AutoSize = true;
             lblOverviewCaption.BackColor = Color.Transparent;
             lblOverviewCaption.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
@@ -93,9 +84,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             lblOverviewCaption.TabIndex = 0;
             lblOverviewCaption.Text = "Application Overview";
             lblOverviewCaption.UseMnemonic = false;
-            // 
-            // btnMoreActions
-            // 
             btnMoreActions.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMoreActions.BackColor = Color.Transparent;
             btnMoreActions.BorderColor = Color.FromArgb(226, 232, 240);
@@ -118,9 +106,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             btnMoreActions.TabIndex = 2;
             btnMoreActions.Text = "⋯";
             btnMoreActions.Click += btnMoreActions_Click;
-            // 
-            // EditButton
-            // 
             EditButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             EditButton.BorderColor = Color.FromArgb(13, 148, 136);
             EditButton.BorderRadius = 8;
@@ -145,24 +130,15 @@ namespace DVLD.WinForms.Features.Applications.Detail
             EditButton.Text = "Edit Application";
             EditButton.TextOffset = new Point(4, 0);
             EditButton.Click += EditButton_Click;
-            // 
-            // moreActionsMenu
-            // 
             moreActionsMenu.Items.AddRange(new ToolStripItem[] { cancelApplicationMenuItem });
             moreActionsMenu.Name = "moreActionsMenu";
             moreActionsMenu.Size = new Size(195, 48);
-            // 
-            // cancelApplicationMenuItem
-            // 
             cancelApplicationMenuItem.Image = Properties.Resources.icons8_delete_30;
             cancelApplicationMenuItem.Name = "cancelApplicationMenuItem";
             cancelApplicationMenuItem.Size = new Size(194, 22);
             cancelApplicationMenuItem.Tag = "destructive";
             cancelApplicationMenuItem.Text = "Cancel Application";
             cancelApplicationMenuItem.Click += CancelButton_Click;
-            // 
-            // detailsLayout
-            // 
             detailsLayout.ColumnCount = 2;
             detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44F));
             detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56F));
@@ -176,9 +152,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             detailsLayout.Size = new Size(971, 289);
             detailsLayout.TabIndex = 1;
-            // 
-            // applicationMetadataCard
-            // 
             applicationMetadataCard.BackColor = Color.Transparent;
             applicationMetadataCard.Dock = DockStyle.Fill;
             applicationMetadataCard.Font = new Font("Segoe UI", 9F);
@@ -188,9 +161,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             applicationMetadataCard.Name = "applicationMetadataCard";
             applicationMetadataCard.Size = new Size(427, 289);
             applicationMetadataCard.TabIndex = 0;
-            // 
-            // applicantPanel
-            // 
             applicantPanel.BorderColor = Color.FromArgb(220, 230, 238);
             applicantPanel.BorderRadius = 12;
             applicantPanel.BorderThickness = 1;
@@ -205,9 +175,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             applicantPanel.ShadowDecoration.CustomizableEdges = customizableEdges12;
             applicantPanel.Size = new Size(530, 289);
             applicantPanel.TabIndex = 1;
-            // 
-            // personDetailControl1
-            // 
             personDetailControl1.BackColor = Color.White;
             personDetailControl1.Dock = DockStyle.Fill;
             personDetailControl1.Font = new Font("Segoe UI", 9F);
@@ -215,9 +182,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             personDetailControl1.Name = "personDetailControl1";
             personDetailControl1.Size = new Size(506, 265);
             personDetailControl1.TabIndex = 0;
-            // 
-            // testRoadmapControl
-            // 
             testRoadmapControl.BackColor = Color.Transparent;
             testRoadmapControl.Dock = DockStyle.Fill;
             testRoadmapControl.Font = new Font("Segoe UI", 9F);
@@ -227,9 +191,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             testRoadmapControl.Name = "testRoadmapControl";
             testRoadmapControl.Size = new Size(971, 188);
             testRoadmapControl.TabIndex = 2;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -244,9 +205,6 @@ namespace DVLD.WinForms.Features.Applications.Detail
             pageActionFooter.ShowSecondaryButton = false;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
-            // 
-            // ApplicationDetailControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

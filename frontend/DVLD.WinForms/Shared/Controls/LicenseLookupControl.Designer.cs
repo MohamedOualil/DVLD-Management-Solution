@@ -65,9 +65,6 @@ namespace DVLD.WinForms.Shared.Controls
             nationalNoBox.SuspendLayout();
             driverIdBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // lookupCard
-            // 
             lookupCard.BackColor = Color.Transparent;
             lookupCard.BorderColor = Color.FromArgb(220, 230, 238);
             lookupCard.BorderRadius = 12;
@@ -102,9 +99,6 @@ namespace DVLD.WinForms.Shared.Controls
             lookupCard.ShadowDecoration.CustomizableEdges = customizableEdges16;
             lookupCard.Size = new Size(540, 340);
             lookupCard.TabIndex = 0;
-            // 
-            // lblSearchCaption
-            // 
             lblSearchCaption.AutoSize = true;
             lblSearchCaption.BackColor = Color.Transparent;
             lblSearchCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -115,9 +109,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSearchCaption.TabIndex = 0;
             lblSearchCaption.Text = "FIND LOCAL DRIVING LICENSE";
             lblSearchCaption.UseMnemonic = false;
-            // 
-            // txtLicenseId
-            // 
             txtLicenseId.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtLicenseId.BorderColor = Color.FromArgb(220, 230, 238);
             txtLicenseId.BorderRadius = 8;
@@ -143,9 +134,6 @@ namespace DVLD.WinForms.Shared.Controls
             txtLicenseId.Size = new Size(256, 36);
             txtLicenseId.TabIndex = 1;
             txtLicenseId.TextOffset = new Point(8, 0);
-            // 
-            // btnFindLicense
-            // 
             btnFindLicense.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnFindLicense.BackColor = Color.Transparent;
             btnFindLicense.BorderColor = Color.FromArgb(13, 148, 136);
@@ -167,9 +155,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnFindLicense.Size = new Size(112, 36);
             btnFindLicense.TabIndex = 2;
             btnFindLicense.Text = "Find License";
-            // 
-            // btnViewCard
-            // 
             btnViewCard.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnViewCard.BackColor = Color.Transparent;
             btnViewCard.BorderColor = Color.FromArgb(153, 246, 228);
@@ -193,18 +178,12 @@ namespace DVLD.WinForms.Shared.Controls
             btnViewCard.Size = new Size(118, 36);
             btnViewCard.TabIndex = 3;
             btnViewCard.Text = "View Card ↗";
-            // 
-            // topDivider
-            // 
             topDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             topDivider.BackColor = Color.FromArgb(226, 232, 240);
             topDivider.Location = new Point(18, 83);
             topDivider.Name = "topDivider";
             topDivider.Size = new Size(504, 1);
             topDivider.TabIndex = 4;
-            // 
-            // lblSectionTitle
-            // 
             lblSectionTitle.AutoSize = true;
             lblSectionTitle.BackColor = Color.Transparent;
             lblSectionTitle.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -215,9 +194,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSectionTitle.TabIndex = 5;
             lblSectionTitle.Text = "LOADED LICENSE RECORD";
             lblSectionTitle.UseMnemonic = false;
-            // 
-            // lblHolderName
-            // 
             lblHolderName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblHolderName.AutoEllipsis = true;
             lblHolderName.BackColor = Color.Transparent;
@@ -229,9 +205,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblHolderName.TabIndex = 6;
             lblHolderName.Text = "Awaiting License Search";
             lblHolderName.UseMnemonic = false;
-            // 
-            // statusPill
-            // 
             statusPill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             statusPill.BackColor = Color.Transparent;
             statusPill.BorderColor = Color.FromArgb(226, 232, 240);
@@ -252,9 +225,6 @@ namespace DVLD.WinForms.Shared.Controls
             statusPill.TabIndex = 7;
             statusPill.TabStop = false;
             statusPill.Text = "○ Not Loaded";
-            // 
-            // licenseIdBox
-            // 
             licenseIdBox.BackColor = Color.Transparent;
             licenseIdBox.BorderColor = Color.FromArgb(226, 232, 240);
             licenseIdBox.BorderRadius = 8;
@@ -268,9 +238,6 @@ namespace DVLD.WinForms.Shared.Controls
             licenseIdBox.ShadowDecoration.CustomizableEdges = customizableEdges10;
             licenseIdBox.Size = new Size(156, 48);
             licenseIdBox.TabIndex = 8;
-            // 
-            // lblLicenseIdCaption
-            // 
             lblLicenseIdCaption.AutoSize = true;
             lblLicenseIdCaption.BackColor = Color.Transparent;
             lblLicenseIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -281,9 +248,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLicenseIdCaption.TabIndex = 0;
             lblLicenseIdCaption.Text = "LICENSE ID";
             lblLicenseIdCaption.UseMnemonic = false;
-            // 
-            // lblLicenseId
-            // 
             lblLicenseId.AutoEllipsis = true;
             lblLicenseId.BackColor = Color.Transparent;
             lblLicenseId.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -294,9 +258,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLicenseId.TabIndex = 1;
             lblLicenseId.Text = "—";
             lblLicenseId.UseMnemonic = false;
-            // 
-            // nationalNoBox
-            // 
             nationalNoBox.BackColor = Color.Transparent;
             nationalNoBox.BorderColor = Color.FromArgb(153, 246, 228);
             nationalNoBox.BorderRadius = 8;
@@ -310,9 +271,6 @@ namespace DVLD.WinForms.Shared.Controls
             nationalNoBox.ShadowDecoration.CustomizableEdges = customizableEdges12;
             nationalNoBox.Size = new Size(166, 48);
             nationalNoBox.TabIndex = 9;
-            // 
-            // lblNationalNoCaption
-            // 
             lblNationalNoCaption.AutoSize = true;
             lblNationalNoCaption.BackColor = Color.Transparent;
             lblNationalNoCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -323,9 +281,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblNationalNoCaption.TabIndex = 0;
             lblNationalNoCaption.Text = "NATIONAL NO";
             lblNationalNoCaption.UseMnemonic = false;
-            // 
-            // lblNationalNo
-            // 
             lblNationalNo.AutoEllipsis = true;
             lblNationalNo.BackColor = Color.Transparent;
             lblNationalNo.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -336,9 +291,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblNationalNo.TabIndex = 1;
             lblNationalNo.Text = "—";
             lblNationalNo.UseMnemonic = false;
-            // 
-            // driverIdBox
-            // 
             driverIdBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             driverIdBox.BackColor = Color.Transparent;
             driverIdBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -353,9 +305,6 @@ namespace DVLD.WinForms.Shared.Controls
             driverIdBox.ShadowDecoration.CustomizableEdges = customizableEdges14;
             driverIdBox.Size = new Size(162, 48);
             driverIdBox.TabIndex = 10;
-            // 
-            // lblDriverIdCaption
-            // 
             lblDriverIdCaption.AutoSize = true;
             lblDriverIdCaption.BackColor = Color.Transparent;
             lblDriverIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -366,9 +315,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblDriverIdCaption.TabIndex = 0;
             lblDriverIdCaption.Text = "DRIVER ID";
             lblDriverIdCaption.UseMnemonic = false;
-            // 
-            // lblDriverId
-            // 
             lblDriverId.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblDriverId.AutoEllipsis = true;
             lblDriverId.BackColor = Color.Transparent;
@@ -380,9 +326,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblDriverId.TabIndex = 1;
             lblDriverId.Text = "—";
             lblDriverId.UseMnemonic = false;
-            // 
-            // lblClassCaption
-            // 
             lblClassCaption.AutoSize = true;
             lblClassCaption.BackColor = Color.Transparent;
             lblClassCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -393,9 +336,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblClassCaption.TabIndex = 11;
             lblClassCaption.Text = "LICENSE CLASS";
             lblClassCaption.UseMnemonic = false;
-            // 
-            // lblClassName
-            // 
             lblClassName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblClassName.AutoEllipsis = true;
             lblClassName.BackColor = Color.Transparent;
@@ -407,9 +347,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblClassName.TabIndex = 12;
             lblClassName.Text = "—";
             lblClassName.UseMnemonic = false;
-            // 
-            // lblReasonCaption
-            // 
             lblReasonCaption.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblReasonCaption.AutoSize = true;
             lblReasonCaption.BackColor = Color.Transparent;
@@ -421,9 +358,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblReasonCaption.TabIndex = 13;
             lblReasonCaption.Text = "ISSUE REASON";
             lblReasonCaption.UseMnemonic = false;
-            // 
-            // lblIssueReason
-            // 
             lblIssueReason.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblIssueReason.AutoEllipsis = true;
             lblIssueReason.BackColor = Color.Transparent;
@@ -435,9 +369,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblIssueReason.TabIndex = 14;
             lblIssueReason.Text = "—";
             lblIssueReason.UseMnemonic = false;
-            // 
-            // lblIssueDateCaption
-            // 
             lblIssueDateCaption.AutoSize = true;
             lblIssueDateCaption.BackColor = Color.Transparent;
             lblIssueDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -448,9 +379,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblIssueDateCaption.TabIndex = 15;
             lblIssueDateCaption.Text = "ISSUE DATE";
             lblIssueDateCaption.UseMnemonic = false;
-            // 
-            // lblIssueDate
-            // 
             lblIssueDate.AutoEllipsis = true;
             lblIssueDate.BackColor = Color.Transparent;
             lblIssueDate.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -461,9 +389,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblIssueDate.TabIndex = 16;
             lblIssueDate.Text = "—";
             lblIssueDate.UseMnemonic = false;
-            // 
-            // lblExpiryDateCaption
-            // 
             lblExpiryDateCaption.AutoSize = true;
             lblExpiryDateCaption.BackColor = Color.Transparent;
             lblExpiryDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -474,9 +399,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblExpiryDateCaption.TabIndex = 17;
             lblExpiryDateCaption.Text = "EXPIRATION DATE";
             lblExpiryDateCaption.UseMnemonic = false;
-            // 
-            // lblExpiryDate
-            // 
             lblExpiryDate.AutoEllipsis = true;
             lblExpiryDate.BackColor = Color.Transparent;
             lblExpiryDate.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -487,9 +409,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblExpiryDate.TabIndex = 18;
             lblExpiryDate.Text = "—";
             lblExpiryDate.UseMnemonic = false;
-            // 
-            // lblDetainedCaption
-            // 
             lblDetainedCaption.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDetainedCaption.AutoSize = true;
             lblDetainedCaption.BackColor = Color.Transparent;
@@ -501,9 +420,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblDetainedCaption.TabIndex = 19;
             lblDetainedCaption.Text = "DETAINED STATUS";
             lblDetainedCaption.UseMnemonic = false;
-            // 
-            // lblDetainedStatus
-            // 
             lblDetainedStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDetainedStatus.AutoEllipsis = true;
             lblDetainedStatus.BackColor = Color.Transparent;
@@ -515,9 +431,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblDetainedStatus.TabIndex = 20;
             lblDetainedStatus.Text = "—";
             lblDetainedStatus.UseMnemonic = false;
-            // 
-            // lblLookupHint
-            // 
             lblLookupHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblLookupHint.AutoEllipsis = true;
             lblLookupHint.BackColor = Color.Transparent;
@@ -529,9 +442,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLookupHint.TabIndex = 21;
             lblLookupHint.Text = "Enter a local license ID above and click Find License to load validity details.";
             lblLookupHint.UseMnemonic = false;
-            // 
-            // LicenseLookupControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

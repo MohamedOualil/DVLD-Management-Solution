@@ -20,13 +20,8 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
         private Control? _mainContentPanel;
 
-        // This holds the memory for the CURRENT page. 
-        // When we switch pages, we destroy this scope to free up RAM!
         private IServiceScope? _currentPageScope;
 
-        // ------------------------------------------------------------------
-        //  Navigation history
-        // ------------------------------------------------------------------
         private sealed record NavigationEntry(Type PresenterType, Action Show);
 
         private readonly Stack<NavigationEntry> _backStack = new();
@@ -59,10 +54,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
             PageHeaderChanged?.Invoke(this, null);
         }
 
-        /// <summary>
-        /// Prompts the user if there are unsaved changes before navigating away.
-        /// Returns true if navigation can proceed; false if canceled.
-        /// </summary>
         private bool CanNavigateAway()
         {
             if (!HasChanges)
@@ -124,13 +115,11 @@ namespace DVLD.WinForms.Shared.Infrastructure
             where TPresenter : BasePresenter<TView>
             where TView : class
         {
-            // 1. If already on this exact parameterless page, ignore duplicate clicks
             if (!replaceCurrent && !hasExplicitSetup && _current != null && _current.PresenterType == typeof(TPresenter))
             {
                 return;
             }
 
-            // 2. Check for unsaved changes before leaving the current page
             if (!CanNavigateAway())
             {
                 return;
@@ -140,10 +129,8 @@ namespace DVLD.WinForms.Shared.Infrastructure
                 typeof(TPresenter),
                 () => ShowPage<TPresenter, TView>(setup, asyncSetup));
 
-            // Show first: if building the page throws, history stays untouched.
             entry.Show();
 
-            // 3. Push current page onto Back stack unless replacing current
             if (!replaceCurrent && _current != null)
             {
                 if (hasExplicitSetup || _current.PresenterType != entry.PresenterType)
@@ -210,7 +197,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
 
         private void OnHistoryChanged() => HistoryChanged?.Invoke(this, EventArgs.Empty);
 
-        /// <summary>Builds and displays a page. Does NOT touch the history.</summary>
         private void ShowPage<TPresenter, TView>(
             Action<TPresenter>? setup,
             Func<TPresenter, Task>? asyncSetup)
@@ -222,7 +208,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
                 throw new InvalidOperationException("Main content panel is not set. Call SetMainContentPanel first.");
             }
 
-            // Build new scope & presenter BEFORE tearing down the active page
             IServiceScope? newScope = _serviceProvider.CreateScope();
             ShellPageHeaderState? previousHeader = CurrentPageHeader;
             TPresenter presenter;
@@ -256,8 +241,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
             {
                 _mainContentPanel.Controls.Clear();
 
-                // Dispose old presenter/scope first (unsubscribes events & cancels in-flight CTS),
-                // then ensure any remaining controls are disposed.
                 oldScope?.Dispose();
                 foreach (Control oldControl in oldControls)
                 {
@@ -290,11 +273,9 @@ namespace DVLD.WinForms.Shared.Infrastructure
             }
             catch (OperationCanceledException)
             {
-                // Expected when navigating away mid-load
             }
             catch (ObjectDisposedException)
             {
-                // Expected when page was disposed mid-load
             }
             catch (Exception ex)
             {

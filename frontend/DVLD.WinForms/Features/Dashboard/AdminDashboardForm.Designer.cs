@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Dashboard
 {
     partial class AdminDashboardForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Dashboard
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -143,24 +132,12 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlBrand.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
-            // 
-            // guna2Elipse1
-            // 
             guna2Elipse1.BorderRadius = 18;
             guna2Elipse1.TargetControl = this;
-            // 
-            // guna2ShadowForm1
-            // 
             guna2ShadowForm1.TargetForm = this;
-            // 
-            // guna2DragControl1
-            // 
             guna2DragControl1.DockIndicatorTransparencyValue = 0.6D;
             guna2DragControl1.TargetControl = PanalTop;
             guna2DragControl1.UseTransparentDrag = true;
-            // 
-            // PanalTop
-            // 
             PanalTop.BackColor = Color.White;
             PanalTop.Controls.Add(pnlNavHistory);
             PanalTop.Controls.Add(pnlTopDivider);
@@ -180,9 +157,6 @@ namespace DVLD.WinForms.Features.Dashboard
             PanalTop.ShadowDecoration.CustomizableEdges = customizableEdges22;
             PanalTop.Size = new Size(984, 64);
             PanalTop.TabIndex = 1;
-            // 
-            // pnlNavHistory
-            // 
             pnlNavHistory.BackColor = Color.Transparent;
             pnlNavHistory.BorderColor = Color.FromArgb(226, 232, 240);
             pnlNavHistory.BorderRadius = 10;
@@ -197,9 +171,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlNavHistory.ShadowDecoration.CustomizableEdges = customizableEdges10;
             pnlNavHistory.Size = new Size(106, 36);
             pnlNavHistory.TabIndex = 7;
-            // 
-            // btnNavBack
-            // 
             btnNavBack.BorderRadius = 7;
             btnNavBack.Cursor = Cursors.Hand;
             btnNavBack.CustomizableEdges = customizableEdges3;
@@ -218,9 +189,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnNavBack.TabIndex = 0;
             btnNavBack.Click += btnNavBack_Click;
             btnNavBack.Paint += btnNavBack_Paint;
-            // 
-            // btnNavForward
-            // 
             btnNavForward.BorderRadius = 7;
             btnNavForward.Cursor = Cursors.Hand;
             btnNavForward.CustomizableEdges = customizableEdges5;
@@ -239,9 +207,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnNavForward.TabIndex = 1;
             btnNavForward.Click += btnNavForward_Click;
             btnNavForward.Paint += btnNavForward_Paint;
-            // 
-            // btnNavRefresh
-            // 
             btnNavRefresh.BorderRadius = 7;
             btnNavRefresh.Cursor = Cursors.Hand;
             btnNavRefresh.CustomizableEdges = customizableEdges7;
@@ -257,17 +222,11 @@ namespace DVLD.WinForms.Features.Dashboard
             btnNavRefresh.TabIndex = 2;
             btnNavRefresh.Click += btnNavRefresh_Click;
             btnNavRefresh.Paint += btnNavRefresh_Paint;
-            // 
-            // pnlTopDivider
-            // 
             pnlTopDivider.BackColor = Color.FromArgb(226, 232, 240);
             pnlTopDivider.Location = new Point(140, 18);
             pnlTopDivider.Name = "pnlTopDivider";
             pnlTopDivider.Size = new Size(1, 28);
             pnlTopDivider.TabIndex = 8;
-            // 
-            // lblPageSubtitle
-            // 
             lblPageSubtitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblPageSubtitle.AutoEllipsis = true;
             lblPageSubtitle.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -278,9 +237,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblPageSubtitle.TabIndex = 0;
             lblPageSubtitle.Text = "DVLD  /  OPERATIONS";
             lblPageSubtitle.UseMnemonic = false;
-            // 
-            // lblPageTitle
-            // 
             lblPageTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             lblPageTitle.AutoEllipsis = true;
             lblPageTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
@@ -291,9 +247,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblPageTitle.TabIndex = 1;
             lblPageTitle.Text = "Applications";
             lblPageTitle.UseMnemonic = false;
-            // 
-            // pnlPageStatusBadge
-            // 
             pnlPageStatusBadge.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             pnlPageStatusBadge.BackColor = Color.Transparent;
             pnlPageStatusBadge.BorderColor = Color.FromArgb(153, 246, 228);
@@ -309,9 +262,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlPageStatusBadge.Size = new Size(120, 24);
             pnlPageStatusBadge.TabIndex = 2;
             pnlPageStatusBadge.Visible = false;
-            // 
-            // pnlPageStatusDot
-            // 
             pnlPageStatusDot.BackColor = Color.Transparent;
             pnlPageStatusDot.BorderRadius = 3;
             pnlPageStatusDot.CustomizableEdges = customizableEdges55;
@@ -321,9 +271,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlPageStatusDot.ShadowDecoration.CustomizableEdges = customizableEdges56;
             pnlPageStatusDot.Size = new Size(6, 6);
             pnlPageStatusDot.TabIndex = 0;
-            // 
-            // lblPageStatusText
-            // 
             lblPageStatusText.AutoEllipsis = true;
             lblPageStatusText.BackColor = Color.Transparent;
             lblPageStatusText.Font = new Font("Segoe UI Semibold", 8F, FontStyle.Bold);
@@ -335,9 +282,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblPageStatusText.Text = "";
             lblPageStatusText.TextAlign = ContentAlignment.MiddleLeft;
             lblPageStatusText.UseMnemonic = false;
-            // 
-            // guna2GradientButton1
-            // 
             guna2GradientButton1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             guna2GradientButton1.BorderRadius = 8;
             guna2GradientButton1.Cursor = Cursors.Hand;
@@ -361,27 +305,18 @@ namespace DVLD.WinForms.Features.Dashboard
             guna2GradientButton1.TextAlign = HorizontalAlignment.Left;
             guna2GradientButton1.TextOffset = new Point(8, 0);
             guna2GradientButton1.Click += guna2GradientButton1_Click;
-            // 
-            // pnlWindowDivider
-            // 
             pnlWindowDivider.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             pnlWindowDivider.BackColor = Color.FromArgb(226, 232, 240);
             pnlWindowDivider.Location = new Point(862, 20);
             pnlWindowDivider.Name = "pnlWindowDivider";
             pnlWindowDivider.Size = new Size(1, 24);
             pnlWindowDivider.TabIndex = 9;
-            // 
-            // pnlTopBottomBorder
-            // 
             pnlTopBottomBorder.BackColor = Color.FromArgb(226, 232, 240);
             pnlTopBottomBorder.Dock = DockStyle.Bottom;
             pnlTopBottomBorder.Location = new Point(0, 63);
             pnlTopBottomBorder.Name = "pnlTopBottomBorder";
             pnlTopBottomBorder.Size = new Size(984, 1);
             pnlTopBottomBorder.TabIndex = 10;
-            // 
-            // guna2ControlBox3
-            // 
             guna2ControlBox3.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             guna2ControlBox3.BorderRadius = 8;
             guna2ControlBox3.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.MinimizeBox;
@@ -394,9 +329,6 @@ namespace DVLD.WinForms.Features.Dashboard
             guna2ControlBox3.ShadowDecoration.CustomizableEdges = customizableEdges16;
             guna2ControlBox3.Size = new Size(32, 32);
             guna2ControlBox3.TabIndex = 4;
-            // 
-            // guna2ControlBox2
-            // 
             guna2ControlBox2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             guna2ControlBox2.BorderRadius = 8;
             guna2ControlBox2.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.MaximizeBox;
@@ -409,9 +341,6 @@ namespace DVLD.WinForms.Features.Dashboard
             guna2ControlBox2.ShadowDecoration.CustomizableEdges = customizableEdges18;
             guna2ControlBox2.Size = new Size(32, 32);
             guna2ControlBox2.TabIndex = 5;
-            // 
-            // guna2ControlBox1
-            // 
             guna2ControlBox1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             guna2ControlBox1.BorderRadius = 8;
             guna2ControlBox1.CustomizableEdges = customizableEdges19;
@@ -424,9 +353,6 @@ namespace DVLD.WinForms.Features.Dashboard
             guna2ControlBox1.ShadowDecoration.CustomizableEdges = customizableEdges20;
             guna2ControlBox1.Size = new Size(32, 32);
             guna2ControlBox1.TabIndex = 6;
-            // 
-            // PanalLeft
-            // 
             PanalLeft.BackColor = Color.FromArgb(15, 23, 42);
             PanalLeft.Controls.Add(pnlUserProfile);
             PanalLeft.Controls.Add(lblAppVersion);
@@ -455,9 +381,6 @@ namespace DVLD.WinForms.Features.Dashboard
             PanalLeft.ShadowDecoration.CustomizableEdges = customizableEdges52;
             PanalLeft.Size = new Size(224, 684);
             PanalLeft.TabIndex = 0;
-            // 
-            // pnlUserProfile
-            // 
             pnlUserProfile.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             pnlUserProfile.BackColor = Color.Transparent;
             pnlUserProfile.BorderColor = Color.FromArgb(36, 52, 77);
@@ -476,9 +399,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlUserProfile.Size = new Size(200, 62);
             pnlUserProfile.TabIndex = 21;
             pnlUserProfile.Click += pnlUserProfile_Click;
-            // 
-            // btnUserAvatar
-            // 
             btnUserAvatar.BorderRadius = 19;
             btnUserAvatar.Cursor = Cursors.Hand;
             btnUserAvatar.CustomizableEdges = customizableEdges23;
@@ -492,9 +412,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnUserAvatar.TabIndex = 0;
             btnUserAvatar.Text = "AA";
             btnUserAvatar.Click += pnlUserProfile_Click;
-            // 
-            // lblCurrentUserName
-            // 
             lblCurrentUserName.AutoEllipsis = true;
             lblCurrentUserName.AutoSize = false;
             lblCurrentUserName.BackColor = Color.Transparent;
@@ -508,9 +425,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblCurrentUserName.Text = "Adam Admin";
             lblCurrentUserName.UseMnemonic = false;
             lblCurrentUserName.Click += pnlUserProfile_Click;
-            // 
-            // lblCurrentUserRole
-            // 
             lblCurrentUserRole.AutoEllipsis = true;
             lblCurrentUserRole.AutoSize = false;
             lblCurrentUserRole.BackColor = Color.Transparent;
@@ -524,9 +438,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblCurrentUserRole.Text = "● Administrator";
             lblCurrentUserRole.UseMnemonic = false;
             lblCurrentUserRole.Click += pnlUserProfile_Click;
-            // 
-            // btnLogout
-            // 
             btnLogout.BackColor = Color.Transparent;
             btnLogout.BorderRadius = 8;
             btnLogout.Cursor = Cursors.Hand;
@@ -543,9 +454,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnLogout.Size = new Size(28, 28);
             btnLogout.TabIndex = 3;
             btnLogout.Click += btnLogout_Click;
-            // 
-            // lblAppVersion
-            // 
             lblAppVersion.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblAppVersion.AutoSize = true;
             lblAppVersion.Font = new Font("Segoe UI", 7.5F);
@@ -555,9 +463,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblAppVersion.Size = new Size(29, 12);
             lblAppVersion.TabIndex = 20;
             lblAppVersion.Text = "v2.0.0";
-            // 
-            // lblApiStatus
-            // 
             lblApiStatus.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblApiStatus.AutoSize = true;
             lblApiStatus.Font = new Font("Segoe UI", 7.5F);
@@ -567,9 +472,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblApiStatus.Size = new Size(79, 12);
             lblApiStatus.TabIndex = 19;
             lblApiStatus.Text = "● API connected";
-            // 
-            // btnAuditLogs
-            // 
             btnAuditLogs.BorderRadius = 8;
             btnAuditLogs.Cursor = Cursors.Hand;
             btnAuditLogs.CustomizableEdges = customizableEdges29;
@@ -591,9 +493,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnAuditLogs.TextAlign = HorizontalAlignment.Left;
             btnAuditLogs.TextOffset = new Point(12, 0);
             btnAuditLogs.Click += btnAuditLogs_Click;
-            // 
-            // btnServiceFees
-            // 
             btnServiceFees.BorderRadius = 8;
             btnServiceFees.Cursor = Cursors.Hand;
             btnServiceFees.CustomizableEdges = customizableEdges31;
@@ -615,9 +514,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnServiceFees.TextAlign = HorizontalAlignment.Left;
             btnServiceFees.TextOffset = new Point(12, 0);
             btnServiceFees.Click += btnServiceFees_Click;
-            // 
-            // btnUsers
-            // 
             btnUsers.BorderRadius = 8;
             btnUsers.Cursor = Cursors.Hand;
             btnUsers.CustomizableEdges = customizableEdges33;
@@ -639,9 +535,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnUsers.TextAlign = HorizontalAlignment.Left;
             btnUsers.TextOffset = new Point(12, 0);
             btnUsers.Click += btnUsers_Click;
-            // 
-            // lblNavSection4
-            // 
             lblNavSection4.AutoSize = true;
             lblNavSection4.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
             lblNavSection4.ForeColor = Color.FromArgb(100, 116, 139);
@@ -650,9 +543,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblNavSection4.Size = new Size(90, 12);
             lblNavSection4.TabIndex = 14;
             lblNavSection4.Text = "ADMINISTRATION";
-            // 
-            // btnDrivers
-            // 
             btnDrivers.BorderRadius = 8;
             btnDrivers.Cursor = Cursors.Hand;
             btnDrivers.CustomizableEdges = customizableEdges35;
@@ -674,9 +564,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnDrivers.TextAlign = HorizontalAlignment.Left;
             btnDrivers.TextOffset = new Point(12, 0);
             btnDrivers.Click += btnDrivers_Click;
-            // 
-            // btnDriversPeople
-            // 
             btnDriversPeople.BorderRadius = 8;
             btnDriversPeople.Cursor = Cursors.Hand;
             btnDriversPeople.CustomizableEdges = customizableEdges37;
@@ -698,9 +585,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnDriversPeople.TextAlign = HorizontalAlignment.Left;
             btnDriversPeople.TextOffset = new Point(12, 0);
             btnDriversPeople.Click += btnDriversPeople_Click;
-            // 
-            // lblNavSection3
-            // 
             lblNavSection3.AutoSize = true;
             lblNavSection3.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
             lblNavSection3.ForeColor = Color.FromArgb(100, 116, 139);
@@ -709,9 +593,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblNavSection3.Size = new Size(65, 12);
             lblNavSection3.TabIndex = 11;
             lblNavSection3.Text = "DIRECTORIES";
-            // 
-            // btnInternationalLicense
-            // 
             btnInternationalLicense.BorderRadius = 8;
             btnInternationalLicense.Cursor = Cursors.Hand;
             btnInternationalLicense.CustomizableEdges = customizableEdges39;
@@ -733,9 +614,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnInternationalLicense.TextAlign = HorizontalAlignment.Left;
             btnInternationalLicense.TextOffset = new Point(12, 0);
             btnInternationalLicense.Click += btnInternationalLicense_Click;
-            // 
-            // btnDetainRelease
-            // 
             btnDetainRelease.BorderRadius = 8;
             btnDetainRelease.Cursor = Cursors.Hand;
             btnDetainRelease.CustomizableEdges = customizableEdges41;
@@ -758,9 +636,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnDetainRelease.TextFormatNoPrefix = true;
             btnDetainRelease.TextOffset = new Point(12, 0);
             btnDetainRelease.Click += btnDetainRelease_Click;
-            // 
-            // btnReplaceLicense
-            // 
             btnReplaceLicense.BorderRadius = 8;
             btnReplaceLicense.Cursor = Cursors.Hand;
             btnReplaceLicense.CustomizableEdges = customizableEdges43;
@@ -782,9 +657,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnReplaceLicense.TextAlign = HorizontalAlignment.Left;
             btnReplaceLicense.TextOffset = new Point(12, 0);
             btnReplaceLicense.Click += btnReplaceLicense_Click;
-            // 
-            // btnRenewLicense
-            // 
             btnRenewLicense.BorderRadius = 8;
             btnRenewLicense.Cursor = Cursors.Hand;
             btnRenewLicense.CustomizableEdges = customizableEdges45;
@@ -806,9 +678,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnRenewLicense.TextAlign = HorizontalAlignment.Left;
             btnRenewLicense.TextOffset = new Point(12, 0);
             btnRenewLicense.Click += btnRenewLicense_Click;
-            // 
-            // lblNavSection2
-            // 
             lblNavSection2.AutoSize = true;
             lblNavSection2.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
             lblNavSection2.ForeColor = Color.FromArgb(100, 116, 139);
@@ -817,9 +686,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblNavSection2.Size = new Size(86, 12);
             lblNavSection2.TabIndex = 6;
             lblNavSection2.Text = "LICENSE SERVICES";
-            // 
-            // btnTestAppointments
-            // 
             btnTestAppointments.BorderRadius = 8;
             btnTestAppointments.Cursor = Cursors.Hand;
             btnTestAppointments.CustomizableEdges = customizableEdges47;
@@ -841,9 +707,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnTestAppointments.TextAlign = HorizontalAlignment.Left;
             btnTestAppointments.TextOffset = new Point(12, 0);
             btnTestAppointments.Click += btnTestAppointments_Click;
-            // 
-            // ApplicationsButton
-            // 
             ApplicationsButton.BorderRadius = 8;
             ApplicationsButton.Cursor = Cursors.Hand;
             ApplicationsButton.CustomizableEdges = customizableEdges49;
@@ -865,9 +728,6 @@ namespace DVLD.WinForms.Features.Dashboard
             ApplicationsButton.TextAlign = HorizontalAlignment.Left;
             ApplicationsButton.TextOffset = new Point(12, 0);
             ApplicationsButton.Click += ApplicationsButton_Click;
-            // 
-            // btnDashboard
-            // 
             btnDashboard.BorderRadius = 8;
             btnDashboard.Cursor = Cursors.Hand;
             btnDashboard.CustomizableEdges = customizableEdges53;
@@ -889,9 +749,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnDashboard.TextAlign = HorizontalAlignment.Left;
             btnDashboard.TextOffset = new Point(12, 0);
             btnDashboard.Click += btnDashboard_Click;
-            // 
-            // lblNavSection1
-            // 
             lblNavSection1.AutoSize = true;
             lblNavSection1.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
             lblNavSection1.ForeColor = Color.FromArgb(100, 116, 139);
@@ -900,9 +757,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblNavSection1.Size = new Size(66, 12);
             lblNavSection1.TabIndex = 3;
             lblNavSection1.Text = "OPERATIONS";
-            // 
-            // pnlBrand
-            // 
             pnlBrand.BackColor = Color.FromArgb(15, 23, 42);
             pnlBrand.Controls.Add(pictureBox1);
             pnlBrand.Controls.Add(lblBrandTitle);
@@ -911,18 +765,12 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlBrand.Name = "pnlBrand";
             pnlBrand.Size = new Size(224, 78);
             pnlBrand.TabIndex = 0;
-            // 
-            // pictureBox1
-            // 
             pictureBox1.Location = new Point(14, 16);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(42, 42);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
-            // 
-            // lblBrandTitle
-            // 
             lblBrandTitle.AutoSize = true;
             lblBrandTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
             lblBrandTitle.ForeColor = Color.White;
@@ -931,9 +779,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblBrandTitle.Size = new Size(56, 23);
             lblBrandTitle.TabIndex = 1;
             lblBrandTitle.Text = "DVLD";
-            // 
-            // lblBrandSubtitle
-            // 
             lblBrandSubtitle.AutoSize = true;
             lblBrandSubtitle.Font = new Font("Segoe UI Semibold", 6.5F, FontStyle.Bold);
             lblBrandSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
@@ -942,9 +787,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblBrandSubtitle.Size = new Size(105, 12);
             lblBrandSubtitle.TabIndex = 2;
             lblBrandSubtitle.Text = "LICENSE MANAGEMENT";
-            // 
-            // MainPanal
-            // 
             MainPanal.BackColor = Color.FromArgb(243, 247, 249);
             MainPanal.CustomizableEdges = customizableEdges1;
             MainPanal.Dock = DockStyle.Fill;
@@ -953,9 +795,6 @@ namespace DVLD.WinForms.Features.Dashboard
             MainPanal.ShadowDecoration.CustomizableEdges = customizableEdges2;
             MainPanal.Size = new Size(984, 620);
             MainPanal.TabIndex = 2;
-            // 
-            // AdminDashboardForm
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);
@@ -993,13 +832,11 @@ namespace DVLD.WinForms.Features.Dashboard
         private Guna.UI2.WinForms.Guna2Panel PanalTop;
         private Guna.UI2.WinForms.Guna2Panel MainPanal;
 
-        // Brand Controls
         private System.Windows.Forms.Panel pnlBrand;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label lblBrandTitle;
         private System.Windows.Forms.Label lblBrandSubtitle;
 
-        // Navigation Section Headers & Buttons
         private System.Windows.Forms.Label lblNavSection1;
         private Guna.UI2.WinForms.Guna2Button btnDashboard;
         private Guna.UI2.WinForms.Guna2Button ApplicationsButton;
@@ -1019,14 +856,12 @@ namespace DVLD.WinForms.Features.Dashboard
         private System.Windows.Forms.Label lblApiStatus;
         private System.Windows.Forms.Label lblAppVersion;
 
-        // User Profile Controls
         private Guna.UI2.WinForms.Guna2Panel pnlUserProfile;
         private Guna.UI2.WinForms.Guna2Button btnUserAvatar;
         private System.Windows.Forms.Label lblCurrentUserName;
         private System.Windows.Forms.Label lblCurrentUserRole;
         private Guna.UI2.WinForms.Guna2Button btnLogout;
 
-        // Top Bar Controls
         private Guna.UI2.WinForms.Guna2Panel pnlNavHistory;
         private Guna.UI2.WinForms.Guna2Button btnNavBack;
         private Guna.UI2.WinForms.Guna2Button btnNavForward;

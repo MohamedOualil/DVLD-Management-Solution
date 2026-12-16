@@ -51,9 +51,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             ((System.ComponentModel.ISupportInitialize)TestAppointmentsDataGridView).BeginInit();
             historyHeaderPanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -81,9 +78,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 260F));
             pageLayout.Size = new Size(1000, 736);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Test Queue";
             pageHeader.Dock = DockStyle.Fill;
@@ -98,9 +92,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             pageHeader.Subtitle = "Review examination progress and manage scheduled appointments";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Test Appointments";
-            // 
-            // applicantBanner
-            // 
             applicantBanner.BackColor = Color.Transparent;
             applicantBanner.Dock = DockStyle.Fill;
             applicantBanner.Font = new Font("Segoe UI", 9F);
@@ -111,9 +102,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             applicantBanner.ShowViewPersonButton = false;
             applicantBanner.Size = new Size(968, 96);
             applicantBanner.TabIndex = 1;
-            // 
-            // testRoadmapControl
-            // 
             testRoadmapControl.BackColor = Color.Transparent;
             testRoadmapControl.Dock = DockStyle.Fill;
             testRoadmapControl.Font = new Font("Segoe UI", 9F);
@@ -123,9 +111,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             testRoadmapControl.Name = "testRoadmapControl";
             testRoadmapControl.Size = new Size(968, 188);
             testRoadmapControl.TabIndex = 2;
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Loading appointment information…";
             statusBanner.Dock = DockStyle.Fill;
@@ -137,9 +122,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             statusBanner.Size = new Size(968, 60);
             statusBanner.TabIndex = 3;
             statusBanner.Title = "Scheduling Availability";
-            // 
-            // historyCard
-            // 
             historyCard.BackColor = Color.Transparent;
             historyCard.BorderColor = Color.FromArgb(220, 230, 238);
             historyCard.BorderRadius = 12;
@@ -157,9 +139,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             historyCard.ShadowDecoration.CustomizableEdges = customizableEdges4;
             historyCard.Size = new Size(968, 260);
             historyCard.TabIndex = 4;
-            // 
-            // TestAppointmentsDataGridView
-            // 
             TestAppointmentsDataGridView.AllowUserToAddRows = false;
             TestAppointmentsDataGridView.AllowUserToDeleteRows = false;
             TestAppointmentsDataGridView.AllowUserToResizeRows = false;
@@ -224,9 +203,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             TestAppointmentsDataGridView.ThemeStyle.RowsStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
             TestAppointmentsDataGridView.ThemeStyle.RowsStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
             TestAppointmentsDataGridView.CellContentClick += AppointmentDetails_Click;
-            // 
-            // idColumn
-            // 
             dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
             idColumn.DefaultCellStyle = dataGridViewCellStyle3;
@@ -234,9 +210,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             idColumn.HeaderText = "APPOINTMENT ID";
             idColumn.Name = "TestAppointmentId";
             idColumn.ReadOnly = true;
-            // 
-            // dateColumn
-            // 
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(51, 65, 85);
             dataGridViewCellStyle4.Format = "dd MMM yyyy, HH:mm";
             dateColumn.DefaultCellStyle = dataGridViewCellStyle4;
@@ -244,18 +217,12 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             dateColumn.HeaderText = "APPOINTMENT DATE";
             dateColumn.Name = "AppointmentDate";
             dateColumn.ReadOnly = true;
-            // 
-            // statusColumn
-            // 
             dataGridViewCellStyle5.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             statusColumn.DefaultCellStyle = dataGridViewCellStyle5;
             statusColumn.FillWeight = 95F;
             statusColumn.HeaderText = "STATUS";
             statusColumn.Name = "TestStatus";
             statusColumn.ReadOnly = true;
-            // 
-            // feesColumn
-            // 
             dataGridViewCellStyle6.ForeColor = Color.FromArgb(51, 65, 85);
             dataGridViewCellStyle6.Format = "N2";
             feesColumn.DefaultCellStyle = dataGridViewCellStyle6;
@@ -263,18 +230,12 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             feesColumn.HeaderText = "PAID FEES";
             feesColumn.Name = "PaidFees";
             feesColumn.ReadOnly = true;
-            // 
-            // resultColumn
-            // 
             dataGridViewCellStyle7.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             resultColumn.DefaultCellStyle = dataGridViewCellStyle7;
             resultColumn.FillWeight = 95F;
             resultColumn.HeaderText = "RESULT";
             resultColumn.Name = "TestResult";
             resultColumn.ReadOnly = true;
-            // 
-            // detailsColumn
-            // 
             detailsColumn.ActiveLinkColor = Color.FromArgb(15, 118, 110);
             detailsColumn.FillWeight = 110F;
             detailsColumn.HeaderText = "ACTION";
@@ -283,18 +244,12 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             detailsColumn.Name = "Details";
             detailsColumn.ReadOnly = true;
             detailsColumn.VisitedLinkColor = Color.FromArgb(13, 148, 136);
-            // 
-            // historyDivider
-            // 
             historyDivider.BackColor = Color.FromArgb(226, 232, 240);
             historyDivider.Dock = DockStyle.Top;
             historyDivider.Location = new Point(0, 60);
             historyDivider.Name = "historyDivider";
             historyDivider.Size = new Size(968, 1);
             historyDivider.TabIndex = 1;
-            // 
-            // historyHeaderPanel
-            // 
             historyHeaderPanel.BackColor = Color.White;
             historyHeaderPanel.Controls.Add(historyTitle);
             historyHeaderPanel.Controls.Add(lblAppointmentCount);
@@ -305,9 +260,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             historyHeaderPanel.Padding = new Padding(18, 12, 18, 10);
             historyHeaderPanel.Size = new Size(968, 60);
             historyHeaderPanel.TabIndex = 0;
-            // 
-            // historyTitle
-            // 
             historyTitle.AutoSize = true;
             historyTitle.BackColor = Color.Transparent;
             historyTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -318,9 +270,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             historyTitle.TabIndex = 0;
             historyTitle.Text = "Appointment History";
             historyTitle.UseMnemonic = false;
-            // 
-            // lblAppointmentCount
-            // 
             lblAppointmentCount.AutoSize = true;
             lblAppointmentCount.BackColor = Color.Transparent;
             lblAppointmentCount.Font = new Font("Segoe UI", 8.75F);
@@ -331,9 +280,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             lblAppointmentCount.TabIndex = 1;
             lblAppointmentCount.Text = "Loading appointments…";
             lblAppointmentCount.UseMnemonic = false;
-            // 
-            // CreateAppointmentButton
-            // 
             CreateAppointmentButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             CreateAppointmentButton.BackColor = Color.Transparent;
             CreateAppointmentButton.BorderColor = Color.FromArgb(13, 148, 136);
@@ -357,9 +303,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             CreateAppointmentButton.TabIndex = 2;
             CreateAppointmentButton.Text = "+ New Appointment";
             CreateAppointmentButton.Click += CreateAppointmentButton_Click;
-            // 
-            // footerHint
-            // 
             footerHint.BackColor = Color.FromArgb(248, 250, 252);
             footerHint.Dock = DockStyle.Bottom;
             footerHint.Font = new Font("Segoe UI", 8.5F);
@@ -372,9 +315,6 @@ namespace DVLD.WinForms.Features.Tests.Appointments
             footerHint.Text = "Select Record result on a scheduled row to log the outcome, or View details on completed rows.";
             footerHint.TextAlign = ContentAlignment.MiddleLeft;
             footerHint.UseMnemonic = false;
-            // 
-            // ListTestAppointmentsControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

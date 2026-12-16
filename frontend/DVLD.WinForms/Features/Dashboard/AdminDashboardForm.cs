@@ -179,7 +179,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnDashboard_Click(this, EventArgs.Empty);
         }
 
-        // --- Sidebar Navigation Click Events ---
 
         private void btnDashboard_Click(object sender, EventArgs e)
         {
@@ -259,7 +258,6 @@ namespace DVLD.WinForms.Features.Dashboard
             LogoutRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        // --- Top Bar History Navigation (Back / Next / Refresh) ---
 
         private void btnNavBack_Click(object sender, EventArgs e)
         {
@@ -524,7 +522,6 @@ namespace DVLD.WinForms.Features.Dashboard
             }
         }
 
-        // --- Crisp Vector Icon Painting (`<`, `>`, and `↻` with dot) ---
 
         private void btnNavBack_Paint(object sender, PaintEventArgs e)
         {
@@ -545,8 +542,8 @@ namespace DVLD.WinForms.Features.Dashboard
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             Color iconColor = enabled
-                ? Color.FromArgb(30, 41, 59)    // Active slate
-                : Color.FromArgb(186, 198, 213); // Muted disabled gray
+                ? Color.FromArgb(30, 41, 59)
+                : Color.FromArgb(186, 198, 213);
 
             using var pen = new Pen(iconColor, 2.0f)
             {
@@ -597,10 +594,8 @@ namespace DVLD.WinForms.Features.Dashboard
             float r = 6.2f;
             var arcRect = new RectangleF(cx - r, cy - r, r * 2, r * 2);
 
-            // Circular arc with a small gap on the bottom-right, matching the reference icon
             g.DrawArc(pen, arcRect, 45f, 300f);
 
-            // Solid dot at the end of the arc (around 345 degrees / 3 o'clock)
             double angleRad = -15.0 * Math.PI / 180.0;
             float dotX = cx + (float)(r * Math.Cos(angleRad));
             float dotY = cy + (float)(r * Math.Sin(angleRad));
@@ -608,18 +603,14 @@ namespace DVLD.WinForms.Features.Dashboard
             g.FillEllipse(brush, dotX - dotRadius, dotY - dotRadius, dotRadius * 2, dotRadius * 2);
         }
 
-        // --- Simple UI Helper Methods ---
 
         private void SelectNavigationButton(Guna2Button selectedButton, string sectionText, string pageTitle)
         {
-            // 1. Update top header text
             lblPageSubtitle.Text = sectionText;
             lblPageTitle.Text = pageTitle;
 
-            // 2. Reset all sidebar buttons to default (inactive) style
             ResetAllSidebarButtons();
 
-            // 3. Highlight the clicked button as active with Arctic Teal fill + live left indicator
             _activeSidebarButton = selectedButton;
             selectedButton.FillColor = UITheme.NavItemActiveFill;
             selectedButton.ForeColor = UITheme.NavItemActiveFore;

@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Dialogs
 {
     partial class ConfirmDialogForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Dialogs
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -62,33 +51,18 @@ namespace DVLD.WinForms.Shared.Dialogs
             detailBadgePanel.SuspendLayout();
             footerPanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // formElipse
-            // 
             formElipse.BorderRadius = 14;
             formElipse.TargetControl = this;
-            // 
-            // formShadow
-            // 
             formShadow.TargetForm = this;
-            // 
-            // formDrag
-            // 
             formDrag.DockIndicatorTransparencyValue = 0.6D;
             formDrag.TargetControl = bodyPanel;
             formDrag.UseTransparentDrag = true;
-            // 
-            // topAccentBar
-            // 
             topAccentBar.BackColor = Color.FromArgb(13, 148, 136);
             topAccentBar.Dock = DockStyle.Top;
             topAccentBar.Location = new Point(0, 0);
             topAccentBar.Name = "topAccentBar";
             topAccentBar.Size = new Size(480, 4);
             topAccentBar.TabIndex = 0;
-            // 
-            // bodyPanel
-            // 
             bodyPanel.BackColor = Color.White;
             bodyPanel.Controls.Add(iconBadge);
             bodyPanel.Controls.Add(lblToneTag);
@@ -101,9 +75,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             bodyPanel.Name = "bodyPanel";
             bodyPanel.Size = new Size(480, 176);
             bodyPanel.TabIndex = 1;
-            // 
-            // iconBadge
-            // 
             iconBadge.BackColor = Color.Transparent;
             iconBadge.BorderColor = Color.FromArgb(153, 246, 228);
             iconBadge.BorderRadius = 12;
@@ -116,9 +87,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             iconBadge.ShadowDecoration.CustomizableEdges = customizableEdges2;
             iconBadge.Size = new Size(46, 46);
             iconBadge.TabIndex = 0;
-            // 
-            // lblIcon
-            // 
             lblIcon.BackColor = Color.Transparent;
             lblIcon.Dock = DockStyle.Fill;
             lblIcon.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
@@ -130,9 +98,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblIcon.Text = "i";
             lblIcon.TextAlign = ContentAlignment.MiddleCenter;
             lblIcon.UseMnemonic = false;
-            // 
-            // lblToneTag
-            // 
             lblToneTag.AutoSize = false;
             lblToneTag.BackColor = Color.Transparent;
             lblToneTag.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -143,9 +108,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblToneTag.TabIndex = 1;
             lblToneTag.Text = "CONFIRMATION";
             lblToneTag.UseMnemonic = false;
-            // 
-            // lblTitle
-            // 
             lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblTitle.AutoSize = false;
             lblTitle.BackColor = Color.Transparent;
@@ -157,9 +119,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblTitle.TabIndex = 2;
             lblTitle.Text = "Confirm Action";
             lblTitle.UseMnemonic = false;
-            // 
-            // closeControlBox
-            // 
             closeControlBox.AccessibleName = "Close";
             closeControlBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             closeControlBox.BorderRadius = 8;
@@ -174,9 +133,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             closeControlBox.Size = new Size(30, 30);
             closeControlBox.TabIndex = 3;
             closeControlBox.TabStop = false;
-            // 
-            // detailBadgePanel
-            // 
             detailBadgePanel.BackColor = Color.Transparent;
             detailBadgePanel.BorderColor = Color.FromArgb(153, 246, 228);
             detailBadgePanel.BorderRadius = 8;
@@ -190,9 +146,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             detailBadgePanel.ShadowDecoration.CustomizableEdges = customizableEdges6;
             detailBadgePanel.Size = new Size(216, 26);
             detailBadgePanel.TabIndex = 4;
-            // 
-            // lblDetailBadge
-            // 
             lblDetailBadge.AutoEllipsis = true;
             lblDetailBadge.BackColor = Color.Transparent;
             lblDetailBadge.Dock = DockStyle.Fill;
@@ -205,9 +158,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblDetailBadge.Text = "● Local Application #1042";
             lblDetailBadge.TextAlign = ContentAlignment.MiddleLeft;
             lblDetailBadge.UseMnemonic = false;
-            // 
-            // lblMessage
-            // 
             lblMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblMessage.AutoSize = false;
             lblMessage.BackColor = Color.Transparent;
@@ -219,9 +169,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblMessage.TabIndex = 5;
             lblMessage.Text = "Please review the details above before proceeding. You can confirm to continue or cancel to return.";
             lblMessage.UseMnemonic = false;
-            // 
-            // footerPanel
-            // 
             footerPanel.BackColor = Color.FromArgb(248, 250, 252);
             footerPanel.Controls.Add(btnConfirm);
             footerPanel.Controls.Add(btnCancel);
@@ -232,18 +179,12 @@ namespace DVLD.WinForms.Shared.Dialogs
             footerPanel.Name = "footerPanel";
             footerPanel.Size = new Size(480, 64);
             footerPanel.TabIndex = 2;
-            // 
-            // footerDivider
-            // 
             footerDivider.BackColor = Color.FromArgb(226, 232, 240);
             footerDivider.Dock = DockStyle.Top;
             footerDivider.Location = new Point(0, 0);
             footerDivider.Name = "footerDivider";
             footerDivider.Size = new Size(480, 1);
             footerDivider.TabIndex = 0;
-            // 
-            // lblFooterHint
-            // 
             lblFooterHint.AutoSize = true;
             lblFooterHint.BackColor = Color.Transparent;
             lblFooterHint.Font = new Font("Segoe UI", 8F);
@@ -254,9 +195,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             lblFooterHint.TabIndex = 1;
             lblFooterHint.Text = "Press Esc to cancel";
             lblFooterHint.UseMnemonic = false;
-            // 
-            // btnCancel
-            // 
             btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnCancel.BorderColor = Color.FromArgb(203, 213, 225);
             btnCancel.BorderRadius = 8;
@@ -275,9 +213,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             btnCancel.Size = new Size(96, 36);
             btnCancel.TabIndex = 2;
             btnCancel.Text = "Cancel";
-            // 
-            // btnConfirm
-            // 
             btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnConfirm.BorderColor = Color.FromArgb(13, 148, 136);
             btnConfirm.BorderRadius = 8;
@@ -296,9 +231,6 @@ namespace DVLD.WinForms.Shared.Dialogs
             btnConfirm.Size = new Size(104, 36);
             btnConfirm.TabIndex = 3;
             btnConfirm.Text = "Confirm";
-            // 
-            // ConfirmDialogForm
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
