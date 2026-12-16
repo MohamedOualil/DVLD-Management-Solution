@@ -64,12 +64,13 @@ namespace DVLD.WinForms.Features.Licenses
             if (!response.IsSuccess || response.Data is null)
             {
                 View.ResetLicenseSelection();
+                OnAfterReset();
                 if (response.IsNetworkError)
-                    OnLicenseLookupError("Connection Error", "Unable to retrieve license details. Check your API connection.");
+                    ShowBlockingError("Connection Error", "Unable to retrieve license details. Check your API connection.");
                 else if (response.IsNotFound)
-                    OnLicenseLookupError("License Not Found", response.GetErrorMessage($"No local driving license found with ID #{licenseId}."));
+                    ShowBlockingError("License Not Found", response.GetErrorMessage($"No local driving license found with ID #{licenseId}."));
                 else
-                    OnLicenseLookupError("License Lookup Failed", response.GetErrorMessage("Unable to retrieve license details."));
+                    ShowBlockingError("License Lookup Failed", response.GetErrorMessage("Unable to retrieve license details."));
                 return;
             }
 
@@ -80,7 +81,7 @@ namespace DVLD.WinForms.Features.Licenses
 
         protected abstract bool OnLicenseLoaded(GetLicenseDetailResponse license);
 
-        protected abstract void OnLicenseLookupError(string title, string message);
+        protected abstract void ShowBlockingError(string title, string message);
 
         protected abstract Task OnSaveRequestedAsync(GetLicenseDetailResponse license);
 
@@ -88,17 +89,15 @@ namespace DVLD.WinForms.Features.Licenses
 
         protected virtual void OnLookupDisposing() { }
 
-        protected async Task<ApiResponse<int>> RunSaveAsync(Func<Task<ApiResponse<int>>> save)
+        // A null result means this presenter has already handled the outcome.
+        protected async Task<ApiResponse<int>?> RunSaveAsync(Func<Task<ApiResponse<int>>> save)
         {
             _isSaving = true;
+            ApiResponse<int> response;
             try
             {
                 View.SetSaving(true);
-                var response = await save();
-                if (response.IsSuccess && response.Data > 0)
-                    _canSubmit = false;
-
-                return response;
+                response = await save();
             }
             finally
             {
@@ -106,6 +105,30 @@ namespace DVLD.WinForms.Features.Licenses
                 if (!IsDisposed)
                     View.SetSaving(false);
             }
+
+            if (IsDisposed)
+                return null;
+
+            if (response.IsUncertain || response.IsCancelled || (response.IsSuccess && response.Data <= 0))
+            {
+                _canSubmit = false;
+                ShowBlockingError("Save Not Confirmed",
+                    "The operation may have succeeded. Check the license history or detention record before trying again.");
+                return null;
+            }
+
+            if (response.IsNotFound || response.Error?.Status == 409)
+            {
+                _canSubmit = false;
+                ShowBlockingError("Reload License",
+                    response.GetErrorMessage("The license could not be updated.") + " Find the license again to refresh its status.");
+                return null;
+            }
+
+            if (response.IsSuccess)
+                _canSubmit = false;
+
+            return response;
         }
 
         private async void OnFindLicenseRequested(object? sender, string licenseIdText)

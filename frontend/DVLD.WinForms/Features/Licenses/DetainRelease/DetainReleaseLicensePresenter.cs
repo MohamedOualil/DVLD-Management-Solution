@@ -10,8 +10,6 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
 {
     public class DetainReleaseLicensePresenter : LicenseLookupPresenterBase<IDetainReleaseLicenseView>
     {
-        private const decimal DefaultReleaseApplicationFee = 15.00m;
-
         public DetainReleaseLicensePresenter(
             IDetainReleaseLicenseView view,
             ILicensesService licensesService,
@@ -23,26 +21,26 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             View.ResetView();
         }
 
-        protected override void OnLicenseLookupError(string title, string message)
+        protected override void ShowBlockingError(string title, string message)
         {
-            View.SetEligibility(false, "Detain License", title, message, HeaderBadgeTone.Danger);
+            string action = CurrentLicense?.IsDetained == true ? "Release License" : "Detain License";
+            View.SetEligibility(false, action, title, message, HeaderBadgeTone.Danger);
         }
 
         protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
             if (license.IsDetained)
             {
-                decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
-                    ? license.ReleaseDetainedApplicationFee
-                    : DefaultReleaseApplicationFee;
+                decimal releaseFee = license.ReleaseDetainedApplicationFee;
 
                 View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, fineFees: license.FineFees);
 
                 string detainSummary = license.ActiveDetainId is > 0
                     ? $"Detain #{license.ActiveDetainId}" +
                       (license.DetainDate.HasValue ? $" on {license.DetainDate.Value:dd MMM yyyy}" : string.Empty) +
-                      (license.FineFees.HasValue ? $" · Fine: {license.FineFees.Value:C2}" : string.Empty) +
-                      $" · Total due: {((license.FineFees ?? 0m) + releaseFee):C2}."
+                      (license.FineFees is decimal fine
+                          ? $" · Fine: {fine:C2} · Estimated total: {fine + releaseFee:C2}."
+                          : " · Fine unavailable.")
                     : $"License #{license.LicenseId} is detained. Click Release License to lift the hold.";
 
                 View.SetEligibility(
@@ -53,14 +51,14 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                     HeaderBadgeTone.Warning);
                 return true;
             }
-            else if (!license.IsActive)
+            else if (!license.IsActive || license.ExpirationDate.Date < DateTime.Today)
             {
                 View.ConfigureDetainMode(DateTime.Today, _session.Username);
                 View.SetEligibility(
                     false,
                     "Detain License",
-                    "License Inactive",
-                    "Inactive licences cannot be placed into detention.",
+                    license.IsActive ? "License Expired" : "License Inactive",
+                    "Detention requires an active, unexpired license.",
                     HeaderBadgeTone.Danger);
                 return false;
             }
@@ -82,26 +80,18 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
             if (license.IsDetained)
             {
                 View.Errors.ClearErrors();
-                ApiResponse<int> releaseResponse = await RunSaveAsync(() =>
+                var releaseResponse = await RunSaveAsync(() =>
                     LicensesService.ReleaseDetainedLicenseAsync(license.LicenseId, View.Notes));
-                if (IsDisposed)
+                if (IsDisposed || releaseResponse is null)
                     return;
 
-                if (releaseResponse.IsNetworkError)
-                {
-                    View.SetEligibility(true, "Release License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger);
-                    return;
-                }
-
-                if (!releaseResponse.IsSuccess || releaseResponse.Data <= 0)
+                if (!releaseResponse.IsSuccess)
                 {
                     Feedback.ShowApiError(releaseResponse, View.Errors, "Unable to release detained license.");
                     return;
                 }
 
-                decimal releaseFee = license.ReleaseDetainedApplicationFee > 0
-                    ? license.ReleaseDetainedApplicationFee
-                    : DefaultReleaseApplicationFee;
+                decimal releaseFee = license.ReleaseDetainedApplicationFee;
 
                 View.ConfigureReleaseMode(DateTime.Today, releaseFee, _session.Username, releaseResponse.Data, license.FineFees);
                 View.SetEligibility(false, "Release License", "Detention Released", $"License #{license.LicenseId} has been released (Application #{releaseResponse.Data}).", HeaderBadgeTone.Success);
@@ -114,18 +104,12 @@ namespace DVLD.WinForms.Features.Licenses.DetainRelease
                 return;
 
             DecimalInputParser.TryParseNonNegative(input.FineFees, out decimal fineAmount);
-            ApiResponse<int> detainResponse = await RunSaveAsync(() =>
+            var detainResponse = await RunSaveAsync(() =>
                 LicensesService.DetainLicenseAsync(license.LicenseId, fineAmount, input.Notes));
-            if (IsDisposed)
+            if (IsDisposed || detainResponse is null)
                 return;
 
-            if (detainResponse.IsNetworkError)
-            {
-                View.SetEligibility(true, "Detain License", "Connection Error", "Unable to complete operation with the server.", HeaderBadgeTone.Danger);
-                return;
-            }
-
-            if (!detainResponse.IsSuccess || detainResponse.Data <= 0)
+            if (!detainResponse.IsSuccess)
             {
                 Feedback.ShowApiError(detainResponse, View.Errors, "Unable to detain license.");
                 return;

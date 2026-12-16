@@ -10,9 +10,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 {
     public class ReplaceLicensePresenter : LicenseLookupPresenterBase<IReplaceLicenseView>
     {
-        private const decimal DefaultDamagedReplacementFee = 5.00m;
-        private const decimal DefaultLostReplacementFee = 10.00m;
-
         public ReplaceLicensePresenter(
             IReplaceLicenseView view,
             ILicensesService licensesService,
@@ -24,50 +21,33 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             View.ReplacementTypeChanged += OnReplacementTypeChanged;
 
             View.ResetView();
-            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username); // dddd
+            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username);
         }
 
-        private decimal? DamagedFee() =>
-            CurrentLicense is null
-                ? null
-                : (CurrentLicense.DamagedReplacementFee > 0 ? CurrentLicense.DamagedReplacementFee : DefaultDamagedReplacementFee);
+        private void DisplaySummary(GetLicenseDetailResponse license, int? replacementId = null)
+        {
+            decimal fee = View.SelectedReplacementType == ReplacmentTypeEnum.Lost
+                ? license.LostReplacementFee
+                : license.DamagedReplacementFee;
 
-        private decimal? LostFee() =>
-            CurrentLicense is null
-                ? null
-                : (CurrentLicense.LostReplacementFee > 0 ? CurrentLicense.LostReplacementFee : DefaultLostReplacementFee);
-
-        private decimal? CurrentFee() => View.SelectedReplacementType == ReplacmentTypeEnum.Lost
-            ? LostFee()
-            : DamagedFee();
+            View.DisplayReplacementSummary(DateTime.Today, license.LicenseId, fee, _session.Username,
+                replacementId, license.DamagedReplacementFee, license.LostReplacementFee);
+        }
 
         private void OnReplacementTypeChanged(object? sender, EventArgs e)
         {
-            if (!IsDisposed)
-                View.DisplayReplacementSummary(
-                    DateTime.Today,
-                    CurrentLicense?.LicenseId,
-                    CurrentFee(),
-                    _session.Username,
-                    damagedFee: DamagedFee(),
-                    lostFee: LostFee());
+            if (!IsDisposed && CurrentLicense is { } license)
+                DisplaySummary(license);
         }
 
-        protected override void OnLicenseLookupError(string title, string message)
+        protected override void ShowBlockingError(string title, string message)
         {
-            View.DisplayReplacementSummary(DateTime.Today, null, null, _session.Username);
             View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
         protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
-            View.DisplayReplacementSummary(
-                DateTime.Today,
-                license.LicenseId,
-                CurrentFee(),
-                _session.Username,
-                damagedFee: DamagedFee(),
-                lostFee: LostFee());
+            DisplaySummary(license);
 
             if (!license.IsActive)
             {
@@ -97,34 +77,21 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            ApiResponse<int> response = await RunSaveAsync(() =>
+            var response = await RunSaveAsync(() =>
                 LicensesService.ReplaceLicenseAsync(
                     license.LicenseId,
                     View.SelectedReplacementType,
                     View.Notes));
-            if (IsDisposed)
+            if (IsDisposed || response is null)
                 return;
 
-            if (response.IsNetworkError)
-            {
-                View.SetEligibility(true, "Replacement Error", "Unable to reach the replacement endpoint. Please try again.", HeaderBadgeTone.Danger);
-                return;
-            }
-
-            if (!response.IsSuccess || response.Data <= 0)
+            if (!response.IsSuccess)
             {
                 View.SetEligibility(true, "Replacement Not Completed", response.GetErrorMessage("Unable to issue replacement license."), HeaderBadgeTone.Danger);
                 return;
             }
 
-            View.DisplayReplacementSummary(
-                DateTime.Today,
-                license.LicenseId,
-                CurrentFee(),
-                _session.Username,
-                response.Data,
-                DamagedFee(),
-                LostFee());
+            DisplaySummary(license, response.Data);
             View.SetEligibility(
                 false,
                 "Replacement License Issued",
