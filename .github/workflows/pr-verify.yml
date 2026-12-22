@@ -27,6 +27,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       workflows: ${{ steps.filter.outputs.workflows }}
+      terraform: ${{ steps.filter.outputs.terraform }}
     steps:
       - uses: actions/checkout@v4
 
@@ -51,6 +52,9 @@ jobs:
               - 'tests/DVLD.WinForms*/**'
             workflows:
               - '.github/**'
+            terraform:
+              - 'iac/**'
+              - '.github/workflows/pr-verify.yml'
 
   backend:
     name: Backend
@@ -98,6 +102,40 @@ jobs:
       - name: Build
         run: dotnet build frontend/DVLD.WinForms/DVLD.WinForms.csproj -c Release --no-restore
 
+  terraform:
+    name: Terraform (${{ matrix.root }})
+    needs: changes
+    if: needs.changes.outputs.terraform == 'true'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [iac/bootstrap, iac/env]
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.root }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '1.17.1'
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive -diff
+
+      - name: Initialize Terraform
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Validate Terraform
+        run: terraform validate -no-color
 
   workflows:
     name: Lint workflows
@@ -114,7 +152,7 @@ jobs:
   ci-gate:
     name: CI Gate
     if: always()
-    needs: [changes, backend, frontend, workflows]
+    needs: [changes, backend, frontend, workflows, terraform]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -124,6 +162,7 @@ jobs:
           echo "backend:   ${{ needs.backend.result }}"
           echo "frontend:  ${{ needs.frontend.result }}"
           echo "workflows: ${{ needs.workflows.result }}"
+          echo "terraform: ${{ needs.terraform.result }}"
           if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
             echo "::error::One or more verification jobs failed."
             exit 1
