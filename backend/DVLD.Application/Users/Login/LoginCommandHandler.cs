@@ -1,117 +1,100 @@
-using DVLD.Contracts.Auth;
 using DVLD.Application.Abstractions;
 using DVLD.Application.Abstractions.Authentication;
 using DVLD.Application.Abstractions.Messaging;
-using DVLD.Application.Users.GetUser;
+using DVLD.Contracts.Auth;
 using DVLD.Domain.Common;
 using DVLD.Domain.Entities;
 using DVLD.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DVLD.Application.Users.Login
 {
-    internal sealed class LoginCommandHandler : ICommandHandler<LoginCommand, LoginResponse>
+    internal sealed class LoginCommandHandler(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IJwtProvider jwtProvider,
+        ILogger<LoginCommandHandler> logger,
+        IUserSessionRepository userSessionRepository,
+        IUnitOfWork unitOfWork,
+        IAuditService auditService) : ICommandHandler<LoginCommand, LoginResponse>
     {
-        private readonly IUserRepository _userRepository;
-        private readonly IPasswordHasher _passwordHasher;
-        private readonly IValidate<LoginCommand> _validator;
-        private readonly IJwtProvider _jwtProvider;
-        private readonly ILogger<LoginCommandHandler> _logger;
-        private readonly ICurrentUserService _currentUser;
-        private readonly IUserSessionRepository _userSessionRepository;
-        private readonly IUnitOfWork _unitOfWork;
-
-        public LoginCommandHandler(IUserRepository userRepository, 
-            IPasswordHasher passwordHasher, 
-            IValidate<LoginCommand> validator, 
-            IJwtProvider jwtProvider, 
-            ILogger<LoginCommandHandler> logger, 
-            ICurrentUserService currentUser, 
-            IUserSessionRepository userSessionRepository, 
-            IUnitOfWork unitOfWork)
-        {
-            _userRepository = userRepository;
-            _passwordHasher = passwordHasher;
-            _validator = validator;
-            _jwtProvider = jwtProvider;
-            _logger = logger;
-            _currentUser = currentUser;
-            _userSessionRepository = userSessionRepository;
-            _unitOfWork = unitOfWork;
-        }
+        // Precomputed valid BCrypt hash so missing-user logins take comparable verification time.
+        private const string DummyPasswordHash = "$2a$12$j3/fiYGfaWW3GnKGAmNx0eVnfEK3Q30rDMmzq2rgrny3FfzFACpIy";
 
         public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
+            string username = request.Username.Trim();
+            User? user = await userRepository.GetUserByUsername(username, cancellationToken);
 
-            Result validation = _validator.Validate(request);
-            if (validation.IsFailure)
-                return Result<LoginResponse>.Failure(validation.Errors);
+            bool passwordMatches = user is not null
+                ? passwordHasher.VerifyPassword(request.Password, user.PasswordHash)
+                : passwordHasher.VerifyPassword(request.Password, DummyPasswordHash) && false;
 
-            var ip = _currentUser.IpAddress ?? "Unknown-IP";
-            var deviceId = _currentUser.DeviceId ?? "Unknown-Device";
-
-            User? user = await _userRepository.GetUserByUsername(request.Username,cancellationToken);
-
-            if (user is null)
+            if (user is null || !passwordMatches)
             {
-                _logger.LogWarning(" [AUTH] Failed login attempt (email not found). Username={Username}, IP={IP}", request.Username, ip);
+                logger.LogWarning("[AUTH] Failed login for Username={Username}", username);
+                await auditService.LogActionAsync(
+                    action: "Login",
+                    entityName: "User",
+                    entityId: username,
+                    oldValues: null,
+                    newValues: null,
+                    isSuccess: false,
+                    failureReason: DomainErrors.erUser.UsernameOrPasswordWrong.Name);
+
                 return Result<LoginResponse>.Failure(DomainErrors.erUser.UsernameOrPasswordWrong);
             }
 
             if (!user.IsActive)
             {
-                _logger.LogWarning("[AUTH] Failed login attempt (account deactivated). UserId={UserId}, IP={IP}", user.Id, ip);
+                logger.LogWarning("[AUTH] Deactivated login attempt for UserId={UserId}", user.Id);
+                await auditService.LogActionAsync(
+                    action: "Login",
+                    entityName: "User",
+                    entityId: user.Id.ToString(),
+                    oldValues: null,
+                    newValues: new { user.UserName },
+                    isSuccess: false,
+                    failureReason: DomainErrors.erUser.Deactivated.Name);
+
                 return Result<LoginResponse>.Failure(DomainErrors.erUser.Deactivated);
             }
 
-            if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
-            {
-                _logger.LogWarning(
-                    " [AUTH] Failed login attempt (bad password). Username={Username}, IP={IP}",
-                    request.Username,
-                    ip);
+            TokenResponse tokens = jwtProvider.Generate(user);
+            string refreshTokenHash = jwtProvider.HashRefreshToken(tokens.RefreshToken);
 
-                return Result<LoginResponse>.Failure(DomainErrors.erUser.UsernameOrPasswordWrong);
+            UserSession? existingSession = await userSessionRepository
+                .GetByUserIdAsync(user.Id, cancellationToken);
+
+            if (existingSession is not null)
+            {
+                existingSession.UpdateToken(refreshTokenHash, tokens.RefreshTokenExpiresAt);
+            }
+            else
+            {
+                var newSession = UserSession.Create(user.Id, refreshTokenHash, tokens.RefreshTokenExpiresAt);
+                userSessionRepository.Add(newSession);
             }
 
-            await _userSessionRepository.RevokeByDeviceIdAsync(user.Id,deviceId, cancellationToken);
-                
-            var tokon = _jwtProvider.Generate(user);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            string refreshTokenHash = _passwordHasher.HashPassword(tokon.RefreshToken);
+            logger.LogInformation("[AUTH] User {UserId} logged in successfully.", user.Id);
+            await auditService.LogActionAsync(
+                action: "Login",
+                entityName: "User",
+                entityId: user.Id.ToString(),
+                oldValues: null,
+                newValues: new { user.UserName, Role = user.Role.ToString() },
+                isSuccess: true);
 
-            UserSession userSession = UserSession.RegisterUserSession(
-                                 user, 
-                                 refreshTokenHash, 
-                                 tokon.RefreshTokenExpiresAt, 
-                                 ip, 
-                                 deviceId, 
-                                 _currentUser.DeviceInfo);
-
-            _userSessionRepository.Add(userSession);
-            await _unitOfWork.SaveChangesAsync();
-
-
-        _logger.LogInformation(
-            "[AUTH] Login successful. UserId={UserId} Role={Role} IP={ClientIP}",
-                user.Id, user.Role.ToString(), ip);
-
-
-
-            LoginResponse result = new LoginResponse
+            var result = new LoginResponse
             {
                 Username = user.UserName,
-                Role = (int)user.Role,
+                Role = user.Role,
                 IsActive = user.IsActive,
                 PersonId = user.PersonId,
                 UserId = user.Id,
-                Token = tokon,
-
+                Token = tokens,
             };
 
             return Result<LoginResponse>.Success(result);

@@ -1,53 +1,156 @@
-﻿using System;
-using System.Collections.Generic;
+#nullable enable
+using DVLD.WinForms.Shared.Base;
+using DVLD.WinForms.Shared.Helpers;
+using System;
 using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DVLD.WinForms.Features.Auth
 {
     public partial class LoginForm : Form, ILoginView
     {
-        public event EventHandler<EventArgs> OnLogin;
-        private readonly LoginPresenter _presenter;
-        public LoginForm(LoginPresenter presenter)
+        public event EventHandler<EventArgs>? LoginRequested;
+        public event EventHandler? LoadRequested;
+
+        private readonly FormErrorComponent _errors;
+        private bool _isLoading;
+        private bool _isPasswordVisible;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public IFormErrorDisplay Errors => _errors;
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string Username
+        {
+            get => txtUsername.Text.Trim();
+            set => txtUsername.Text = value ?? string.Empty;
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string Password
+        {
+            get => txtPassword.Text;
+            set => txtPassword.Text = value ?? string.Empty;
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool RememberMe
+        {
+            get => swRememberMe.Checked;
+            set => swRememberMe.Checked = value;
+        }
+
+        public LoginForm()
         {
             InitializeComponent();
-            _presenter = presenter;
-            _presenter.SetView(this);
-        }
 
-        public string Username => txtUsername.Text.Trim();
+            _errors = new FormErrorComponent(this)
+                .UseGlobalErrorPanel(pnlErrorBanner, lblErrorMessage);
 
-        public string Password => txtPassword.Text;
-
-        private void btnLogin_Click(object sender, EventArgs e)
-        {
-            OnLogin?.Invoke(this, EventArgs.Empty);
-        }
-
-        public void ShowError(string message)
-        {
-            lblErrorMessage.Text = message;
-            lblErrorMessage.Visible = true;
-        }
-
-        public void ShowLoading(bool isLoading)
-        {
-            btnLogin.Enabled = !isLoading;
-
-            if (isLoading)
+            lblRememberMe.Click += (_, _) =>
             {
-                lblErrorMessage.Visible = false;
-            }
-
-            loader.Visible = isLoading;
+                if (!_isLoading)
+                    swRememberMe.Checked = !swRememberMe.Checked;
+            };
+            txtPassword.IconRightClick += (_, _) => TogglePasswordVisibility();
+            txtUsername.TextChanged += (_, _) => _errors.ClearGlobalError();
+            txtPassword.TextChanged += (_, _) => _errors.ClearGlobalError();
         }
 
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                Close();
+            }
+        }
 
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (Visible && _isPasswordVisible)
+            {
+                _isPasswordVisible = false;
+                txtPassword.UseSystemPasswordChar = true;
+                txtPassword.PasswordChar = '\0';
+            }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            LoadRequested?.Invoke(this, EventArgs.Empty);
+
+            if (!string.IsNullOrWhiteSpace(txtUsername.Text) && !string.IsNullOrWhiteSpace(txtPassword.Text))
+                btnLogin.Select();
+            else if (!string.IsNullOrWhiteSpace(txtUsername.Text))
+                txtPassword.Select();
+            else
+                txtUsername.Select();
+        }
+
+        private void btnLogin_Click(object? sender, EventArgs e)
+        {
+            if (_isLoading)
+                return;
+
+            LoginRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void HideView()
+        {
+            if (!IsDisposed)
+                Hide();
+        }
+
+        public void ShowView()
+        {
+            if (!IsDisposed)
+                Show();
+        }
+
+        public void CloseView()
+        {
+            if (!IsDisposed)
+                Close();
+        }
+
+        public void SetLoading(bool isLoading)
+        {
+            _isLoading = isLoading;
+            if (isLoading)
+                _errors.ClearErrors();
+
+            txtUsername.ReadOnly = isLoading;
+            txtPassword.ReadOnly = isLoading;
+            txtPassword.IconRightCursor = isLoading ? Cursors.Default : Cursors.Hand;
+            swRememberMe.Enabled = !isLoading;
+            btnLogin.Enabled = !isLoading;
+            btnLogin.Text = isLoading ? "Signing in..." : "Sign In";
+
+            prgLoading.Visible = isLoading;
+            if (isLoading)
+                prgLoading.Start();
+            else
+                prgLoading.Stop();
+        }
+
+        private void TogglePasswordVisibility()
+        {
+            if (_isLoading)
+                return;
+
+            _isPasswordVisible = !_isPasswordVisible;
+            txtPassword.UseSystemPasswordChar = !_isPasswordVisible;
+            txtPassword.PasswordChar = '\0';
+        }
+
+       
     }
 }

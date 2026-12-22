@@ -1,114 +1,313 @@
-﻿using System;
+﻿#nullable enable
+using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Reflection;
+using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
     public static class DataGridViewUIHelper
     {
+        private static readonly PropertyInfo? DoubleBufferedProperty = typeof(Control).GetProperty(
+            "DoubleBuffered",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly Font BadgeFont = new("Segoe UI", 8.5f, FontStyle.Bold);
+        private static readonly Font CellBoldFont = new("Segoe UI", 9.5f, FontStyle.Bold);
+        private static readonly SolidBrush AvatarCircleBrush = new(UITheme.InfoBg);
+
+        private static readonly Dictionary<Color, SolidBrush> CachedBrushes = new();
+        private static readonly object BrushCacheLock = new();
+
+        private static readonly Pen ProgressTrackPen = new(UITheme.SubtleBorder, 6f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
+        };
+        private static readonly Pen ProgressFillPen = new(UITheme.SuccessAccent, 6f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round
+        };
+
+        public static void EnableDoubleBuffering(Control control)
+        {
+            if (control is null || control.IsDisposed)
+                return;
+
+            DoubleBufferedProperty?.SetValue(control, true);
+        }
+
+        public static SolidBrush GetCachedBrush(Color color)
+        {
+            lock (BrushCacheLock)
+            {
+                if (!CachedBrushes.TryGetValue(color, out SolidBrush? brush))
+                {
+                    brush = new SolidBrush(color);
+                    CachedBrushes[color] = brush;
+                }
+                return brush;
+            }
+        }
+
+        public static void AttachSmoothRowHover(
+            DataGridView grid,
+            Color hoverBackColor,
+            Color defaultBackColor,
+            Color? alternatingBackColor = null,
+            Func<int, int, bool>? shouldUseHandCursor = null)
+        {
+            ArgumentNullException.ThrowIfNull(grid);
+
+            EnableDoubleBuffering(grid);
+
+            int hoveredRowIndex = -1;
+
+            void RestoreRow(int rowIndex)
+            {
+                if (rowIndex < 0 || rowIndex >= grid.Rows.Count)
+                    return;
+
+                Color baseColor = alternatingBackColor.HasValue && (rowIndex % 2 == 1)
+                    ? alternatingBackColor.Value
+                    : defaultBackColor;
+                grid.Rows[rowIndex].DefaultCellStyle.BackColor = baseColor;
+            }
+
+            grid.CellMouseEnter += (_, e) =>
+            {
+                if (e.RowIndex < 0 || e.RowIndex >= grid.Rows.Count)
+                {
+                    if (hoveredRowIndex >= 0)
+                    {
+                        RestoreRow(hoveredRowIndex);
+                        hoveredRowIndex = -1;
+                    }
+                    grid.Cursor = Cursors.Default;
+                    return;
+                }
+
+                if (hoveredRowIndex != e.RowIndex)
+                {
+                    RestoreRow(hoveredRowIndex);
+                    hoveredRowIndex = e.RowIndex;
+                    grid.Rows[e.RowIndex].DefaultCellStyle.BackColor = hoverBackColor;
+                }
+
+                bool useHand = shouldUseHandCursor is null || shouldUseHandCursor(e.RowIndex, e.ColumnIndex);
+                grid.Cursor = useHand ? Cursors.Hand : Cursors.Default;
+            };
+
+            grid.MouseLeave += (_, _) =>
+            {
+                if (hoveredRowIndex >= 0)
+                {
+                    RestoreRow(hoveredRowIndex);
+                    hoveredRowIndex = -1;
+                }
+                grid.Cursor = Cursors.Default;
+            };
+
+            grid.DataBindingComplete += (_, _) => hoveredRowIndex = -1;
+            grid.RowsRemoved += (_, _) => hoveredRowIndex = -1;
+        }
+
         public static void DrawStatusBadge(DataGridViewCellPaintingEventArgs e)
         {
+            if (e.RowIndex < 0 || e.Graphics is null)
+                return;
+
+            string rawText = e.Value?.ToString() ?? string.Empty;
+            string statusText = rawText.TrimStart('●', '○', '•', ' ').Trim();
+            if (string.IsNullOrEmpty(statusText))
+                statusText = "—";
+
+            var (bgColor, textColor) = UITheme.ResolveStatusPillColors(statusText);
+            DrawStatusBadge(e, bgColor, textColor, statusText);
+        }
+
+        public static void DrawStatusBadge(
+            DataGridViewCellPaintingEventArgs e,
+            Color bgColor,
+            Color textColor,
+            string? overrideText = null)
+        {
+            if (e.RowIndex < 0 || e.Graphics is null)
+                return;
+
             e.Handled = true;
             e.PaintBackground(e.CellBounds, true);
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.Border);
 
-            string statusText = e.Value?.ToString() ?? "";
-            Color bgColor, textColor;
+            string statusText = overrideText ?? (e.Value?.ToString() ?? string.Empty).TrimStart('●', '○', '•', ' ').Trim();
+            if (string.IsNullOrEmpty(statusText))
+                statusText = "—";
 
-            // Set colors based on status
-            if (statusText == "Completed")
+            var state = e.Graphics.Save();
+            try
             {
-                bgColor = Color.FromArgb(220, 252, 231); // Very Light Green
-                textColor = Color.FromArgb(22, 163, 74); // Dark Green
+                e.Graphics.SetClip(e.CellBounds, CombineMode.Intersect);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                const int pillHeight = 24;
+                int measuredWidth = TextRenderer.MeasureText(
+                    e.Graphics,
+                    statusText,
+                    BadgeFont,
+                    Size.Empty,
+                    TextFormatFlags.NoPrefix).Width;
+                int pillWidth = Math.Max(78, measuredWidth + 28);
+                pillWidth = Math.Min(Math.Max(24, e.CellBounds.Width - 16), pillWidth);
+                if (pillWidth < 24)
+                    return;
+
+                int y = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) / 2;
+                int x = e.CellBounds.X + 10;
+
+                Rectangle pillRect = new Rectangle(x, y, pillWidth, pillHeight);
+
+                using (GraphicsPath path = CreateRoundedPath(pillRect, 10))
+                {
+                    e.Graphics.FillPath(GetCachedBrush(bgColor), path);
+                }
+
+                e.Graphics.FillEllipse(GetCachedBrush(textColor), x + 8, y + 9, 6, 6);
+
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    statusText,
+                    BadgeFont,
+                    new Rectangle(x + 20, y, Math.Max(0, pillWidth - 24), pillHeight),
+                    textColor,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
-            else if (statusText == "New")
+            finally
             {
-                bgColor = Color.FromArgb(254, 249, 195); // Very Light Yellow
-                textColor = Color.FromArgb(202, 138, 4);  // Dark Yellow/Orange
-            }
-            else
-            {
-                bgColor = Color.FromArgb(219, 234, 254); // Light Blue
-                textColor = Color.FromArgb(37, 99, 235); // Blue
-            }
-
-            int pillHeight = 24;
-            int pillWidth = 90;
-            int y = e.CellBounds.Y + (e.CellBounds.Height - pillHeight) / 2;
-            int x = e.CellBounds.X + 10;
-
-            Rectangle pillRect = new Rectangle(x, y, pillWidth, pillHeight);
-
-            // Draw pill background
-            using (GraphicsPath path = GetRoundedPath(pillRect, 10))
-            using (SolidBrush bgBrush = new SolidBrush(bgColor))
-            {
-                e.Graphics.FillPath(bgBrush, path);
-            }
-
-            // Draw little dot
-            using (SolidBrush dotBrush = new SolidBrush(textColor))
-            {
-                e.Graphics.FillEllipse(dotBrush, x + 8, y + 9, 6, 6);
-            }
-
-            // Draw text
-            using (SolidBrush textBrush = new SolidBrush(textColor))
-            using (Font statusFont = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-            {
-                e.Graphics.DrawString(statusText, statusFont, textBrush, x + 20, y + 4);
+                e.Graphics.Restore(state);
             }
         }
 
-        // --- 2. THE AVATAR & NAME DRAWER ---
+        public static void DrawCompactStatusPill(
+            Graphics g,
+            Rectangle cellBounds,
+            int x,
+            int middleY,
+            Font badgeFont,
+            string statusText,
+            int minWidth,
+            int rightReserve)
+        {
+            var (back, fore) = UITheme.ResolveStatusPillColors(statusText);
+
+            int width = Math.Min(
+                cellBounds.Width - rightReserve,
+                TextRenderer.MeasureText(statusText, badgeFont).Width + 30);
+            if (width <= minWidth)
+                return;
+
+            var pill = new Rectangle(x, middleY - 12, width, 24);
+            using (var path = CreateRoundedPath(pill, 12))
+                g.FillPath(GetCachedBrush(back), path);
+
+            g.FillEllipse(GetCachedBrush(fore), pill.X + 10, middleY - 3, 6, 6);
+
+            TextRenderer.DrawText(
+                g,
+                statusText,
+                badgeFont,
+                new Rectangle(pill.X + 20, pill.Y, pill.Width - 22, pill.Height),
+                fore,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
         public static void DrawAvatarAndName(DataGridViewCellPaintingEventArgs e)
         {
+            if (e.RowIndex < 0 || e.Graphics is null)
+                return;
+
             e.Handled = true;
             e.PaintBackground(e.CellBounds, true);
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.Border);
 
-            string fullName = e.Value?.ToString() ?? "";
-            if (string.IsNullOrEmpty(fullName)) return;
+            string fullName = e.Value?.ToString() ?? string.Empty;
+            string initials = ExtractInitials(fullName);
+            if (initials.Length == 0) return;
 
-            // Extract Initials (e.g., "John Doe" -> "JD")
-            var names = fullName.Split(' ');
-            string initials = names[0][0].ToString();
-            if (names.Length > 1) initials += names[1][0].ToString();
-
-            int circleSize = 30;
-            int y = e.CellBounds.Y + (e.CellBounds.Height - circleSize) / 2;
-            int x = e.CellBounds.X + 10;
-
-            // Draw Avatar Circle
-            using (SolidBrush circleBrush = new SolidBrush(Color.FromArgb(224, 231, 255)))
+            var state = e.Graphics.Save();
+            try
             {
-                e.Graphics.FillEllipse(circleBrush, x, y, circleSize, circleSize);
+                e.Graphics.SetClip(e.CellBounds, CombineMode.Intersect);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                const int circleSize = 30;
+                int y = e.CellBounds.Y + (e.CellBounds.Height - circleSize) / 2;
+                int x = e.CellBounds.X + 10;
+
+                e.Graphics.FillEllipse(AvatarCircleBrush, x, y, circleSize, circleSize);
+
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    initials,
+                    BadgeFont,
+                    new Rectangle(x, y, circleSize, circleSize),
+                    UITheme.InfoText,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    fullName,
+                    CellBoldFont,
+                    new Rectangle(x + circleSize + 10, e.CellBounds.Y, Math.Max(0, e.CellBounds.Width - circleSize - 24), e.CellBounds.Height),
+                    UITheme.HeadingInk,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
-
-            // Draw Initials
-            using (SolidBrush initialBrush = new SolidBrush(Color.FromArgb(79, 70, 229)))
-            using (Font initialFont = new Font("Segoe UI", 8.5f, FontStyle.Bold))
+            finally
             {
-                SizeF textSize = e.Graphics.MeasureString(initials, initialFont);
-                float textX = x + (circleSize - textSize.Width) / 2;
-                float textY = y + (circleSize - textSize.Height) / 2;
-                e.Graphics.DrawString(initials, initialFont, initialBrush, textX, textY);
-            }
-
-            // Draw Full Name
-            using (SolidBrush textBrush = new SolidBrush(Color.FromArgb(15, 23, 42)))
-            using (Font nameFont = new Font("Segoe UI", 10f, FontStyle.Bold))
-            {
-                e.Graphics.DrawString(fullName, nameFont, textBrush, x + circleSize + 10, y + 5);
+                e.Graphics.Restore(state);
             }
         }
 
-        // --- PRIVATE HELPER FOR SHAPES ---
-        private static GraphicsPath GetRoundedPath(Rectangle rect, int radius)
+        public static string ExtractInitials(string fullName)
+        {
+            if (string.IsNullOrWhiteSpace(fullName))
+                return "?";
+
+            ReadOnlySpan<char> span = fullName.AsSpan();
+
+            int firstStart = 0;
+            while (firstStart < span.Length && span[firstStart] == ' ')
+                firstStart++;
+
+            if (firstStart >= span.Length)
+                return "?";
+
+            int lastEnd = span.Length - 1;
+            while (lastEnd > firstStart && span[lastEnd] == ' ')
+                lastEnd--;
+
+            int lastStart = lastEnd;
+            while (lastStart > firstStart && span[lastStart - 1] != ' ')
+                lastStart--;
+
+            char first = char.ToUpperInvariant(span[firstStart]);
+            if (firstStart == lastStart)
+                return first.ToString();
+
+            char last = char.ToUpperInvariant(span[lastStart]);
+            return string.Create(2, (first, last), static (dst, state) =>
+            {
+                dst[0] = state.first;
+                dst[1] = state.last;
+            });
+        }
+
+        public static GraphicsPath CreateRoundedPath(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
-            int diameter = radius * 2;
+            int diameter = Math.Max(2, Math.Min(radius * 2, Math.Min(rect.Width, rect.Height)));
             path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90);
             path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90);
             path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90);
@@ -117,80 +316,73 @@ namespace DVLD.WinForms.Shared.Helpers
             return path;
         }
 
-
-        // --- 3. THE PROGRESS BAR DRAWER ---
         public static void DrawProgressBar(DataGridViewCellPaintingEventArgs e)
         {
+            if (e.RowIndex < 0 || e.Graphics is null)
+                return;
+
             e.Handled = true;
             e.PaintBackground(e.CellBounds, true);
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.Border);
 
-            // 1. Safely grab the text. If it's completely null, stop drawing.
-            string progressText = e.Value?.ToString();
+            string? progressText = e.Value?.ToString();
             if (string.IsNullOrWhiteSpace(progressText)) return;
 
-            // 2. Setup colors
-            Color textColor = Color.FromArgb(15, 23, 42);     // Dark text
-            Color trackColor = Color.FromArgb(226, 232, 240); // Light gray background track
-            Color fillColor = Color.FromArgb(16, 185, 129);   // Vibrant Green fill
-
-            // 3. Draw the Text first
-            int x = e.CellBounds.X + 10;
-
-            using (Font textFont = new Font("Segoe UI", 9.5f, FontStyle.Bold))
-            using (SolidBrush textBrush = new SolidBrush(textColor))
+            GraphicsState state = e.Graphics.Save();
+            try
             {
-                // Measure text so we can perfectly center it vertically
-                SizeF textSize = e.Graphics.MeasureString(progressText, textFont);
-                float textY = e.CellBounds.Y + (e.CellBounds.Height - textSize.Height) / 2;
+                e.Graphics.SetClip(e.CellBounds, CombineMode.Intersect);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-                e.Graphics.DrawString(progressText, textFont, textBrush, x, textY);
+                int x = e.CellBounds.X + 10;
+                Size textSize = TextRenderer.MeasureText(e.Graphics, progressText, CellBoldFont, Size.Empty, TextFormatFlags.NoPrefix);
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    progressText,
+                    CellBoldFont,
+                    new Rectangle(x, e.CellBounds.Y, textSize.Width, e.CellBounds.Height),
+                    UITheme.HeadingInk,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
 
-                // Move our X coordinate so we draw the bar AFTER the text
-                x += (int)textSize.Width + 15;
-            }
+                x += textSize.Width + 15;
 
-            // 4. Safely parse the numbers (even if the data is weird)
-            int passed = 0;
-            int total = 3; // Default to out of 3
+                int passed = 0;
+                int total = 3;
 
-            if (progressText.Contains("/"))
-            {
-                string[] parts = progressText.Split('/');
-                int.TryParse(parts[0].Trim(), out passed);
-                int.TryParse(parts[1].Trim(), out total);
-            }
-            else
-            {
-                // If the data is just a flat number like "2", use that
-                int.TryParse(progressText, out passed);
-            }
+                ReadOnlySpan<char> span = progressText.AsSpan();
+                int slashIndex = span.IndexOf('/');
+                if (slashIndex >= 0)
+                {
+                    int.TryParse(span[..slashIndex].Trim(), out passed);
+                    int.TryParse(span[(slashIndex + 1)..].Trim(), out total);
+                }
+                else
+                {
+                    int.TryParse(span.Trim(), out passed);
+                }
 
-            // Calculate percentage (protect against divide by zero)
-            float percentage = total > 0 ? (float)passed / total : 0;
-            percentage = Math.Max(0, Math.Min(1, percentage)); // Lock between 0 and 1
+                float percentage = total > 0 ? (float)passed / total : 0f;
+                percentage = Math.Clamp(percentage, 0f, 1f);
 
-            // 5. Draw the Bar using Thick Pens with Rounded Caps
-            int barWidth = 60; // Total width of the progress bar
-            int barThickness = 6; // Height of the bar
-            int barY = e.CellBounds.Y + (e.CellBounds.Height / 2); // Center line
+                int barWidth = Math.Min(60, Math.Max(0, e.CellBounds.Right - x - 10));
+                if (barWidth < 8)
+                    return;
 
-            using (Pen trackPen = new Pen(trackColor, barThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            using (Pen fillPen = new Pen(fillColor, barThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round })
-            {
-                // Draw the gray track
-                e.Graphics.DrawLine(trackPen, x, barY, x + barWidth, barY);
+                int barY = e.CellBounds.Y + (e.CellBounds.Height / 2);
+                e.Graphics.DrawLine(ProgressTrackPen, x, barY, x + barWidth, barY);
 
-                // Draw the green fill if they passed at least 1 test
-                if (percentage > 0)
+                if (percentage > 0f)
                 {
                     int fillWidth = (int)(barWidth * percentage);
-
-                    // Prevent drawing a zero-length line which can leave an ugly artifact
                     if (fillWidth > 0)
                     {
-                        e.Graphics.DrawLine(fillPen, x, barY, x + fillWidth, barY);
+                        e.Graphics.DrawLine(ProgressFillPen, x, barY, x + fillWidth, barY);
                     }
                 }
+            }
+            finally
+            {
+                e.Graphics.Restore(state);
             }
         }
     }

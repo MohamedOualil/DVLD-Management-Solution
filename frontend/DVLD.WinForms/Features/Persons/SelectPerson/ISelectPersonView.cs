@@ -1,23 +1,21 @@
 using DVLD.Contracts.Persons;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Persons.SelectPerson
 {
-    public interface ISelectPersonView
+    public interface ISelectPersonView : IValidatableView
     {
         event EventHandler? SearchRequested;
         event EventHandler? SearchCriteriaChanged;
 
         string SearchTerm { get; }
-        int cbSearchById { get; }
-        bool MessageLabel { set; }
+        int SelectedFilterIndex { get; }
         void LoadPersonInfo(PersonResponse personDto);
-        void DisplayMessage(string message);
+        void ShowError(string message);
         void ClearPersonInfo();
-        void SetBusy(bool busy);
+        void ResetSearch();
+        void SetLoading(bool isLoading);
     }
 }

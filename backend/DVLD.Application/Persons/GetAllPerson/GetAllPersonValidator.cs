@@ -1,10 +1,7 @@
 ﻿using DVLD.Application.Abstractions;
+using DVLD.Application.Common;
+using DVLD.Contracts.Enums;
 using DVLD.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DVLD.Application.Persons.GetAllPerson
 {
@@ -12,15 +9,14 @@ namespace DVLD.Application.Persons.GetAllPerson
     {
         public Result Validate(GetAllPersonQuery request)
         {
-            List<Error> errors = new(2);
+            List<Error> errors = new(3);
 
-            if (request.PageNumber <= 0)
-                errors.Add(DomainErrors.erPagedList.InvalidPageNumber);
-            if (request.PageSize <= 0)
-                errors.Add(DomainErrors.erPagedList.InvalidPageSize);
-            else if (request.PageSize > 100)
-                errors.Add(DomainErrors.erPagedList.InvalidPageSize);
+            Result pagination = QueryProjectionHelpers.ValidatePagination(request.PageNumber, request.PageSize);
+            if (pagination.IsFailure)
+                errors.AddRange(pagination.Errors);
 
+            if (request.Gender.HasValue && !Enum.IsDefined(typeof(Gender), request.Gender.Value))
+                errors.Add(DomainErrors.erPerson.InvalidGender);
 
             return errors.Count > 0 ? Result.Failure(errors) : Result.Success();
         }

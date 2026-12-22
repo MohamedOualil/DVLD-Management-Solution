@@ -1,79 +1,76 @@
-using DVLD.Contracts.Auth;
-using Dapper;
 using DVLD.Application.Abstractions;
-using DVLD.Application.Abstractions.Authentication;
+using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
-using DVLD.Application.Users.Login;
+using DVLD.Application.Common;
+using DVLD.Contracts.Users;
 using DVLD.Domain.Common;
-using DVLD.Domain.Entities;
-using DVLD.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace DVLD.Application.Users.GetUser
 {
-    internal sealed class GetUserQueryHandler : IQueryHandler<GetUserQuery, LoginResponse>
+    internal sealed class GetUserQueryHandler : IQueryHandler<GetUserQuery, UserResponse>
     {
-
-        private readonly IUserRepository _userRepository;
-        private readonly IPasswordHasher _passwordHasher;
+        private readonly IApplicationDbContext _dbContext;
         private readonly IValidate<GetUserQuery> _validator;
-        private readonly IJwtProvider _jwtProvider;
+        private readonly ICurrentUserService _currentUser;
 
         public GetUserQueryHandler(
-            IUserRepository userRepository, 
-            IPasswordHasher passwordHasher,
-            IValidate<GetUserQuery> validate,
-            IJwtProvider jwtProvider)
+            IApplicationDbContext dbContext,
+            IValidate<GetUserQuery> validator,
+            ICurrentUserService currentUser)
         {
-            _userRepository = userRepository;
-            _jwtProvider = jwtProvider;
-            _passwordHasher = passwordHasher;
-            _validator = validate;
+            _dbContext = dbContext;
+            _validator = validator;
+            _currentUser = currentUser;
         }
 
-        public async Task<Result<LoginResponse>> Handle(
-            GetUserQuery request, 
+        public async Task<Result<UserResponse>> Handle(
+            GetUserQuery request,
             CancellationToken cancellationToken)
         {
+            if (_currentUser.UserRole != "Admin")
+                return Result<UserResponse>.Failure(DomainErrors.erAuth.Forbidden);
+
             Result validation = _validator.Validate(request);
             if (validation.IsFailure)
-                return Result<LoginResponse>.Failure(validation.Errors);
+                return Result<UserResponse>.Failure(validation.Errors);
 
-            User? user = await _userRepository.GetUserByUsername(
-                request.Username,
-                cancellationToken);
-            if (user is null)
-                return Result<LoginResponse>.Failure(DomainErrors.erUser.UsernameOrPasswordWrong);
+            var data = await _dbContext.Users
+                .AsNoTracking()
+                .Where(u => u.Id == request.UserId)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.PersonId,
+                    u.UserName,
+                    u.Person.FullName.FirstName,
+                    u.Person.FullName.SecondName,
+                    u.Person.FullName.ThirdName,
+                    u.Person.FullName.LastName,
+                    u.Role,
+                    u.IsActive,
+                    u.CreateAt,
+                    u.UpdateAt
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
-            //if (!user.VerifyPassword(request.Password, 
-            //                         user.PasswordHash,
-            //                         _passwordHasher))
-            //    return Result<LoginResponse>.Failure(DomainErrors.erUser.UsernameOrPasswordWrong);
+            if (data is null)
+                return Result<UserResponse>.Failure(DomainErrors.erUser.NotFound);
 
-            if (!user.IsActive)
-                return Result<LoginResponse>.Failure(DomainErrors.erUser.Deactivated);
-
-            var tokon = _jwtProvider.Generate(user);
-
-            LoginResponse result = new LoginResponse
+            var response = new UserResponse
             {
-                Username = user.UserName,
-                Role = (int)user.Role,
-                IsActive = user.IsActive,
-                PersonId = user.PersonId,
-                UserId = user.Id,
-                Token = tokon,
-          
+                UserId = data.Id,
+                PersonId = data.PersonId,
+                UserName = data.UserName,
+                FullName = QueryProjectionHelpers.FormatFullName(
+                    data.FirstName, data.SecondName, data.ThirdName, data.LastName),
+                Role = data.Role,
+                IsActive = data.IsActive,
+                CreatedAt = data.CreateAt,
+                UpdatedAt = data.UpdateAt > data.CreateAt ? data.UpdateAt : null
             };
 
-            return Result<LoginResponse>.Success(result);
-
-
+            return Result<UserResponse>.Success(response);
         }
     }
 }

@@ -1,40 +1,28 @@
-﻿using DVLD.Application.Abstractions;
-using DVLD.Application.Abstractions.Validator;
+﻿using DVLD.Application.Common.Validation;
 using DVLD.Domain.Common;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FluentValidation;
 
 namespace DVLD.Application.Users.AddUser
 {
-    public sealed class AddUserCommandValidator : IValidate<AddUserCommand>
+    public sealed class AddUserCommandValidator : AbstractValidator<AddUserCommand>
     {
-        public Result Validate(AddUserCommand request)
+        public AddUserCommandValidator()
         {
-            List<Error> errors = new(5);
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
-            if (request.PersonId <= 0)
-                errors.Add(DomainErrors.erPerson.InvalidId);
+            RuleFor(x => x.PersonId)
+                .GreaterThan(0).WithError(DomainErrors.erPerson.InvalidId);
 
-            if (string.IsNullOrWhiteSpace(request.UserName))
-                errors.Add(DomainErrors.erUser.UserNameRequired);
+            RuleFor(x => x.UserName)
+                .NotEmpty().WithError(DomainErrors.erUser.UserNameRequired)
+                .MaximumLength(20).WithError(DomainErrors.erPerson.FieldTooLong);
 
-            if (string.IsNullOrWhiteSpace(request.Password))
-                errors.Add(DomainErrors.erUser.PasswordRequired);
+            RuleFor(x => x.Password)
+                .NotEmpty().WithError(DomainErrors.erUser.PasswordRequired)
+                .MinimumLength(6).WithError(DomainErrors.erUser.PasswordTooShort);
 
-            //if (string.IsNullOrWhiteSpace(request.Roles.ToString())
-            //    errors.Add(DomainErrors.erUser.RolesRequired);
-
-            if (request.Password.Length < 6)
-                errors.Add(DomainErrors.erUser.PasswordTooShort);
-
-            if (errors.Count > 0)
-                return Result.Failure(errors);
-
-            return Result.Success();
+            RuleFor(x => x.Roles)
+                .IsInEnum().WithError(DomainErrors.erUser.RolesRequired);
         }
     }
 }

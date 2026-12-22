@@ -14,7 +14,7 @@ namespace DVLD.Contracts.LocalLicenseApplications
         public DateTime DateOfBirth { get; init; }
         public required int Age { get; init; }
         public decimal PaidFees { get; init; }
-        public required string ImagePath { get; init; }
+        public byte[]? Photo { get; init; }
 
     }
 }

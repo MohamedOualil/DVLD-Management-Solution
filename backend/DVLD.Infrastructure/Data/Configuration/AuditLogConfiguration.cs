@@ -19,6 +19,10 @@ namespace DVLD.Infrastructure.Data.Configuration
                 .HasMaxLength(256) 
                 .IsRequired();
 
+            builder.Property(a => a.Role)
+                .HasMaxLength(50)
+                .IsRequired();
+
             builder.Property(a => a.Action)
                 .HasMaxLength(50)
                 .IsRequired();
@@ -33,10 +37,6 @@ namespace DVLD.Infrastructure.Data.Configuration
 
             builder.Property(a => a.FailureReason)
                 .IsRequired(); 
-
-            builder.Property(a => a.IpAddress)
-                .HasMaxLength(45) 
-                .IsRequired();
 
             builder.Property(a => a.CreatedAt)
                 .IsRequired();

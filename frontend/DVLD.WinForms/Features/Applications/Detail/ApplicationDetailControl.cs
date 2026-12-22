@@ -1,108 +1,148 @@
+#nullable enable
 using DVLD.Contracts.Enums;
 using DVLD.Contracts.Persons;
 using DVLD.Contracts.Tests;
-using DVLD.WinForms.Features.Persons;
-using DVLD.WinForms.Features.Persons.Detail;
-using DVLD.WinForms.Features.Test.TestTrackingRoadmap;
+using DVLD.WinForms.Shared.Controls;
+using DVLD.WinForms.Shared.Dialogs;
 using DVLD.WinForms.Shared.Enums;
 using DVLD.WinForms.Shared.Helpers;
+using DVLD.WinForms.Shared.Notifications;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace DVLD.WinForms.Features.Applications.Detail
 {
     public partial class ApplicationDetailControl : UserControl, IApplicationDetailView
     {
-        public event EventHandler CanacleApplicationRequest;
-        public event EventHandler ShowLicenses;
-        public event EventHandler BackToApplications;
+        private ApplicationStatusEnum _applicationStatus = ApplicationStatusEnum.New;
+        private StatusMode _mode = StatusMode.ViewMode;
+        private bool _isLoaded;
+        private readonly ScreenStateComponent _screenState;
 
-        public event EventHandler SaveEditApplicationRequest;
-        public string ApplicationId { set => lblApplicationID.Text = value; get => lblApplicationID.Text; }
-        public string StatusDate { set => lblStatusDate.Text = value; }
-        public string CreateBy { set => lblCreateby.Text = value; }
-        public string ApplicationType { set => lblApplicationType.Text = value; }
-        public string LocalApplicationId { set => lblLocalApplicationID.Text = value; get => lblLocalApplicationID.Text; }
-        public string Fees { set => lblFees.Text = value; }
-
-        public int ApplicationLicenseClass
-        {
-            get => CombClassLincense.SelectedValue is LicenseClassEnum value
-                ? (int)value
-                : 0;
-
-            set => CombClassLincense.SelectedValue = (LicenseClassEnum)value;
-        }
-        public ApplicationStatusEnum ApplicationStatus
-        {
-            set
-            {
-                statusButton.Text = value.ToString();
-
-                statusButton.DisabledState.FillColor = value switch
-                {
-                    ApplicationStatusEnum.Completed => Color.Green,
-                    ApplicationStatusEnum.Cancelled => Color.Red,
-                    ApplicationStatusEnum.New => Color.Gray,
-                    _ => Color.Gray
-                };
-
-                ShowLicenseButton.Enabled = value == ApplicationStatusEnum.Completed;
-                EditButton.Enabled = value == ApplicationStatusEnum.New;
-                CancelButton.Enabled = value == ApplicationStatusEnum.New;
-
-            }
-        }
-
+        public event EventHandler? EditRequested;
+        public event EventHandler? CancelEditRequested;
+        public event EventHandler? CancelApplicationRequested;
+        public event EventHandler? ShowLicenseRequested;
+        public event EventHandler? SaveRequested;
 
         public ApplicationDetailControl()
         {
             InitializeComponent();
-            LoadLicenseClass();
+            DoubleBuffered = true;
+
+            ModernContextMenuRenderer.Apply(moreActionsMenu);
+
+            WireFooterEvents();
+            ApplyModeAndStatus();
+
+            _screenState = new ScreenStateComponent(this)
+                .UseFooter(pageActionFooter, loadingText: "Loading…", allowCancelWhileLoading: false)
+                .LockWhileLoading(pageLayout)
+                .UseWaitCursor()
+                .OnLoadingChanged(isLoading =>
+                {
+                    if (isLoading && _mode == StatusMode.EditMode)
+                        pageActionFooter.SetBusy(true, "Saving…");
+
+                    if (!isLoading)
+                        ApplyModeAndStatus();
+                });
         }
 
-        public void DisplayMessage(string message)
+        private void WireFooterEvents()
         {
-            MessageBox.Show(
-                this,
-                message,
-                "Application details",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-
-        public void SetBusy(bool busy)
-        {
-            pageLayout.Enabled = !busy;
-            UseWaitCursor = busy;
-        }
-
-        public void LoadLicenseClass()
-        {
-            List<LicenceClass> licenceClasses = new List<LicenceClass>
+            pageActionFooter.PrimaryActionRequested += (_, _) =>
             {
-                new LicenceClass("Small Motorcycle",LicenseClassEnum.SmallMotorcycle),
-                new LicenceClass("Heavy Motorcycle License",LicenseClassEnum.HeavyMotorcycleLicense),
-                new LicenceClass("Ordinary Driving License",LicenseClassEnum.OrdinaryDrivingLicense),
-                new LicenceClass("Commercial",LicenseClassEnum.Commercial),
-                new LicenceClass("Agricultural",LicenseClassEnum.Agricultural),
-                new LicenceClass("Small and MediumBus",LicenseClassEnum.SmallandMediumBus),
-                new LicenceClass("Truck and Heavy Vehicle",LicenseClassEnum.TruckandHeavyVehicle),
+                if (_mode == StatusMode.EditMode)
+                    SaveRequested?.Invoke(this, EventArgs.Empty);
+                else
+                    ShowLicenseRequested?.Invoke(this, EventArgs.Empty);
             };
 
-            CombClassLincense.DataSource = licenceClasses;
-            CombClassLincense.DisplayMember = "Name";
-            CombClassLincense.ValueMember = "id";
-            CombClassLincense.SelectedIndex = 2;
+            pageActionFooter.SecondaryActionRequested += (_, _) =>
+                CancelEditRequested?.Invoke(this, EventArgs.Empty);
         }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string ApplicationId
+        {
+            get => applicationMetadataCard.ApplicationId.TrimStart('#');
+            set => applicationMetadataCard.ApplicationId = value;
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string LocalApplicationId
+        {
+            get => applicationMetadataCard.LocalApplicationId.TrimStart('#');
+            set => applicationMetadataCard.LocalApplicationId = value;
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string StatusDate { set => applicationMetadataCard.StatusDateText = value; }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string CreatedBy { set => applicationMetadataCard.CreatedBy = value; }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string ApplicationType { set => applicationMetadataCard.ApplicationType = value; }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string Fees { set => applicationMetadataCard.PaidFeesText = value; }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public int ApplicationLicenseClass
+        {
+            get => applicationMetadataCard.SelectedLicenseClassId;
+            set => applicationMetadataCard.SelectedLicenseClassId = value;
+        }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public ApplicationStatusEnum ApplicationStatus
+        {
+            set
+            {
+                _applicationStatus = value;
+                applicationMetadataCard.ApplicationStatus = value;
+                ApplyModeAndStatus();
+            }
+        }
+
+        public void ShowSuccess(string message)
+        {
+            if (FindForm() is { } form)
+                Notifier.ShowSuccess(form, message);
+        }
+
+        public void ShowError(string message)
+        {
+            if (FindForm() is { } form)
+                Notifier.ShowError(form, message);
+        }
+
+        public void ShowWarning(string message)
+        {
+            if (FindForm() is { } form)
+                Notifier.ShowWarning(form, message);
+        }
+
+        public void SetLoading(bool isLoading) => _screenState.SetLoading(isLoading);
+
+        public void SetLoadedState(bool isLoaded)
+        {
+            _isLoaded = isLoaded;
+            ApplyModeAndStatus();
+        }
+
         public void LoadPersonInfo(PersonResponse personDto)
         {
             personDetailControl1.PersonInitialized(personDto);
@@ -110,61 +150,73 @@ namespace DVLD.WinForms.Features.Applications.Detail
 
         public void LoadTestRoadmap(TestRoadmapResponse testResultsRoadmapDto)
         {
-            VisionTestCard.LoadCardData(testResultsRoadmapDto.VisionTest);
-            WritingTestCard.LoadCardData(testResultsRoadmapDto.WrittenTest);
-            StreetTestCard.LoadCardData(testResultsRoadmapDto.StreetTest);
+            testRoadmapControl.Bind(testResultsRoadmapDto);
         }
 
-        private void CancelButton_Click(object sender, EventArgs e)
+        public void SetMode(StatusMode mode)
         {
-            CanacleApplicationRequest?.Invoke(this, EventArgs.Empty);
+            _mode = mode;
+            ApplyModeAndStatus();
         }
 
-        private void EditButton_Click(object sender, EventArgs e)
+        private void ApplyModeAndStatus()
         {
-            ControlMode(StatusMode.EditMode);
-        }
+            bool isEdit = _mode == StatusMode.EditMode;
+            bool canModify = _isLoaded && _applicationStatus == ApplicationStatusEnum.New;
+            bool isCompleted = _isLoaded && _applicationStatus == ApplicationStatusEnum.Completed;
 
-        public void ControlMode(StatusMode mode)
-        {
+            applicationMetadataCard.IsLicenseClassEditable = isEdit;
+            lblOverviewCaption.Text = isEdit ? "Editing Licence Class" : "Application Overview";
+            EditButton.Visible = !isEdit;
+            btnMoreActions.Visible = !isEdit;
+            EditButton.Enabled = canModify;
+            btnMoreActions.Enabled = canModify;
+            cancelApplicationMenuItem.Enabled = canModify;
 
-            if (mode == StatusMode.EditMode)
+            if (isEdit)
             {
-                ShowLicenseButton.Visible = false;
-                CancelButton.Visible = false;
-                EditButton.Visible = false;
-
-                CombClassLincense.Enabled = true;
-                SaveButton.Visible = true;
-                return;
+                pageActionFooter.ShowSecondaryButton = true;
+                pageActionFooter.SecondaryButtonText = "Cancel Edit";
+                pageActionFooter.PrimaryButtonText = "Save Changes";
+                pageActionFooter.SetState(true, "Choose a new licence class and click Save Changes to apply.");
             }
-
-            CombClassLincense.Enabled = false;
-            SaveButton.Visible = false;
-
-            ShowLicenseButton.Visible = true;
-            CancelButton.Visible = true;
-            EditButton.Visible = true;
-
-
+            else
+            {
+                pageActionFooter.ShowSecondaryButton = false;
+                pageActionFooter.PrimaryButtonText = "Show Licence";
+                pageActionFooter.SetState(
+                    isCompleted,
+                    isCompleted
+                        ? "Application completed — open the issued driving licence card."
+                        : "Licence details are available after the application is completed.");
+            }
         }
 
-        private void SaveButton_Click(object sender, EventArgs e)
+        public bool ConfirmCancel(int localApplicationId)
         {
-            SaveEditApplicationRequest?.Invoke(this, EventArgs.Empty);
+            return ConfirmDialog.Confirm(
+                FindForm(),
+                "Cancel Application",
+                "Cancelling this application marks it as permanently cancelled and prevents further test scheduling.",
+                confirmText: "Cancel Application",
+                cancelText: "Keep Active",
+                tone: ConfirmDialogTone.Warning,
+                detailBadge: $"Local Application #{localApplicationId}");
         }
 
-        private void ShowLicenseButton_Click(object sender, EventArgs e)
+        private void btnMoreActions_Click(object? sender, EventArgs e)
         {
-            ShowLicenses?.Invoke(this, EventArgs.Empty);
+            moreActionsMenu.Show(btnMoreActions, new Point(btnMoreActions.Width - moreActionsMenu.Width, btnMoreActions.Height + 4));
         }
 
-        private void BackButton_Click(object sender, EventArgs e)
+        private void CancelButton_Click(object? sender, EventArgs e)
         {
-            BackToApplications?.Invoke(this, EventArgs.Empty);
+            CancelApplicationRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void EditButton_Click(object? sender, EventArgs e)
+        {
+            EditRequested?.Invoke(this, EventArgs.Empty);
         }
     }
-
-
-
 }

@@ -12,6 +12,7 @@ namespace DVLD.Domain.Entities
 
         public int? UserId { get; private set; }
         public string UserName { get; private set; } = "anonymous";
+        public string Role { get; private set; } = string.Empty;
 
         public string Action { get; private set; } = string.Empty;
 
@@ -27,8 +28,6 @@ namespace DVLD.Domain.Entities
         public string FailureReason { get; private set; } = string.Empty;
 
 
-        public string IpAddress { get; private set; } = string.Empty;
-
         public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
 
@@ -36,20 +35,21 @@ namespace DVLD.Domain.Entities
 
         public static AuditLog Create(
             int? userId,
-            string userEmail,
+            string? userEmail,
+            string role,
             string action,
             string entityName,
             string entityId,
             string? oldValues,
             string? newValues,
             bool isSuccess,
-            string failureReason,
-            string ipAddress)
+            string failureReason)
         {
             return new AuditLog
             {
                 UserId = userId,
                 UserName = string.IsNullOrWhiteSpace(userEmail) ? "anonymous" : userEmail,
+                Role = role,
                 Action = action,
                 EntityName = entityName,
                 EntityId = entityId,
@@ -57,7 +57,6 @@ namespace DVLD.Domain.Entities
                 NewValues = newValues,
                 IsSuccess = isSuccess,
                 FailureReason = failureReason ?? string.Empty,
-                IpAddress = ipAddress ?? "unknown",
                 CreatedAt = DateTime.UtcNow
             };
         }

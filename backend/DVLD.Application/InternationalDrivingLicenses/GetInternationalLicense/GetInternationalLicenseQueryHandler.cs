@@ -1,6 +1,7 @@
 using DVLD.Contracts.InternationalLicenses;
 using DVLD.Application.Abstractions.Interfaces;
 using DVLD.Application.Abstractions.Messaging;
+using DVLD.Application.Abstractions.Storage;
 using DVLD.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -11,10 +12,14 @@ namespace DVLD.Application.InternationalDrivingLicenses.GetInternationalLicense
     {
 
         private readonly IApplicationDbContext _dbContext;
-        public GetInternationalLicenseQueryHandler(IApplicationDbContext dbContext)
+        private readonly IFileStorageService _fileStorageService;
+
+        public GetInternationalLicenseQueryHandler(
+            IApplicationDbContext dbContext,
+            IFileStorageService fileStorageService)
         {
             _dbContext = dbContext;
-
+            _fileStorageService = fileStorageService;
         }
         public async Task<Result<GetInternationalLicenseResponse>> Handle(
             GetInternationalLicenseQuery request, 
@@ -24,10 +29,10 @@ namespace DVLD.Application.InternationalDrivingLicenses.GetInternationalLicense
                 return Result<GetInternationalLicenseResponse>.Failure(DomainErrors.erInternationalLicense.InvalidId);
 
 
-            var licenseResponse = await _dbContext.InternationalLicenses
+            var raw = await _dbContext.InternationalLicenses
                     .AsNoTracking()
                     .Where(i => i.Id == request.InternationalLicenseId)
-                    .Select(i => new GetInternationalLicenseResponse
+                    .Select(i => new
                     {
                         DateOfBirth = i.Application.Person.DateOfBirth,
                         DriverId = i.DriverId,
@@ -36,7 +41,6 @@ namespace DVLD.Application.InternationalDrivingLicenses.GetInternationalLicense
                         IssueDate = i.IssueDate,
                         ApplicationId = i.ApplicationId,
                         FullName = i.Application.Person.FullName.FirstName + " " + i.Application.Person.FullName.LastName,
-
                         Gender = (int)i.Application.Person.Gender,
                         ImagePath = i.Application.Person.ImagePath,
                         InternationalLicenseId = i.Id,
@@ -44,17 +48,29 @@ namespace DVLD.Application.InternationalDrivingLicenses.GetInternationalLicense
                         IssueReason = (DVLD.Contracts.Enums.IssueReasonEnum)i.IssueReason,
                         LicenseId = i.IssuedUsingLocalLicenseId,
                         NationalNo = i.Application.Person.NationalNo.Number,
-                        
-                        
                     })
                     .FirstOrDefaultAsync(cancellationToken);
 
-            
-      
-
-            
-            if (licenseResponse is null )
+            if (raw is null)
                 return Result<GetInternationalLicenseResponse>.Failure(DomainErrors.erInternationalLicense.NotFound);
+
+            var licenseResponse = new GetInternationalLicenseResponse
+            {
+                DateOfBirth = raw.DateOfBirth,
+                DriverId = raw.DriverId,
+                ExpirationDate = raw.ExpirationDate,
+                IsDetained = raw.IsDetained,
+                IssueDate = raw.IssueDate,
+                ApplicationId = raw.ApplicationId,
+                FullName = raw.FullName,
+                Gender = raw.Gender,
+                Photo = await _fileStorageService.DownloadBytesAsync(raw.ImagePath, cancellationToken),
+                InternationalLicenseId = raw.InternationalLicenseId,
+                IsActive = raw.IsActive,
+                IssueReason = raw.IssueReason,
+                LicenseId = raw.LicenseId,
+                NationalNo = raw.NationalNo
+            };
 
             return Result<GetInternationalLicenseResponse>.Success(licenseResponse);
 

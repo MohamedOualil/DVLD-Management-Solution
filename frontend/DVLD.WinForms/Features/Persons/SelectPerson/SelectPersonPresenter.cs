@@ -1,49 +1,50 @@
 using DVLD.Contracts.Persons;
-using DVLD.WinForms.Common;
-using DVLD.WinForms.Features.Applications;
-using DVLD.WinForms.Shared;
+using DVLD.WinForms.Shared.Infrastructure;
+using DVLD.WinForms.Shared.Base;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DVLD.WinForms.Features.Persons.SelectPerson
 {
     public class SelectPersonPresenter : BasePresenter<ISelectPersonView>
     {
-        private readonly IPesronService _personService;
+        private readonly IPersonService _personService;
+        private readonly IFormFeedback _feedback;
 
-        private bool _disposed;
-        private bool _searching;
+        private bool _isSearching;
+        private bool _hasSelectedPerson;
 
         public event Action<int>? PersonSelected;
         public event Action? NoPersonSelected;
+
         public enum SearchBy
         {
             PersonId = 0,
             NationalNo = 1,
         }
+
         public SelectPersonPresenter(
             ISelectPersonView view,
-            IPesronService pesronService,
+            IPersonService personService,
+            IFormFeedback feedback,
             AppSession session,
             INavigationService navigationService) :
             base(view, session, navigationService)
         {
-            _personService = pesronService;
+            _personService = personService;
+            _feedback = feedback;
 
             View.SearchRequested += View_SearchRequested;
             View.SearchCriteriaChanged += View_SearchCriteriaChanged;
 
-
             View.ClearPersonInfo();
-            View.SetBusy(false);
+            View.SetLoading(false);
         }
 
         private void View_SearchCriteriaChanged(object? sender, EventArgs e)
         {
-            if (_disposed || _searching)
+            if (IsDisposed || _isSearching)
                 return;
 
             ClearSelection();
@@ -51,135 +52,88 @@ namespace DVLD.WinForms.Features.Persons.SelectPerson
 
         private async void View_SearchRequested(object? sender, EventArgs e)
         {
-
-            await SearchForPersonCardAsync();
-
+            try
+            {
+                await SearchForPersonCardAsync();
+            }
+            catch
+            {
+            }
         }
-
 
         private async Task SearchForPersonCardAsync()
         {
-            if (_disposed || _searching)
+            if (IsDisposed || _isSearching)
                 return;
-            _searching = true;
-            try
-            {
-                View.SetBusy(true);
 
+            ClearSelection();
+            string searchTerm = View.SearchTerm?.Trim() ?? string.Empty;
+            var searchBy = (SearchBy)View.SelectedFilterIndex;
+
+            if (!_feedback.Validate(new SelectPersonQueryData(searchTerm, searchBy), View.Errors))
+                return;
+
+            _ = int.TryParse(searchTerm, out int parsedPersonId);
+
+            CancellationToken ct = ResetLoadToken();
+            _isSearching = true;
+            View.SetLoading(true);
+
+            ApiResponse<PersonResponse> response = searchBy == SearchBy.PersonId
+                ? await _personService.GetPerson(parsedPersonId, ct)
+                : await _personService.GetPersonByNationalNo(searchTerm, ct);
+
+            if (IsDisposed || response.IsCancelled || ct.IsCancellationRequested)
+                return;
+
+            _isSearching = false;
+            View.SetLoading(false);
+
+            if (!response.IsSuccess || response.Data is null)
+            {
                 ClearSelection();
-                string? searchTerm = View.SearchTerm?.Trim();
-                var searchBy = (SearchBy)View.cbSearchById;
-
-                View.MessageLabel = false;
-                if (string.IsNullOrWhiteSpace(searchTerm))
-                {
-                    View.DisplayMessage(
-                        "Enter a person ID or national number.");
-                    return;
-                }
-
-                ApiResponse<PersonResponse> response;
-
-                switch (searchBy)
-                {
-                    case SearchBy.PersonId:
-                        if (!int.TryParse(searchTerm, out int personId) ||
-                            personId <= 0)
-                        {
-                            View.DisplayMessage(
-                                "Enter a valid positive person ID.");
-                            return;
-                        }
-
-                        response = await _personService.GetPerson(personId);
-                        break;
-
-                    case SearchBy.NationalNo:
-                        response =
-                            await _personService.GetPersonByNationalNo(
-                                searchTerm);
-                        break;
-
-                    default:
-                        View.DisplayMessage("Select a valid search option.");
-                        return;
-                }
-
-                if (_disposed)
-                    return;
-
-                if (!response.IsSuccess)
-                {
-                    string? message = response.Error?.AllMessages;
-
-                    View.DisplayMessage(
-                        string.IsNullOrWhiteSpace(message)
-                            ? "Unable to find the applicant."
-                            : message);
-
-                    return;
-                }
-
-                if (response.Data is null || response.Data.PersonId <= 0)
-                {
-                    View.DisplayMessage(
-                        "The search returned invalid applicant information.");
-                    return;
-                }
-
-                View.LoadPersonInfo(response.Data);
-                PersonSelected?.Invoke(response.Data.PersonId);
+                View.ShowError(response.GetErrorMessage(
+                    "Unable to find the applicant.",
+                    "Unable to complete the search. Please try again."));
+                return;
             }
 
-            catch (Exception)
+            if (response.Data.PersonId <= 0)
             {
-                if (!_disposed)
-                {
-                    ClearSelection();
-
-                    View.DisplayMessage(
-                        "Unable to complete the search. Please try again.");
-                }
-            }
-            finally
-            {
-                _searching = false;
-
-                if (!_disposed)
-                    View.SetBusy(false);
+                View.ShowError("The search returned invalid applicant information.");
+                return;
             }
 
-
+            _hasSelectedPerson = true;
+            View.LoadPersonInfo(response.Data);
+            PersonSelected?.Invoke(response.Data.PersonId);
         }
-
-
-
-        private async Task<ApiResponse<PersonResponse>?> GetPersonByPersonId(string searchTerm)
-        {
-            if (!int.TryParse(searchTerm, out int personId) || personId <= 0)
-            {
-                View.DisplayMessage("Invalid Person ID. Please enter a valid number.");
-                return null;
-            }
-
-            return await _personService.GetPerson(personId);
-
-        }
-
 
         private void ClearSelection()
         {
             View.ClearPersonInfo();
-            NoPersonSelected?.Invoke();
+            if (_hasSelectedPerson)
+            {
+                _hasSelectedPerson = false;
+                NoPersonSelected?.Invoke();
+            }
         }
 
-        public override void Dispose()
+        public void Reset()
         {
-            if (_disposed)
+            if (IsDisposed)
                 return;
 
-            _disposed = true;
+            CancelAndDisposeLoadToken();
+            _isSearching = false;
+            _hasSelectedPerson = false;
+            View.SetLoading(false);
+            View.Errors.ClearErrors();
+            View.ResetSearch();
+        }
 
+        protected override void OnDisposing()
+        {
             View.SearchRequested -= View_SearchRequested;
             View.SearchCriteriaChanged -= View_SearchCriteriaChanged;
         }

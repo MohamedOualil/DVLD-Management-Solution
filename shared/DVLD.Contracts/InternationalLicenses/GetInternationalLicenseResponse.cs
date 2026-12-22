@@ -16,7 +16,7 @@ namespace DVLD.Contracts.InternationalLicenses
         public required string NationalNo { get; init; }
         public DateTime DateOfBirth { get; init; }
         public int Gender { get; init; }
-        public string? ImagePath { get; set; }
+        public byte[]? Photo { get; init; }
         public DateTime IssueDate { get; init; }
         public DateTime ExpirationDate { get; init; }
         public IssueReasonEnum IssueReason { get; init; }

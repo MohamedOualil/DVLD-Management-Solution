@@ -10,21 +10,30 @@
 
   <ItemGroup>
     <PackageReference Include="Guna.UI2.WinForms" Version="2.0.4.7" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="8.10.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Features\Applications\ApplicationsControl.Appearance.cs">
-      <SubType>Code</SubType>
-      <DependentUpon>ApplicationsControl.cs</DependentUpon>
-    </Compile>
     <Compile Update="Properties\Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
@@ -34,9 +43,12 @@
     </EmbeddedResource>
   </ItemGroup>
 
-
   <ItemGroup>
     <ProjectReference Include="..\..\shared\DVLD.Contracts\DVLD.Contracts.csproj" />
   </ItemGroup>
+
+  <Target Name="PreCompileResources" BeforeTargets="BeforeResGen" Condition="'$(MSBuildRuntimeType)' != 'Core'">
+    <Exec Command="dotnet build &quot;$(MSBuildProjectFullPath)&quot; --no-dependencies -c $(Configuration) --no-restore" ContinueOnError="true" />
+  </Target>
 
 </Project>
