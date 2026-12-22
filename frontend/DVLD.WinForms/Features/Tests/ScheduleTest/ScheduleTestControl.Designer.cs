@@ -55,9 +55,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             trialsBox.SuspendLayout();
             bookingNotePanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -84,9 +81,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 571);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Scheduling Slot";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
@@ -101,9 +95,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageHeader.Subtitle = "Select a date and time for the applicant's examination attempt";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Schedule Examination Appointment";
-            // 
-            // applicantBanner
-            // 
             applicantBanner.BackColor = Color.Transparent;
             applicantBanner.Dock = DockStyle.Fill;
             applicantBanner.Font = new Font("Segoe UI", 9F);
@@ -113,9 +104,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             applicantBanner.ShowViewPersonButton = false;
             applicantBanner.Size = new Size(971, 96);
             applicantBanner.TabIndex = 1;
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = string.Empty;
             statusBanner.Dock = DockStyle.Fill;
@@ -128,9 +116,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             statusBanner.Title = "Scheduling Error";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Danger;
             statusBanner.Visible = false;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
@@ -144,9 +129,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 289);
             contentLayout.TabIndex = 3;
-            // 
-            // applicationMetadataCard
-            // 
             applicationMetadataCard.BackColor = Color.Transparent;
             applicationMetadataCard.Dock = DockStyle.Fill;
             applicationMetadataCard.Font = new Font("Segoe UI", 9F);
@@ -156,9 +138,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             applicationMetadataCard.Name = "applicationMetadataCard";
             applicationMetadataCard.Size = new Size(430, 289);
             applicationMetadataCard.TabIndex = 0;
-            // 
-            // appointmentCard
-            // 
             appointmentCard.BackColor = Color.Transparent;
             appointmentCard.BorderColor = Color.FromArgb(220, 230, 238);
             appointmentCard.BorderRadius = 12;
@@ -182,9 +161,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             appointmentCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             appointmentCard.Size = new Size(527, 289);
             appointmentCard.TabIndex = 1;
-            // 
-            // lblBookingTag
-            // 
             lblBookingTag.AutoSize = true;
             lblBookingTag.BackColor = Color.Transparent;
             lblBookingTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -195,9 +171,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblBookingTag.TabIndex = 0;
             lblBookingTag.Text = "APPOINTMENT SLOT";
             lblBookingTag.UseMnemonic = false;
-            // 
-            // lblBookingTitle
-            // 
             lblBookingTitle.AutoSize = true;
             lblBookingTitle.BackColor = Color.Transparent;
             lblBookingTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -208,9 +181,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblBookingTitle.TabIndex = 1;
             lblBookingTitle.Text = "Examination Slot & Fees";
             lblBookingTitle.UseMnemonic = false;
-            // 
-            // lblTestName
-            // 
             lblTestName.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTestName.Animated = false;
             lblTestName.BackColor = Color.Transparent;
@@ -232,18 +202,12 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblTestName.TabIndex = 2;
             lblTestName.TabStop = false;
             lblTestName.Text = "Vision Test";
-            // 
-            // bookingDivider
-            // 
             bookingDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             bookingDivider.BackColor = Color.FromArgb(226, 232, 240);
             bookingDivider.Location = new Point(18, 56);
             bookingDivider.Name = "bookingDivider";
             bookingDivider.Size = new Size(491, 1);
             bookingDivider.TabIndex = 3;
-            // 
-            // feesBox
-            // 
             feesBox.BackColor = Color.Transparent;
             feesBox.BorderColor = Color.FromArgb(187, 247, 208);
             feesBox.BorderRadius = 8;
@@ -257,9 +221,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             feesBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             feesBox.Size = new Size(238, 52);
             feesBox.TabIndex = 4;
-            // 
-            // lblFeesCaption
-            // 
             lblFeesCaption.AutoSize = true;
             lblFeesCaption.BackColor = Color.Transparent;
             lblFeesCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -270,9 +231,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblFeesCaption.TabIndex = 0;
             lblFeesCaption.Text = "EXAMINATION FEE";
             lblFeesCaption.UseMnemonic = false;
-            // 
-            // lblFees
-            // 
             lblFees.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblFees.AutoEllipsis = true;
             lblFees.BackColor = Color.Transparent;
@@ -284,9 +242,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblFees.TabIndex = 1;
             lblFees.Text = "—";
             lblFees.UseMnemonic = false;
-            // 
-            // trialsBox
-            // 
             trialsBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             trialsBox.BackColor = Color.Transparent;
             trialsBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -301,9 +256,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             trialsBox.ShadowDecoration.CustomizableEdges = customizableEdges8;
             trialsBox.Size = new Size(241, 52);
             trialsBox.TabIndex = 5;
-            // 
-            // lblTrailCaption
-            // 
             lblTrailCaption.AutoSize = true;
             lblTrailCaption.BackColor = Color.Transparent;
             lblTrailCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -314,9 +266,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblTrailCaption.TabIndex = 0;
             lblTrailCaption.Text = "PRIOR ATTEMPTS";
             lblTrailCaption.UseMnemonic = false;
-            // 
-            // lblTrail
-            // 
             lblTrail.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblTrail.AutoEllipsis = true;
             lblTrail.BackColor = Color.Transparent;
@@ -328,9 +277,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblTrail.TabIndex = 1;
             lblTrail.Text = "0";
             lblTrail.UseMnemonic = false;
-            // 
-            // lblDateCaption
-            // 
             lblDateCaption.AutoSize = true;
             lblDateCaption.BackColor = Color.Transparent;
             lblDateCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -341,9 +287,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblDateCaption.TabIndex = 6;
             lblDateCaption.Text = "APPOINTMENT DATE & TIME *";
             lblDateCaption.UseMnemonic = false;
-            // 
-            // tpAppointmentDate
-            // 
             tpAppointmentDate.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             tpAppointmentDate.BorderColor = Color.FromArgb(220, 230, 238);
             tpAppointmentDate.BorderRadius = 8;
@@ -364,9 +307,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             tpAppointmentDate.Size = new Size(491, 38);
             tpAppointmentDate.TabIndex = 7;
             tpAppointmentDate.Value = new DateTime(2026, 11, 17, 9, 0, 0, 0);
-            // 
-            // lblDateHint
-            // 
             lblDateHint.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblDateHint.BackColor = Color.Transparent;
             lblDateHint.Font = new Font("Segoe UI", 8.25F);
@@ -377,9 +317,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblDateHint.TabIndex = 8;
             lblDateHint.Text = "Choose a future local date and time (automatically converted to UTC on save).";
             lblDateHint.UseMnemonic = false;
-            // 
-            // bookingNotePanel
-            // 
             bookingNotePanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             bookingNotePanel.BackColor = Color.Transparent;
             bookingNotePanel.BorderColor = Color.FromArgb(153, 246, 228);
@@ -393,9 +330,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             bookingNotePanel.ShadowDecoration.CustomizableEdges = customizableEdges10;
             bookingNotePanel.Size = new Size(491, 46);
             bookingNotePanel.TabIndex = 9;
-            // 
-            // lblBookingNote
-            // 
             lblBookingNote.BackColor = Color.Transparent;
             lblBookingNote.Dock = DockStyle.Fill;
             lblBookingNote.Font = new Font("Segoe UI", 8.5F);
@@ -408,9 +342,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             lblBookingNote.Text = "Appointments can only be booked for future timestamps. Maximum 3 attempts allowed per test.";
             lblBookingNote.TextAlign = ContentAlignment.MiddleLeft;
             lblBookingNote.UseMnemonic = false;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -424,9 +355,6 @@ namespace DVLD.WinForms.Features.Tests.ScheduleTest
             pageActionFooter.ShowSecondaryButton = false;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 4;
-            // 
-            // ScheduleTestControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

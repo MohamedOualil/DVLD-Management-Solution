@@ -301,9 +301,6 @@ namespace DVLD.WinForms.Shared.Controls
             BadgeVisible = true;
         }
 
-        /// <summary>
-        /// Adds an existing control to the right-side action slot (left-to-right order).
-        /// </summary>
         public void AddAction(Control control)
         {
             ArgumentNullException.ThrowIfNull(control);
@@ -320,9 +317,6 @@ namespace DVLD.WinForms.Shared.Controls
             UpdateLayout();
         }
 
-        /// <summary>
-        /// Creates, styles, and registers a standard Guna2Button in the right-side action slot.
-        /// </summary>
         public Guna2Button AddActionButton(
             string text,
             EventHandler onClick,
@@ -500,7 +494,6 @@ namespace DVLD.WinForms.Shared.Controls
                 int leftEdge = edgePad;
                 int rightEdge = width - edgePad;
 
-                // 1. Optional Close / Back button on the right
                 if (_showBackButton)
                 {
                     string trimmedBack = btnBack.Text.Trim();
@@ -522,7 +515,6 @@ namespace DVLD.WinForms.Shared.Controls
                     rightEdge = btnBack.Left - ActionGap;
                 }
 
-                // 2. Right-side custom action controls (placed right-to-left so list order stays left-to-right)
                 for (int i = _actionControls.Count - 1; i >= 0; i--)
                 {
                     Control action = _actionControls[i];
@@ -534,7 +526,6 @@ namespace DVLD.WinForms.Shared.Controls
                     action.BringToFront();
                 }
 
-                // 3. Optional left icon (created lazily only if IconImage is set)
                 bool displayIcon = _showIcon && _pbIcon?.Image is not null;
                 if (_pbIcon is not null)
                     _pbIcon.Visible = displayIcon;
@@ -546,7 +537,6 @@ namespace DVLD.WinForms.Shared.Controls
                     textLeft = _pbIcon.Right + 10;
                 }
 
-                // 4. Status pill sizing & placement
                 bool showBadge = _badgeVisible && !string.IsNullOrWhiteSpace(_badgeText);
                 statusBadgePanel.Visible = showBadge;
 
@@ -566,7 +556,6 @@ namespace DVLD.WinForms.Shared.Controls
                     }
                 }
 
-                // 5. Title + Subtitle vertical alignment
                 bool hasSubtitle = !string.IsNullOrWhiteSpace(lblSubtitle.Text);
                 lblSubtitle.Visible = hasSubtitle;
 

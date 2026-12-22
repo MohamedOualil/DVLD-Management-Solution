@@ -49,9 +49,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             gridHost.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)usersGrid).BeginInit();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(pageHeader, 0, 0);
@@ -73,9 +70,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Admin Only";
             pageHeader.Dock = DockStyle.Fill;
@@ -90,9 +84,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             pageHeader.Subtitle = "Admin-only directory to register employee accounts, assign roles, and manage login access";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Users & Employee Management";
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Verifying administrator privileges before loading system accounts...";
             statusBanner.Dock = DockStyle.Fill;
@@ -104,9 +95,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             statusBanner.Size = new Size(971, 60);
             statusBanner.TabIndex = 1;
             statusBanner.Title = "Administrator Access Required";
-            // 
-            // filterBar
-            // 
             filterBar.BackColor = Color.Transparent;
             filterBar.CountText = "0 users";
             filterBar.Dock = DockStyle.Fill;
@@ -119,9 +107,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             filterBar.SearchPlaceholder = "Search full name, username, or user ID...";
             filterBar.Size = new Size(971, 60);
             filterBar.TabIndex = 2;
-            // 
-            // gridCard
-            // 
             gridCard.BackColor = Color.Transparent;
             gridCard.BorderColor = Color.FromArgb(220, 230, 238);
             gridCard.BorderRadius = 12;
@@ -138,9 +123,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             gridCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             gridCard.Size = new Size(971, 389);
             gridCard.TabIndex = 3;
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(lblEmptyState);
             gridHost.Controls.Add(usersGrid);
@@ -149,9 +131,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             gridHost.Name = "gridHost";
             gridHost.Size = new Size(969, 341);
             gridHost.TabIndex = 0;
-            // 
-            // lblEmptyState
-            // 
             lblEmptyState.BackColor = Color.Transparent;
             lblEmptyState.Dock = DockStyle.Fill;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
@@ -162,9 +141,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
             lblEmptyState.UseMnemonic = false;
             lblEmptyState.Visible = false;
-            // 
-            // usersGrid
-            // 
             usersGrid.AllowUserToAddRows = false;
             usersGrid.AllowUserToDeleteRows = false;
             usersGrid.AllowUserToResizeRows = false;
@@ -221,9 +197,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             usersGrid.ThemeStyle.RowsStyle.Height = 44;
             usersGrid.ThemeStyle.RowsStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
             usersGrid.ThemeStyle.RowsStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
-            // 
-            // colUserId
-            // 
             dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
             colUserId.DefaultCellStyle = dataGridViewCellStyle3;
@@ -231,18 +204,12 @@ namespace DVLD.WinForms.Features.Administration.Users
             colUserId.HeaderText = "USER ID";
             colUserId.Name = "colUserId";
             colUserId.ReadOnly = true;
-            // 
-            // colPersonId
-            // 
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(100, 116, 139);
             colPersonId.DefaultCellStyle = dataGridViewCellStyle4;
             colPersonId.FillWeight = 78F;
             colPersonId.HeaderText = "PERSON ID";
             colPersonId.Name = "colPersonId";
             colPersonId.ReadOnly = true;
-            // 
-            // colFullName
-            // 
             dataGridViewCellStyle5.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
             dataGridViewCellStyle5.ForeColor = Color.FromArgb(15, 23, 42);
             colFullName.DefaultCellStyle = dataGridViewCellStyle5;
@@ -250,9 +217,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             colFullName.HeaderText = "EMPLOYEE FULL NAME";
             colFullName.Name = "colFullName";
             colFullName.ReadOnly = true;
-            // 
-            // colUserName
-            // 
             dataGridViewCellStyle6.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle6.ForeColor = Color.FromArgb(15, 118, 110);
             colUserName.DefaultCellStyle = dataGridViewCellStyle6;
@@ -260,27 +224,18 @@ namespace DVLD.WinForms.Features.Administration.Users
             colUserName.HeaderText = "USERNAME";
             colUserName.Name = "colUserName";
             colUserName.ReadOnly = true;
-            // 
-            // colRole
-            // 
             dataGridViewCellStyleRole.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
             colRole.DefaultCellStyle = dataGridViewCellStyleRole;
             colRole.FillWeight = 86F;
             colRole.HeaderText = "ROLE";
             colRole.Name = "colRole";
             colRole.ReadOnly = true;
-            // 
-            // colStatus
-            // 
             dataGridViewCellStyle7.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
             colStatus.DefaultCellStyle = dataGridViewCellStyle7;
             colStatus.FillWeight = 82F;
             colStatus.HeaderText = "STATUS";
             colStatus.Name = "colStatus";
             colStatus.ReadOnly = true;
-            // 
-            // colViewPerson
-            // 
             colViewPerson.ActiveLinkColor = Color.FromArgb(15, 118, 110);
             colViewPerson.FillWeight = 88F;
             colViewPerson.HeaderText = "CITIZEN";
@@ -291,9 +246,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             colViewPerson.Text = "Person Card";
             colViewPerson.TrackVisitedState = false;
             colViewPerson.UseColumnTextForLinkValue = true;
-            // 
-            // colEditUser
-            // 
             colEditUser.ActiveLinkColor = Color.FromArgb(15, 118, 110);
             colEditUser.FillWeight = 82F;
             colEditUser.HeaderText = "ROLE / STATUS";
@@ -304,9 +256,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             colEditUser.Text = "Edit User";
             colEditUser.TrackVisitedState = false;
             colEditUser.UseColumnTextForLinkValue = true;
-            // 
-            // colChangePassword
-            // 
             colChangePassword.ActiveLinkColor = Color.FromArgb(180, 83, 9);
             colChangePassword.FillWeight = 78F;
             colChangePassword.HeaderText = "SECURITY";
@@ -317,9 +266,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             colChangePassword.Text = "Password";
             colChangePassword.TrackVisitedState = false;
             colChangePassword.UseColumnTextForLinkValue = true;
-            // 
-            // paginationBar
-            // 
             paginationBar.BackColor = Color.FromArgb(248, 250, 252);
             paginationBar.Dock = DockStyle.Bottom;
             paginationBar.Font = new Font("Segoe UI", 9F);
@@ -329,9 +275,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             paginationBar.Name = "paginationBar";
             paginationBar.Size = new Size(969, 46);
             paginationBar.TabIndex = 1;
-            // 
-            // UsersControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

@@ -6,10 +6,6 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Reusable WinForms UI state coordinator that manages loading, saving,
-    /// and load-failed locking across footers, pagination bars, and containers.
-    /// </summary>
     public sealed class ScreenStateComponent
     {
         private readonly Control _host;

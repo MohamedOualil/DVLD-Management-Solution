@@ -8,11 +8,6 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Custom cell painters for DataGridView columns (status pills, circular initials, progress bars)
-    /// and shared grid performance/interaction helpers.
-    /// All fonts, brushes, and pens are cached statically so scrolling stays fast without GDI+ allocations.
-    /// </summary>
     public static class DataGridViewUIHelper
     {
         private static readonly PropertyInfo? DoubleBufferedProperty = typeof(Control).GetProperty(
@@ -120,7 +115,6 @@ namespace DVLD.WinForms.Shared.Helpers
             grid.RowsRemoved += (_, _) => hoveredRowIndex = -1;
         }
 
-        // --- 1. STATUS PILL BADGE DRAWER ---
         public static void DrawStatusBadge(DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.Graphics is null)
@@ -229,7 +223,6 @@ namespace DVLD.WinForms.Shared.Helpers
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
-        // --- 2. AVATAR CIRCLE & FULL NAME DRAWER ---
         public static void DrawAvatarAndName(DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.Graphics is null)
@@ -277,7 +270,6 @@ namespace DVLD.WinForms.Shared.Helpers
             }
         }
 
-        // Scans the name span directly to extract first and last initials without allocating a string array.
         public static string ExtractInitials(string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
@@ -324,7 +316,6 @@ namespace DVLD.WinForms.Shared.Helpers
             return path;
         }
 
-        // --- 3. TEST PROGRESS BAR DRAWER ---
         public static void DrawProgressBar(DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 || e.Graphics is null)

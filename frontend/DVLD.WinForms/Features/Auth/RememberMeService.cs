@@ -17,7 +17,6 @@ namespace DVLD.WinForms.Features.Auth
             }
             catch
             {
-                // Suppress if settings save fails
             }
         }
 
@@ -38,7 +37,6 @@ namespace DVLD.WinForms.Features.Auth
             }
             catch
             {
-                // Suppress if reading settings fails
             }
 
             return null;
@@ -70,7 +68,6 @@ namespace DVLD.WinForms.Features.Auth
             }
             catch
             {
-                // Suppress if clearing settings fails
             }
         }
     }

@@ -36,9 +36,6 @@ namespace DVLD.WinForms.Shared.Controls
             dtpToDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
             filterCard.SuspendLayout();
             SuspendLayout();
-            // 
-            // filterCard
-            // 
             filterCard.BackColor = Color.Transparent;
             filterCard.BorderColor = Color.FromArgb(220, 230, 238);
             filterCard.BorderRadius = 10;
@@ -59,9 +56,6 @@ namespace DVLD.WinForms.Shared.Controls
             filterCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             filterCard.Size = new Size(971, 60);
             filterCard.TabIndex = 0;
-            // 
-            // txtSearch
-            // 
             txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtSearch.BorderColor = Color.FromArgb(220, 230, 238);
             txtSearch.BorderRadius = 8;
@@ -87,9 +81,6 @@ namespace DVLD.WinForms.Shared.Controls
             txtSearch.Size = new Size(364, 38);
             txtSearch.TabIndex = 0;
             txtSearch.TextOffset = new Point(8, 0);
-            // 
-            // cmbFilter
-            // 
             cmbFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             cmbFilter.BackColor = Color.Transparent;
             cmbFilter.BorderColor = Color.FromArgb(220, 230, 238);
@@ -108,9 +99,6 @@ namespace DVLD.WinForms.Shared.Controls
             cmbFilter.ShadowDecoration.CustomizableEdges = customizableEdges6;
             cmbFilter.Size = new Size(192, 38);
             cmbFilter.TabIndex = 1;
-            // 
-            // lblCountBadge
-            // 
             lblCountBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCountBadge.Animated = false;
             lblCountBadge.BackColor = Color.Transparent;
@@ -132,9 +120,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCountBadge.TabIndex = 2;
             lblCountBadge.TabStop = false;
             lblCountBadge.Text = "0 records";
-            // 
-            // btnPrimaryAction
-            // 
             btnPrimaryAction.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnPrimaryAction.BackColor = Color.Transparent;
             btnPrimaryAction.BorderColor = Color.FromArgb(13, 148, 136);
@@ -156,9 +141,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnPrimaryAction.Size = new Size(187, 38);
             btnPrimaryAction.TabIndex = 3;
             btnPrimaryAction.Text = "+ Add Record";
-            // 
-            // lblFromDate
-            // 
             lblFromDate.AutoSize = true;
             lblFromDate.BackColor = Color.Transparent;
             lblFromDate.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -169,9 +151,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFromDate.Text = "From";
             lblFromDate.UseMnemonic = false;
             lblFromDate.Visible = false;
-            // 
-            // dtpFromDate
-            // 
             dtpFromDate.BorderColor = Color.FromArgb(220, 230, 238);
             dtpFromDate.BorderRadius = 8;
             dtpFromDate.BorderThickness = 1;
@@ -193,9 +172,6 @@ namespace DVLD.WinForms.Shared.Controls
             dtpFromDate.TabIndex = 5;
             dtpFromDate.Value = new DateTime(2026, 1, 1, 0, 0, 0, 0);
             dtpFromDate.Visible = false;
-            // 
-            // lblToDate
-            // 
             lblToDate.AutoSize = true;
             lblToDate.BackColor = Color.Transparent;
             lblToDate.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -206,9 +182,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblToDate.Text = "To";
             lblToDate.UseMnemonic = false;
             lblToDate.Visible = false;
-            // 
-            // dtpToDate
-            // 
             dtpToDate.BorderColor = Color.FromArgb(220, 230, 238);
             dtpToDate.BorderRadius = 8;
             dtpToDate.BorderThickness = 1;
@@ -230,9 +203,6 @@ namespace DVLD.WinForms.Shared.Controls
             dtpToDate.TabIndex = 7;
             dtpToDate.Value = new DateTime(2026, 1, 1, 0, 0, 0, 0);
             dtpToDate.Visible = false;
-            // 
-            // DirectoryFilterBarControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

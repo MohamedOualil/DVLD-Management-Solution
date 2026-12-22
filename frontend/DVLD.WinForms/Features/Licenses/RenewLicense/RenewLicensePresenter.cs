@@ -9,9 +9,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
 {
     public class RenewLicensePresenter : LicenseLookupPresenterBase<IRenewLicenseView>
     {
-        private const decimal DefaultRenewalApplicationFee = 7.00m;
-        private const decimal DefaultLicenseFee = 20.00m;
-
         public RenewLicensePresenter(
             IRenewLicenseView view,
             ILicensesService licensesService,
@@ -24,24 +21,18 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             View.DisplayRenewalSummary(DateTime.Today, null, null, null, _session.Username);
         }
 
-        protected override void OnLicenseLookupError(string title, string message)
+        protected override void ShowBlockingError(string title, string message)
         {
-            View.DisplayRenewalSummary(DateTime.Today, null, null, null, _session.Username);
             View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
         protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
-            int validityYears = Math.Max(1, license.DefaultValidityYears);
-            decimal renewalFee = license.RenewalApplicationFee > 0 ? license.RenewalApplicationFee : DefaultRenewalApplicationFee;
-            decimal classFee = license.ClassLicenseFee >= 0 ? license.ClassLicenseFee : DefaultLicenseFee;
-
+            var today = DateTime.Today;
             View.DisplayRenewalSummary(
-                DateTime.Today,
-                DateTime.Today.AddYears(validityYears),
-                renewalFee,
-                classFee,
-                _session.Username);
+                today,
+                license.DefaultValidityYears > 0 ? today.AddYears(license.DefaultValidityYears) : null,
+                license.RenewalApplicationFee, license.ClassLicenseFee, _session.Username);
 
             if (!license.IsActive)
             {
@@ -75,37 +66,34 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            ApiResponse<int> response = await RunSaveAsync(() =>
+            var response = await RunSaveAsync(() =>
                 LicensesService.RenewLicenseAsync(license.LicenseId, View.Notes));
-            if (IsDisposed)
+            if (IsDisposed || response is null)
                 return;
 
-            if (response.IsNetworkError)
-            {
-                View.SetEligibility(true, "Renewal Error", "Unable to reach the renewal endpoint. Please try again.", HeaderBadgeTone.Danger);
-                return;
-            }
-
-            if (!response.IsSuccess || response.Data <= 0)
+            if (!response.IsSuccess)
             {
                 View.SetEligibility(true, "Renewal Not Completed", response.GetErrorMessage("Unable to renew license with the server."), HeaderBadgeTone.Danger);
                 return;
             }
 
-            int validityYears = Math.Max(1, license.DefaultValidityYears);
-            decimal renewalFee = license.RenewalApplicationFee > 0 ? license.RenewalApplicationFee : DefaultRenewalApplicationFee;
-            decimal classFee = license.ClassLicenseFee >= 0 ? license.ClassLicenseFee : DefaultLicenseFee;
-
-            View.DisplayRenewalSummary(
-                DateTime.Today,
-                DateTime.Today.AddYears(validityYears),
-                renewalFee,
-                classFee,
-                _session.Username,
-                response.Data);
-
-            View.SetEligibility(false, "License Renewed Successfully", $"New License #{response.Data} has been issued and old license #{license.LicenseId} deactivated.", HeaderBadgeTone.Success);
+            var ct = ResetLoadToken();
+            View.SetEligibility(false, "License Issued",
+                $"License #{response.Data} issued. Loading saved dates…", HeaderBadgeTone.Success);
             View.ShowSuccess($"License renewed successfully! New License ID: #{response.Data}");
+
+            var details = await LicensesService.GetLicenseDetailAsync(response.Data, ct);
+            if (IsDisposed || ct.IsCancellationRequested)
+                return;
+
+            var renewed = details.IsSuccess && details.Data?.LicenseId == response.Data
+                ? details.Data : null;
+            View.DisplayRenewalSummary(
+                renewed?.IssueDate, renewed?.ExpirationDate,
+                license.RenewalApplicationFee, license.ClassLicenseFee, _session.Username, response.Data);
+
+            View.SetEligibility(false, "License Renewed Successfully", $"New License #{response.Data} has been issued and old license #{license.LicenseId} deactivated." +
+                (renewed is null ? " Check license history for the issued dates." : string.Empty), HeaderBadgeTone.Success);
         }
 
         protected override void OnAfterReset()

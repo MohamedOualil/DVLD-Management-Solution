@@ -50,7 +50,6 @@ namespace DVLD.WinForms.Features.Applications
             }
             catch
             {
-                // Presenter handles load errors safely.
             }
         }
 
@@ -75,7 +74,6 @@ namespace DVLD.WinForms.Features.Applications
             }
             catch
             {
-                // Individual tab presenters surface errors via their own views.
             }
         }
 

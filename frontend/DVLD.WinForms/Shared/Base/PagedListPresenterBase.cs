@@ -134,7 +134,6 @@ namespace DVLD.WinForms.Shared.Base
             }
             catch
             {
-                // Handled inside LoadPageAsync.
             }
         }
 
@@ -146,7 +145,6 @@ namespace DVLD.WinForms.Shared.Base
             }
             catch
             {
-                // Handled inside LoadPageAsync.
             }
         }
 
@@ -161,7 +159,6 @@ namespace DVLD.WinForms.Shared.Base
             }
             catch
             {
-                // Handled inside LoadPageAsync.
             }
         }
 

@@ -72,7 +72,7 @@ namespace DVLD.WinForms.Features.Tests.Appointments.ManageTestAppointments
 
             _suppressFilterEvents = true;
             cbStageFilter.SelectedIndex = 0;
-            cbStatusFilter.SelectedIndex = 1; // Default to active 'New' exam queue
+            cbStatusFilter.SelectedIndex = 1;
             _suppressFilterEvents = false;
             ApplyStagePillStyles(0);
 

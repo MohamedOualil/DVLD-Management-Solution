@@ -51,9 +51,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             ((System.ComponentModel.ISupportInitialize)auditGrid).BeginInit();
             detailStrip.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(statusBanner, 0, 0);
@@ -72,9 +69,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Loading audit trail feed...";
             statusBanner.Dock = DockStyle.Fill;
@@ -86,9 +80,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             statusBanner.Size = new Size(971, 60);
             statusBanner.TabIndex = 0;
             statusBanner.Title = "Audit Telemetry";
-            // 
-            // filterBar
-            // 
             filterBar.BackColor = Color.Transparent;
             filterBar.CountText = "0 events";
             filterBar.Dock = DockStyle.Fill;
@@ -102,9 +93,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             filterBar.ShowDateRange = true;
             filterBar.Size = new Size(971, 106);
             filterBar.TabIndex = 1;
-            // 
-            // gridCard
-            // 
             gridCard.BackColor = Color.Transparent;
             gridCard.BorderColor = Color.FromArgb(220, 230, 238);
             gridCard.BorderRadius = 12;
@@ -122,9 +110,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             gridCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             gridCard.Size = new Size(971, 419);
             gridCard.TabIndex = 2;
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(lblEmptyState);
             gridHost.Controls.Add(auditGrid);
@@ -133,9 +118,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             gridHost.Name = "gridHost";
             gridHost.Size = new Size(969, 257);
             gridHost.TabIndex = 0;
-            // 
-            // lblEmptyState
-            // 
             lblEmptyState.BackColor = Color.Transparent;
             lblEmptyState.Dock = DockStyle.Fill;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
@@ -146,9 +128,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
             lblEmptyState.UseMnemonic = false;
             lblEmptyState.Visible = false;
-            // 
-            // auditGrid
-            // 
             auditGrid.AllowUserToAddRows = false;
             auditGrid.AllowUserToDeleteRows = false;
             auditGrid.AllowUserToResizeRows = false;
@@ -205,9 +184,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             auditGrid.ThemeStyle.RowsStyle.Height = 42;
             auditGrid.ThemeStyle.RowsStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
             auditGrid.ThemeStyle.RowsStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
-            // 
-            // colLogId
-            // 
             dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(71, 85, 105);
             dataGridViewCellStyle3.Format = "\\#0";
@@ -217,9 +193,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             colLogId.Name = "colLogId";
             colLogId.ReadOnly = true;
             colLogId.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colTimestamp
-            // 
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(100, 116, 139);
             dataGridViewCellStyle4.Format = "dd MMM yyyy, HH:mm:ss";
             colTimestamp.DefaultCellStyle = dataGridViewCellStyle4;
@@ -227,9 +200,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             colTimestamp.HeaderText = "TIMESTAMP";
             colTimestamp.Name = "colTimestamp";
             colTimestamp.ReadOnly = true;
-            // 
-            // colUsername
-            // 
             dataGridViewCellStyle5.Font = new Font("Segoe UI Semibold", 9.25F, FontStyle.Bold);
             dataGridViewCellStyle5.ForeColor = Color.FromArgb(15, 23, 42);
             colUsername.DefaultCellStyle = dataGridViewCellStyle5;
@@ -237,18 +207,12 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             colUsername.HeaderText = "OPERATOR";
             colUsername.Name = "colUsername";
             colUsername.ReadOnly = true;
-            // 
-            // colRole
-            // 
             dataGridViewCellStyle6.ForeColor = Color.FromArgb(100, 116, 139);
             colRole.DefaultCellStyle = dataGridViewCellStyle6;
             colRole.FillWeight = 82F;
             colRole.HeaderText = "ROLE";
             colRole.Name = "colRole";
             colRole.ReadOnly = true;
-            // 
-            // colOperation
-            // 
             dataGridViewCellStyle7.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle7.ForeColor = Color.FromArgb(15, 118, 110);
             colOperation.DefaultCellStyle = dataGridViewCellStyle7;
@@ -256,27 +220,18 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             colOperation.HeaderText = "OPERATION";
             colOperation.Name = "colOperation";
             colOperation.ReadOnly = true;
-            // 
-            // colTargetEntity
-            // 
             dataGridViewCellStyle8.ForeColor = Color.FromArgb(51, 65, 85);
             colTargetEntity.DefaultCellStyle = dataGridViewCellStyle8;
             colTargetEntity.FillWeight = 175F;
             colTargetEntity.HeaderText = "TARGET ENTITY";
             colTargetEntity.Name = "colTargetEntity";
             colTargetEntity.ReadOnly = true;
-            // 
-            // colStatus
-            // 
             dataGridViewCellStyle9.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
             colStatus.DefaultCellStyle = dataGridViewCellStyle9;
             colStatus.FillWeight = 82F;
             colStatus.HeaderText = "OUTCOME";
             colStatus.Name = "colStatus";
             colStatus.ReadOnly = true;
-            // 
-            // detailStrip
-            // 
             detailStrip.BackColor = Color.FromArgb(248, 250, 252);
             detailStrip.Controls.Add(lblDetailValue);
             detailStrip.Controls.Add(lblDetailCaption);
@@ -285,9 +240,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             detailStrip.Name = "detailStrip";
             detailStrip.Size = new Size(969, 38);
             detailStrip.TabIndex = 2;
-            // 
-            // lblDetailValue
-            // 
             lblDetailValue.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblDetailValue.AutoEllipsis = true;
             lblDetailValue.Font = new Font("Segoe UI", 8.75F);
@@ -298,9 +250,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             lblDetailValue.TabIndex = 1;
             lblDetailValue.Text = "Select any audit event row above to inspect detailed payload notes.";
             lblDetailValue.UseMnemonic = false;
-            // 
-            // lblDetailCaption
-            // 
             lblDetailCaption.AutoSize = true;
             lblDetailCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblDetailCaption.ForeColor = Color.FromArgb(100, 116, 139);
@@ -310,9 +259,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             lblDetailCaption.TabIndex = 0;
             lblDetailCaption.Text = "EVENT DETAILS:";
             lblDetailCaption.UseMnemonic = false;
-            // 
-            // paginationBar
-            // 
             paginationBar.BackColor = Color.FromArgb(248, 250, 252);
             paginationBar.Dock = DockStyle.Bottom;
             paginationBar.Font = new Font("Segoe UI", 9F);
@@ -322,9 +268,6 @@ namespace DVLD.WinForms.Features.Administration.AuditLogs
             paginationBar.Name = "paginationBar";
             paginationBar.Size = new Size(969, 46);
             paginationBar.TabIndex = 1;
-            // 
-            // AuditLogsControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

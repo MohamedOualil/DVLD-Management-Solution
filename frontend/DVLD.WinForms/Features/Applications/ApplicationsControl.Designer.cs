@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Applications
 {
     partial class ApplicationsControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Applications
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -60,9 +49,6 @@ namespace DVLD.WinForms.Features.Applications
             DetainedLicensesTab.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlActionBar
-            // 
             pnlActionBar.AutoSize = true;
             pnlActionBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pnlActionBar.BackColor = Color.Transparent;
@@ -78,9 +64,6 @@ namespace DVLD.WinForms.Features.Applications
             pnlActionBar.TabIndex = 1;
             pnlActionBar.WrapContents = true;
 
-            // 
-            // IssueLicenseButton
-            // 
             IssueLicenseButton.BorderColor = Color.FromArgb(13, 148, 136);
             IssueLicenseButton.BorderRadius = 10;
             IssueLicenseButton.BorderThickness = 1;
@@ -108,9 +91,6 @@ namespace DVLD.WinForms.Features.Applications
             IssueLicenseButton.Text = "Issue New License";
             IssueLicenseButton.TextOffset = new Point(4, 0);
 
-            // 
-            // InterLicenseButton
-            // 
             InterLicenseButton.BorderColor = Color.FromArgb(220, 230, 238);
             InterLicenseButton.BorderRadius = 10;
             InterLicenseButton.BorderThickness = 1;
@@ -138,9 +118,6 @@ namespace DVLD.WinForms.Features.Applications
             InterLicenseButton.Text = "International License";
             InterLicenseButton.TextOffset = new Point(4, 0);
 
-            // 
-            // RenewLicensseButton
-            // 
             RenewLicensseButton.BorderColor = Color.FromArgb(220, 230, 238);
             RenewLicensseButton.BorderRadius = 10;
             RenewLicensseButton.BorderThickness = 1;
@@ -168,9 +145,6 @@ namespace DVLD.WinForms.Features.Applications
             RenewLicensseButton.Text = "Renew License";
             RenewLicensseButton.TextOffset = new Point(4, 0);
 
-            // 
-            // ReplaceButton
-            // 
             ReplaceButton.BorderColor = Color.FromArgb(220, 230, 238);
             ReplaceButton.BorderRadius = 10;
             ReplaceButton.BorderThickness = 1;
@@ -198,9 +172,6 @@ namespace DVLD.WinForms.Features.Applications
             ReplaceButton.Text = "Replace Lost / Damaged";
             ReplaceButton.TextOffset = new Point(4, 0);
 
-            // 
-            // guna2ShadowPanel2
-            // 
             guna2ShadowPanel2.BackColor = Color.Transparent;
             guna2ShadowPanel2.BorderColor = Color.FromArgb(220, 230, 238);
             guna2ShadowPanel2.BorderRadius = 12;
@@ -214,9 +185,6 @@ namespace DVLD.WinForms.Features.Applications
             guna2ShadowPanel2.Size = new Size(955, 535);
             guna2ShadowPanel2.TabIndex = 2;
 
-            // 
-            // guna2TabControl1
-            // 
             guna2TabControl1.Controls.Add(LocalApplicationsTab);
             guna2TabControl1.Controls.Add(InternationalLicensesTab);
             guna2TabControl1.Controls.Add(DetainedLicensesTab);
@@ -247,9 +215,6 @@ namespace DVLD.WinForms.Features.Applications
             guna2TabControl1.TabMenuBackColor = Color.White;
             guna2TabControl1.TabMenuOrientation = Guna.UI2.WinForms.TabMenuOrientation.HorizontalTop;
 
-            // 
-            // LocalApplicationsTab
-            // 
             LocalApplicationsTab.BackColor = Color.White;
             LocalApplicationsTab.Controls.Add(localApplicationsTabControl);
             LocalApplicationsTab.Location = new Point(4, 50);
@@ -258,9 +223,6 @@ namespace DVLD.WinForms.Features.Applications
             LocalApplicationsTab.TabIndex = 0;
             LocalApplicationsTab.Text = "Local Applications";
 
-            // 
-            // localApplicationsTabControl
-            // 
             localApplicationsTabControl.BackColor = Color.White;
             localApplicationsTabControl.Dock = DockStyle.Fill;
             localApplicationsTabControl.Font = new Font("Segoe UI", 9F);
@@ -269,9 +231,6 @@ namespace DVLD.WinForms.Features.Applications
             localApplicationsTabControl.Size = new Size(943, 477);
             localApplicationsTabControl.TabIndex = 0;
 
-            // 
-            // InternationalLicensesTab
-            // 
             InternationalLicensesTab.BackColor = Color.White;
             InternationalLicensesTab.Controls.Add(internationalLicensesTabControl);
             InternationalLicensesTab.Location = new Point(4, 50);
@@ -280,9 +239,6 @@ namespace DVLD.WinForms.Features.Applications
             InternationalLicensesTab.TabIndex = 1;
             InternationalLicensesTab.Text = "International Licenses";
 
-            // 
-            // internationalLicensesTabControl
-            // 
             internationalLicensesTabControl.BackColor = Color.White;
             internationalLicensesTabControl.Dock = DockStyle.Fill;
             internationalLicensesTabControl.Font = new Font("Segoe UI", 9F);
@@ -291,9 +247,6 @@ namespace DVLD.WinForms.Features.Applications
             internationalLicensesTabControl.Size = new Size(943, 477);
             internationalLicensesTabControl.TabIndex = 0;
 
-            // 
-            // DetainedLicensesTab
-            // 
             DetainedLicensesTab.BackColor = Color.White;
             DetainedLicensesTab.Controls.Add(detainedLicensesTabControl);
             DetainedLicensesTab.Location = new Point(4, 50);
@@ -302,9 +255,6 @@ namespace DVLD.WinForms.Features.Applications
             DetainedLicensesTab.TabIndex = 2;
             DetainedLicensesTab.Text = "Detained Licenses";
 
-            // 
-            // detainedLicensesTabControl
-            // 
             detainedLicensesTabControl.BackColor = Color.White;
             detainedLicensesTabControl.Dock = DockStyle.Fill;
             detainedLicensesTabControl.Font = new Font("Segoe UI", 9F);
@@ -313,9 +263,6 @@ namespace DVLD.WinForms.Features.Applications
             detainedLicensesTabControl.Size = new Size(943, 477);
             detainedLicensesTabControl.TabIndex = 0;
 
-            // 
-            // ApplicationsControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

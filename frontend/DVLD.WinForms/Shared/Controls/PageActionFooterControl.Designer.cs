@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Controls
 {
     partial class PageActionFooterControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Controls
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges5 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -41,9 +30,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFooterHint = new Label();
             footerCard.SuspendLayout();
             SuspendLayout();
-            // 
-            // footerCard
-            // 
             footerCard.BackColor = Color.Transparent;
             footerCard.BorderColor = Color.FromArgb(220, 230, 238);
             footerCard.BorderRadius = 10;
@@ -60,9 +46,6 @@ namespace DVLD.WinForms.Shared.Controls
             footerCard.ShadowDecoration.CustomizableEdges = customizableEdges6;
             footerCard.Size = new Size(971, 56);
             footerCard.TabIndex = 0;
-            // 
-            // lblHintDot
-            // 
             lblHintDot.AutoSize = true;
             lblHintDot.BackColor = Color.Transparent;
             lblHintDot.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -73,9 +56,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblHintDot.TabIndex = 0;
             lblHintDot.Text = "●";
             lblHintDot.UseMnemonic = false;
-            // 
-            // btnSecondary
-            // 
             btnSecondary.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnSecondary.BackColor = Color.Transparent;
             btnSecondary.BorderColor = Color.FromArgb(203, 213, 225);
@@ -97,9 +77,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnSecondary.Size = new Size(130, 36);
             btnSecondary.TabIndex = 2;
             btnSecondary.Text = "Cancel";
-            // 
-            // btnPrimary
-            // 
             btnPrimary.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnPrimary.BackColor = Color.Transparent;
             btnPrimary.BorderColor = Color.FromArgb(13, 148, 136);
@@ -121,9 +98,6 @@ namespace DVLD.WinForms.Shared.Controls
             btnPrimary.Size = new Size(160, 36);
             btnPrimary.TabIndex = 3;
             btnPrimary.Text = "Save Changes";
-            // 
-            // lblFooterHint
-            // 
             lblFooterHint.AutoEllipsis = true;
             lblFooterHint.BackColor = Color.Transparent;
             lblFooterHint.Font = new Font("Segoe UI", 9F);
@@ -135,9 +109,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFooterHint.Text = "Review the information above before continuing.";
             lblFooterHint.TextAlign = ContentAlignment.MiddleLeft;
             lblFooterHint.UseMnemonic = false;
-            // 
-            // PageActionFooterControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

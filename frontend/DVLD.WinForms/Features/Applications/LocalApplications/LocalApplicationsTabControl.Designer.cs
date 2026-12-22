@@ -62,9 +62,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             LocalAppActionMenu.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlToolbar
-            // 
             pnlToolbar.BackColor = Color.White;
             pnlToolbar.Controls.Add(txtSearch);
             pnlToolbar.Controls.Add(cbStatus);
@@ -74,9 +71,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             pnlToolbar.Size = new Size(943, 72);
             pnlToolbar.TabIndex = 1;
 
-            // 
-            // txtSearch
-            // 
             txtSearch.BorderColor = Color.FromArgb(220, 230, 238);
             txtSearch.BorderRadius = 8;
             txtSearch.Cursor = Cursors.IBeam;
@@ -97,9 +91,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             txtSearch.TabIndex = 0;
             txtSearch.TextOffset = new Point(8, 0);
 
-            // 
-            // cbStatus
-            // 
             cbStatus.BackColor = Color.Transparent;
             cbStatus.BorderColor = Color.FromArgb(220, 230, 238);
             cbStatus.BorderRadius = 8;
@@ -117,9 +108,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             cbStatus.Size = new Size(170, 40);
             cbStatus.TabIndex = 1;
 
-            // 
-            // lblMessage
-            // 
             lblMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblMessage.BackColor = Color.Transparent;
             lblMessage.Font = new Font("Segoe UI", 10F);
@@ -133,9 +121,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             lblMessage.UseMnemonic = false;
             lblMessage.Visible = false;
 
-            // 
-            // LocalDataGridView
-            // 
             LocalDataGridView.AllowUserToAddRows = false;
             LocalDataGridView.AllowUserToDeleteRows = false;
             LocalDataGridView.AllowUserToResizeRows = false;
@@ -250,9 +235,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             StatusId.ReadOnly = true;
             StatusId.Visible = false;
 
-            // 
-            // paginationFooter
-            // 
             paginationFooter.BackColor = Color.FromArgb(248, 250, 252);
             paginationFooter.Dock = DockStyle.Bottom;
             paginationFooter.Font = new Font("Segoe UI", 9F);
@@ -263,9 +245,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             paginationFooter.Size = new Size(943, 46);
             paginationFooter.TabIndex = 2;
 
-            // 
-            // LocalAppActionMenu
-            // 
             LocalAppActionMenu.BackColor = Color.White;
             LocalAppActionMenu.Font = new Font("Segoe UI", 9.5F);
             LocalAppActionMenu.ImageScalingSize = new Size(18, 18);
@@ -359,9 +338,6 @@ namespace DVLD.WinForms.Features.Applications.LocalApplications
             LicenceHistory.Size = new Size(256, 22);
             LicenceHistory.Text = "Licence History";
 
-            // 
-            // LocalApplicationsTabControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;

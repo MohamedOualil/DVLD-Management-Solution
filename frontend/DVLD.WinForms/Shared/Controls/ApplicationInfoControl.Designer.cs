@@ -63,9 +63,6 @@ namespace DVLD.WinForms.Shared.Controls
             appIdBox.SuspendLayout();
             summaryHintBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // applicantBanner
-            // 
             applicantBanner.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             applicantBanner.BackColor = Color.Transparent;
             applicantBanner.Font = new Font("Segoe UI", 9F);
@@ -74,9 +71,6 @@ namespace DVLD.WinForms.Shared.Controls
             applicantBanner.ShowViewPersonButton = false;
             applicantBanner.Size = new Size(1003, 96);
             applicantBanner.TabIndex = 0;
-            // 
-            // categoryPanel
-            // 
             categoryPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             categoryPanel.BackColor = Color.Transparent;
             categoryPanel.BorderColor = Color.FromArgb(220, 230, 238);
@@ -95,9 +89,6 @@ namespace DVLD.WinForms.Shared.Controls
             categoryPanel.ShadowDecoration.CustomizableEdges = customizableEdges2;
             categoryPanel.Size = new Size(641, 339);
             categoryPanel.TabIndex = 1;
-            // 
-            // lblCategoryTag
-            // 
             lblCategoryTag.AutoSize = true;
             lblCategoryTag.BackColor = Color.Transparent;
             lblCategoryTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -108,9 +99,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCategoryTag.TabIndex = 0;
             lblCategoryTag.Text = "STEP 2 · CREDENTIAL";
             lblCategoryTag.UseMnemonic = false;
-            // 
-            // categoryHeading
-            // 
             categoryHeading.AutoSize = true;
             categoryHeading.BackColor = Color.Transparent;
             categoryHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -121,9 +109,6 @@ namespace DVLD.WinForms.Shared.Controls
             categoryHeading.TabIndex = 1;
             categoryHeading.Text = "Select licence class";
             categoryHeading.UseMnemonic = false;
-            // 
-            // categoryHint
-            // 
             categoryHint.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             categoryHint.BackColor = Color.Transparent;
             categoryHint.Font = new Font("Segoe UI", 8.5F);
@@ -135,18 +120,12 @@ namespace DVLD.WinForms.Shared.Controls
             categoryHint.Text = "Choose one category for this application.";
             categoryHint.TextAlign = ContentAlignment.MiddleRight;
             categoryHint.UseMnemonic = false;
-            // 
-            // categoryDivider
-            // 
             categoryDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             categoryDivider.BackColor = Color.FromArgb(226, 232, 240);
             categoryDivider.Location = new Point(18, 52);
             categoryDivider.Name = "categoryDivider";
             categoryDivider.Size = new Size(605, 1);
             categoryDivider.TabIndex = 3;
-            // 
-            // gbContainer
-            // 
             gbContainer.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             gbContainer.AutoScroll = true;
             gbContainer.BackColor = Color.White;
@@ -163,9 +142,6 @@ namespace DVLD.WinForms.Shared.Controls
             gbContainer.Padding = new Padding(0, 0, 4, 4);
             gbContainer.Size = new Size(605, 240);
             gbContainer.TabIndex = 4;
-            // 
-            // guna2RadioButton1
-            // 
             guna2RadioButton1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton1.Appearance = Appearance.Button;
             guna2RadioButton1.BackColor = Color.FromArgb(248, 250, 252);
@@ -195,9 +171,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton1.UncheckedState.InnerColor = Color.White;
             guna2RadioButton1.UseMnemonic = false;
             guna2RadioButton1.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton2
-            // 
             guna2RadioButton2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton2.Appearance = Appearance.Button;
             guna2RadioButton2.BackColor = Color.FromArgb(248, 250, 252);
@@ -227,9 +200,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton2.UncheckedState.InnerColor = Color.White;
             guna2RadioButton2.UseMnemonic = false;
             guna2RadioButton2.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton3
-            // 
             guna2RadioButton3.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton3.Appearance = Appearance.Button;
             guna2RadioButton3.BackColor = Color.FromArgb(248, 250, 252);
@@ -259,9 +229,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton3.UncheckedState.InnerColor = Color.White;
             guna2RadioButton3.UseMnemonic = false;
             guna2RadioButton3.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton4
-            // 
             guna2RadioButton4.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton4.Appearance = Appearance.Button;
             guna2RadioButton4.BackColor = Color.FromArgb(248, 250, 252);
@@ -291,9 +258,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton4.UncheckedState.InnerColor = Color.White;
             guna2RadioButton4.UseMnemonic = false;
             guna2RadioButton4.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton5
-            // 
             guna2RadioButton5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton5.Appearance = Appearance.Button;
             guna2RadioButton5.BackColor = Color.FromArgb(248, 250, 252);
@@ -323,9 +287,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton5.UncheckedState.InnerColor = Color.White;
             guna2RadioButton5.UseMnemonic = false;
             guna2RadioButton5.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton6
-            // 
             guna2RadioButton6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton6.Appearance = Appearance.Button;
             guna2RadioButton6.BackColor = Color.FromArgb(248, 250, 252);
@@ -355,9 +316,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton6.UncheckedState.InnerColor = Color.White;
             guna2RadioButton6.UseMnemonic = false;
             guna2RadioButton6.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // guna2RadioButton7
-            // 
             guna2RadioButton7.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guna2RadioButton7.Appearance = Appearance.Button;
             guna2RadioButton7.BackColor = Color.FromArgb(248, 250, 252);
@@ -387,9 +345,6 @@ namespace DVLD.WinForms.Shared.Controls
             guna2RadioButton7.UncheckedState.InnerColor = Color.White;
             guna2RadioButton7.UseMnemonic = false;
             guna2RadioButton7.CheckedChanged += LicenseRadioButton_CheckedChanged;
-            // 
-            // categoryFooter
-            // 
             categoryFooter.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             categoryFooter.BackColor = Color.Transparent;
             categoryFooter.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -400,9 +355,6 @@ namespace DVLD.WinForms.Shared.Controls
             categoryFooter.TabIndex = 5;
             categoryFooter.Text = "Select a class to enable Confirm & Save.";
             categoryFooter.UseMnemonic = false;
-            // 
-            // summaryPanel
-            // 
             summaryPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             summaryPanel.BackColor = Color.Transparent;
             summaryPanel.BorderColor = Color.FromArgb(220, 230, 238);
@@ -425,9 +377,6 @@ namespace DVLD.WinForms.Shared.Controls
             summaryPanel.ShadowDecoration.CustomizableEdges = customizableEdges4;
             summaryPanel.Size = new Size(348, 339);
             summaryPanel.TabIndex = 2;
-            // 
-            // lblSummaryTag
-            // 
             lblSummaryTag.AutoSize = true;
             lblSummaryTag.BackColor = Color.Transparent;
             lblSummaryTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -438,9 +387,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSummaryTag.TabIndex = 0;
             lblSummaryTag.Text = "FILING BREAKDOWN";
             lblSummaryTag.UseMnemonic = false;
-            // 
-            // summaryHeading
-            // 
             summaryHeading.AutoSize = true;
             summaryHeading.BackColor = Color.Transparent;
             summaryHeading.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -451,18 +397,12 @@ namespace DVLD.WinForms.Shared.Controls
             summaryHeading.TabIndex = 1;
             summaryHeading.Text = "Application summary";
             summaryHeading.UseMnemonic = false;
-            // 
-            // summaryDivider
-            // 
             summaryDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             summaryDivider.BackColor = Color.FromArgb(226, 232, 240);
             summaryDivider.Location = new Point(18, 52);
             summaryDivider.Name = "summaryDivider";
             summaryDivider.Size = new Size(312, 1);
             summaryDivider.TabIndex = 2;
-            // 
-            // feesBox
-            // 
             feesBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             feesBox.BackColor = Color.Transparent;
             feesBox.BorderColor = Color.FromArgb(187, 247, 208);
@@ -477,9 +417,6 @@ namespace DVLD.WinForms.Shared.Controls
             feesBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             feesBox.Size = new Size(312, 56);
             feesBox.TabIndex = 3;
-            // 
-            // feeCaption
-            // 
             feeCaption.AutoSize = true;
             feeCaption.BackColor = Color.Transparent;
             feeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -490,9 +427,6 @@ namespace DVLD.WinForms.Shared.Controls
             feeCaption.TabIndex = 0;
             feeCaption.Text = "APPLICATION FEE";
             feeCaption.UseMnemonic = false;
-            // 
-            // lblFees
-            // 
             lblFees.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblFees.AutoEllipsis = true;
             lblFees.BackColor = Color.Transparent;
@@ -504,9 +438,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFees.TabIndex = 1;
             lblFees.Text = "—";
             lblFees.UseMnemonic = false;
-            // 
-            // appIdBox
-            // 
             appIdBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             appIdBox.BackColor = Color.Transparent;
             appIdBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -521,9 +452,6 @@ namespace DVLD.WinForms.Shared.Controls
             appIdBox.ShadowDecoration.CustomizableEdges = customizableEdges8;
             appIdBox.Size = new Size(312, 50);
             appIdBox.TabIndex = 4;
-            // 
-            // applicationIdCaption
-            // 
             applicationIdCaption.AutoSize = true;
             applicationIdCaption.BackColor = Color.Transparent;
             applicationIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -534,9 +462,6 @@ namespace DVLD.WinForms.Shared.Controls
             applicationIdCaption.TabIndex = 0;
             applicationIdCaption.Text = "APPLICATION ID";
             applicationIdCaption.UseMnemonic = false;
-            // 
-            // lblApplicationID
-            // 
             lblApplicationID.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblApplicationID.AutoEllipsis = true;
             lblApplicationID.BackColor = Color.Transparent;
@@ -548,9 +473,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationID.TabIndex = 1;
             lblApplicationID.Text = "Assigned after saving";
             lblApplicationID.UseMnemonic = false;
-            // 
-            // applicationDateCaption
-            // 
             applicationDateCaption.AutoSize = true;
             applicationDateCaption.BackColor = Color.Transparent;
             applicationDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -561,9 +483,6 @@ namespace DVLD.WinForms.Shared.Controls
             applicationDateCaption.TabIndex = 5;
             applicationDateCaption.Text = "APPLICATION DATE";
             applicationDateCaption.UseMnemonic = false;
-            // 
-            // lblApplicationDate
-            // 
             lblApplicationDate.AutoEllipsis = true;
             lblApplicationDate.BackColor = Color.Transparent;
             lblApplicationDate.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -574,9 +493,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationDate.TabIndex = 6;
             lblApplicationDate.Text = "—";
             lblApplicationDate.UseMnemonic = false;
-            // 
-            // createdByCaption
-            // 
             createdByCaption.AutoSize = true;
             createdByCaption.BackColor = Color.Transparent;
             createdByCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -587,9 +503,6 @@ namespace DVLD.WinForms.Shared.Controls
             createdByCaption.TabIndex = 7;
             createdByCaption.Text = "CREATED BY";
             createdByCaption.UseMnemonic = false;
-            // 
-            // lblCreateby
-            // 
             lblCreateby.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblCreateby.AutoEllipsis = true;
             lblCreateby.BackColor = Color.Transparent;
@@ -601,9 +514,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCreateby.TabIndex = 8;
             lblCreateby.Text = "—";
             lblCreateby.UseMnemonic = false;
-            // 
-            // summaryHintBox
-            // 
             summaryHintBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             summaryHintBox.BackColor = Color.Transparent;
             summaryHintBox.BorderColor = Color.FromArgb(153, 246, 228);
@@ -617,9 +527,6 @@ namespace DVLD.WinForms.Shared.Controls
             summaryHintBox.ShadowDecoration.CustomizableEdges = customizableEdges10;
             summaryHintBox.Size = new Size(312, 78);
             summaryHintBox.TabIndex = 9;
-            // 
-            // lblSummaryHint
-            // 
             lblSummaryHint.BackColor = Color.Transparent;
             lblSummaryHint.Dock = DockStyle.Fill;
             lblSummaryHint.Font = new Font("Segoe UI", 8.5F);
@@ -632,9 +539,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSummaryHint.Text = "Verify the applicant details in the banner above and select the target licence class before clicking Confirm & Save.";
             lblSummaryHint.TextAlign = ContentAlignment.MiddleLeft;
             lblSummaryHint.UseMnemonic = false;
-            // 
-            // ApplicationInfoControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

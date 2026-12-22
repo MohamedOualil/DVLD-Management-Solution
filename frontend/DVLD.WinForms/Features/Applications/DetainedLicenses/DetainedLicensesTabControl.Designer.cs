@@ -55,9 +55,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             DetainedActionMenu.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlDetainedToolbar
-            // 
             pnlDetainedToolbar.BackColor = Color.White;
             pnlDetainedToolbar.Controls.Add(btnDetainShortcut);
             pnlDetainedToolbar.Controls.Add(txtDetainedSearch);
@@ -68,9 +65,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             pnlDetainedToolbar.Size = new Size(943, 72);
             pnlDetainedToolbar.TabIndex = 1;
 
-            // 
-            // txtDetainedSearch
-            // 
             txtDetainedSearch.BorderColor = Color.FromArgb(220, 230, 238);
             txtDetainedSearch.BorderRadius = 8;
             txtDetainedSearch.Cursor = Cursors.IBeam;
@@ -91,9 +85,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             txtDetainedSearch.TabIndex = 0;
             txtDetainedSearch.TextOffset = new Point(8, 0);
 
-            // 
-            // cbDetainedStatus
-            // 
             cbDetainedStatus.BackColor = Color.Transparent;
             cbDetainedStatus.BorderColor = Color.FromArgb(220, 230, 238);
             cbDetainedStatus.BorderRadius = 8;
@@ -112,9 +103,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             cbDetainedStatus.Size = new Size(170, 40);
             cbDetainedStatus.TabIndex = 1;
 
-            // 
-            // btnDetainShortcut
-            // 
             btnDetainShortcut.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnDetainShortcut.BorderColor = Color.FromArgb(153, 246, 228);
             btnDetainShortcut.BorderRadius = 8;
@@ -137,9 +125,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             btnDetainShortcut.TabIndex = 2;
             btnDetainShortcut.Text = "Detain / Release License";
 
-            // 
-            // lblDetainedMessage
-            // 
             lblDetainedMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblDetainedMessage.BackColor = Color.Transparent;
             lblDetainedMessage.Font = new Font("Segoe UI", 10F);
@@ -153,9 +138,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             lblDetainedMessage.UseMnemonic = false;
             lblDetainedMessage.Visible = false;
 
-            // 
-            // DetainedDataGridView
-            // 
             DetainedDataGridView.AllowUserToAddRows = false;
             DetainedDataGridView.AllowUserToDeleteRows = false;
             DetainedDataGridView.AllowUserToResizeRows = false;
@@ -280,9 +262,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             DetainedPersonId.ReadOnly = true;
             DetainedPersonId.Visible = false;
 
-            // 
-            // detainedPaginationFooter
-            // 
             detainedPaginationFooter.BackColor = Color.FromArgb(248, 250, 252);
             detainedPaginationFooter.Dock = DockStyle.Bottom;
             detainedPaginationFooter.Font = new Font("Segoe UI", 9F);
@@ -293,9 +272,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             detainedPaginationFooter.Size = new Size(943, 46);
             detainedPaginationFooter.TabIndex = 2;
 
-            // 
-            // DetainedActionMenu
-            // 
             DetainedActionMenu.BackColor = Color.White;
             DetainedActionMenu.Font = new Font("Segoe UI", 9.5F);
             DetainedActionMenu.ImageScalingSize = new Size(18, 18);
@@ -329,9 +305,6 @@ namespace DVLD.WinForms.Features.Applications.DetainedLicenses
             DetainedReleaseAction.Size = new Size(227, 22);
             DetainedReleaseAction.Text = "Release Detained License";
 
-            // 
-            // DetainedLicensesTabControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;

@@ -6,7 +6,6 @@ namespace DVLD.WinForms.Shared.Helpers
 {
     public static class SecurityHelper
     {
-        // Extra layer of randomness (salt)
         private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("DVLDUniqueSecretSalt2026!");
 
         public static string EncryptPassword(string plainText)
@@ -44,7 +43,6 @@ namespace DVLD.WinForms.Shared.Helpers
             }
             catch (CryptographicException)
             {
-                // Returns empty if decrypted on a different machine/Windows account
                 return string.Empty;
             }
             catch (FormatException)

@@ -50,9 +50,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             gridHost.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)peopleGrid).BeginInit();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(pageHeader, 0, 0);
@@ -71,9 +68,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Citizen Registry";
             pageHeader.Dock = DockStyle.Fill;
@@ -88,9 +82,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pageHeader.Subtitle = "Register, search, inspect, and update citizen identity records";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "People Directory";
-            // 
-            // filterBar
-            // 
             filterBar.BackColor = Color.Transparent;
             filterBar.CountText = "0 people";
             filterBar.Dock = DockStyle.Fill;
@@ -103,9 +94,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             filterBar.SearchPlaceholder = "Search by name, national no, phone, or email...";
             filterBar.Size = new Size(971, 60);
             filterBar.TabIndex = 1;
-            // 
-            // gridCard
-            // 
             gridCard.BackColor = Color.Transparent;
             gridCard.BorderColor = Color.FromArgb(220, 230, 238);
             gridCard.BorderRadius = 12;
@@ -122,9 +110,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             gridCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             gridCard.Size = new Size(971, 457);
             gridCard.TabIndex = 2;
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(lblEmptyState);
             gridHost.Controls.Add(peopleGrid);
@@ -133,9 +118,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             gridHost.Name = "gridHost";
             gridHost.Size = new Size(969, 406);
             gridHost.TabIndex = 0;
-            // 
-            // lblEmptyState
-            // 
             lblEmptyState.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblEmptyState.BackColor = Color.Transparent;
             lblEmptyState.Font = new Font("Segoe UI", 10F);
@@ -148,9 +130,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblEmptyState.TextAlign = ContentAlignment.MiddleCenter;
             lblEmptyState.UseMnemonic = false;
             lblEmptyState.Visible = false;
-            // 
-            // peopleGrid
-            // 
             peopleGrid.AllowUserToAddRows = false;
             peopleGrid.AllowUserToDeleteRows = false;
             peopleGrid.AllowUserToResizeRows = false;
@@ -207,9 +186,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             peopleGrid.ThemeStyle.RowsStyle.Height = 44;
             peopleGrid.ThemeStyle.RowsStyle.SelectionBackColor = Color.FromArgb(240, 253, 250);
             peopleGrid.ThemeStyle.RowsStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
-            // 
-            // colPersonId
-            // 
             dataGridViewCellStyle3.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = Color.FromArgb(15, 23, 42);
             colPersonId.DefaultCellStyle = dataGridViewCellStyle3;
@@ -217,9 +193,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colPersonId.HeaderText = "ID";
             colPersonId.Name = "colPersonId";
             colPersonId.ReadOnly = true;
-            // 
-            // colNationalNo
-            // 
             dataGridViewCellStyle4.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle4.ForeColor = Color.FromArgb(15, 118, 110);
             colNationalNo.DefaultCellStyle = dataGridViewCellStyle4;
@@ -227,9 +200,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colNationalNo.HeaderText = "NATIONAL NO";
             colNationalNo.Name = "colNationalNo";
             colNationalNo.ReadOnly = true;
-            // 
-            // colFullName
-            // 
             dataGridViewCellStyle5.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             dataGridViewCellStyle5.ForeColor = Color.FromArgb(15, 23, 42);
             colFullName.DefaultCellStyle = dataGridViewCellStyle5;
@@ -237,18 +207,12 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colFullName.HeaderText = "FULL NAME";
             colFullName.Name = "colFullName";
             colFullName.ReadOnly = true;
-            // 
-            // colGender
-            // 
             dataGridViewCellStyle6.ForeColor = Color.FromArgb(71, 85, 105);
             colGender.DefaultCellStyle = dataGridViewCellStyle6;
             colGender.FillWeight = 72F;
             colGender.HeaderText = "GENDER";
             colGender.Name = "colGender";
             colGender.ReadOnly = true;
-            // 
-            // colDateOfBirth
-            // 
             dataGridViewCellStyle7.ForeColor = Color.FromArgb(71, 85, 105);
             dataGridViewCellStyle7.Format = "dd MMM yyyy";
             colDateOfBirth.DefaultCellStyle = dataGridViewCellStyle7;
@@ -256,26 +220,17 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colDateOfBirth.HeaderText = "BIRTH DATE";
             colDateOfBirth.Name = "colDateOfBirth";
             colDateOfBirth.ReadOnly = true;
-            // 
-            // colPhone
-            // 
             dataGridViewCellStyle8.ForeColor = Color.FromArgb(51, 65, 85);
             colPhone.DefaultCellStyle = dataGridViewCellStyle8;
             colPhone.HeaderText = "PHONE";
             colPhone.Name = "colPhone";
             colPhone.ReadOnly = true;
-            // 
-            // colEmail
-            // 
             dataGridViewCellStyle9.ForeColor = Color.FromArgb(100, 116, 139);
             colEmail.DefaultCellStyle = dataGridViewCellStyle9;
             colEmail.FillWeight = 135F;
             colEmail.HeaderText = "EMAIL";
             colEmail.Name = "colEmail";
             colEmail.ReadOnly = true;
-            // 
-            // colViewCard
-            // 
             colViewCard.ActiveLinkColor = Color.FromArgb(15, 118, 110);
             colViewCard.FillWeight = 78F;
             colViewCard.HeaderText = "PROFILE";
@@ -286,9 +241,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colViewCard.Text = "View Card";
             colViewCard.TrackVisitedState = false;
             colViewCard.UseColumnTextForLinkValue = true;
-            // 
-            // colEditPerson
-            // 
             colEditPerson.ActiveLinkColor = Color.FromArgb(15, 118, 110);
             colEditPerson.FillWeight = 62F;
             colEditPerson.HeaderText = "EDIT";
@@ -299,9 +251,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colEditPerson.Text = "Edit";
             colEditPerson.TrackVisitedState = false;
             colEditPerson.UseColumnTextForLinkValue = true;
-            // 
-            // colDeletePerson
-            // 
             colDeletePerson.ActiveLinkColor = Color.FromArgb(185, 28, 28);
             colDeletePerson.FillWeight = 62F;
             colDeletePerson.HeaderText = "DELETE";
@@ -312,9 +261,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             colDeletePerson.Text = "Delete";
             colDeletePerson.TrackVisitedState = false;
             colDeletePerson.UseColumnTextForLinkValue = true;
-            // 
-            // paginationBar
-            // 
             paginationBar.BackColor = Color.FromArgb(248, 250, 252);
             paginationBar.Dock = DockStyle.Bottom;
             paginationBar.Font = new Font("Segoe UI", 9F);
@@ -324,9 +270,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             paginationBar.Name = "paginationBar";
             paginationBar.Size = new Size(969, 46);
             paginationBar.TabIndex = 1;
-            // 
-            // PeopleControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

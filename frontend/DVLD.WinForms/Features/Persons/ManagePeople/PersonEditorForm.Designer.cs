@@ -95,29 +95,14 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             photoFrame.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pbPhoto).BeginInit();
             SuspendLayout();
-            // 
-            // formElipse
-            // 
             formElipse.BorderRadius = 14;
             formElipse.TargetControl = this;
-            // 
-            // formShadow
-            // 
             formShadow.TargetForm = this;
-            // 
-            // formDrag
-            // 
             formDrag.DockIndicatorTransparencyValue = 0.6D;
             formDrag.TargetControl = pageHeader;
             formDrag.UseTransparentDrag = true;
-            // 
-            // globalErrorToolTip
-            // 
             globalErrorToolTip.AutoPopDelay = 8000;
             globalErrorToolTip.InitialDelay = 200;
-            // 
-            // pageHeader
-            // 
             pageHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● New Person";
@@ -130,18 +115,12 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pageHeader.Subtitle = "Enter citizen identity, contact, and address details";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Register New Person";
-            // 
-            // topAccentBar
-            // 
             topAccentBar.BackColor = Color.FromArgb(13, 148, 136);
             topAccentBar.Dock = DockStyle.Top;
             topAccentBar.Location = new Point(0, 0);
             topAccentBar.Name = "topAccentBar";
             topAccentBar.Size = new Size(750, 4);
             topAccentBar.TabIndex = 3;
-            // 
-            // formCard
-            // 
             formCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             formCard.BackColor = Color.Transparent;
             formCard.BorderColor = Color.FromArgb(220, 230, 238);
@@ -181,9 +160,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             formCard.ShadowDecoration.CustomizableEdges = customizableEdges28;
             formCard.Size = new Size(718, 378);
             formCard.TabIndex = 1;
-            // 
-            // pnlGlobalError
-            // 
             pnlGlobalError.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlGlobalError.BackColor = Color.Transparent;
             pnlGlobalError.BorderColor = Color.FromArgb(254, 202, 202);
@@ -199,9 +175,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pnlGlobalError.Size = new Size(682, 40);
             pnlGlobalError.TabIndex = 15;
             pnlGlobalError.Visible = false;
-            // 
-            // pnlGlobalErrorBadge
-            // 
             pnlGlobalErrorBadge.BackColor = Color.Transparent;
             pnlGlobalErrorBadge.BorderRadius = 10;
             pnlGlobalErrorBadge.Controls.Add(lblGlobalErrorIcon);
@@ -212,9 +185,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pnlGlobalErrorBadge.ShadowDecoration.CustomizableEdges = customizableEdges34;
             pnlGlobalErrorBadge.Size = new Size(22, 22);
             pnlGlobalErrorBadge.TabIndex = 0;
-            // 
-            // lblGlobalErrorIcon
-            // 
             lblGlobalErrorIcon.BackColor = Color.Transparent;
             lblGlobalErrorIcon.Dock = DockStyle.Fill;
             lblGlobalErrorIcon.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
@@ -226,9 +196,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblGlobalErrorIcon.Text = "!";
             lblGlobalErrorIcon.TextAlign = ContentAlignment.MiddleCenter;
             lblGlobalErrorIcon.UseMnemonic = false;
-            // 
-            // lblGlobalErrorText
-            // 
             lblGlobalErrorText.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblGlobalErrorText.AutoEllipsis = true;
             lblGlobalErrorText.AutoSize = false;
@@ -242,9 +209,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblGlobalErrorText.Text = "Validation error message";
             lblGlobalErrorText.TextAlign = ContentAlignment.MiddleLeft;
             lblGlobalErrorText.UseMnemonic = false;
-            // 
-            // lblPhotoError
-            // 
             lblPhotoError.AutoSize = false;
             lblPhotoError.BackColor = Color.Transparent;
             lblPhotoError.Font = new Font("Segoe UI", 7.25F);
@@ -256,9 +220,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblPhotoError.TextAlign = ContentAlignment.TopCenter;
             lblPhotoError.UseMnemonic = false;
             lblPhotoError.Visible = false;
-            // 
-            // photoFrame
-            // 
             photoFrame.BorderColor = Color.FromArgb(226, 232, 240);
             photoFrame.BorderRadius = 10;
             photoFrame.BorderThickness = 1;
@@ -271,9 +232,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             photoFrame.ShadowDecoration.CustomizableEdges = customizableEdges2;
             photoFrame.Size = new Size(124, 146);
             photoFrame.TabIndex = 0;
-            // 
-            // pbPhoto
-            // 
             pbPhoto.BackColor = Color.Transparent;
             pbPhoto.Dock = DockStyle.Fill;
             pbPhoto.Location = new Point(4, 4);
@@ -282,9 +240,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pbPhoto.SizeMode = PictureBoxSizeMode.Zoom;
             pbPhoto.TabIndex = 0;
             pbPhoto.TabStop = false;
-            // 
-            // btnSelectPhoto
-            // 
             btnSelectPhoto.BorderColor = Color.FromArgb(153, 246, 228);
             btnSelectPhoto.BorderRadius = 8;
             btnSelectPhoto.BorderThickness = 1;
@@ -304,9 +259,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             btnSelectPhoto.Size = new Size(124, 34);
             btnSelectPhoto.TabIndex = 1;
             btnSelectPhoto.Text = "Choose Photo";
-            // 
-            // btnRemovePhoto
-            // 
             btnRemovePhoto.BorderColor = Color.FromArgb(254, 202, 202);
             btnRemovePhoto.BorderRadius = 8;
             btnRemovePhoto.BorderThickness = 1;
@@ -325,9 +277,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             btnRemovePhoto.TabIndex = 13;
             btnRemovePhoto.Text = "Remove Photo";
             btnRemovePhoto.Visible = false;
-            // 
-            // lblFirstName
-            // 
             lblFirstName.AutoSize = true;
             lblFirstName.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblFirstName.ForeColor = Color.FromArgb(71, 85, 105);
@@ -337,9 +286,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblFirstName.TabIndex = 2;
             lblFirstName.Text = "FIRST NAME *";
             lblFirstName.UseMnemonic = false;
-            // 
-            // txtFirstName
-            // 
             txtFirstName.BorderColor = Color.FromArgb(220, 230, 238);
             txtFirstName.BorderRadius = 7;
             txtFirstName.CustomizableEdges = customizableEdges5;
@@ -362,9 +308,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtFirstName.ShadowDecoration.CustomizableEdges = customizableEdges6;
             txtFirstName.Size = new Size(128, 36);
             txtFirstName.TabIndex = 2;
-            // 
-            // lblSecondName
-            // 
             lblSecondName.AutoSize = true;
             lblSecondName.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblSecondName.ForeColor = Color.FromArgb(71, 85, 105);
@@ -374,9 +317,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblSecondName.TabIndex = 3;
             lblSecondName.Text = "SECOND NAME";
             lblSecondName.UseMnemonic = false;
-            // 
-            // txtSecondName
-            // 
             txtSecondName.BorderColor = Color.FromArgb(220, 230, 238);
             txtSecondName.BorderRadius = 7;
             txtSecondName.CustomizableEdges = customizableEdges7;
@@ -399,9 +339,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtSecondName.ShadowDecoration.CustomizableEdges = customizableEdges8;
             txtSecondName.Size = new Size(128, 36);
             txtSecondName.TabIndex = 3;
-            // 
-            // lblThirdName
-            // 
             lblThirdName.AutoSize = true;
             lblThirdName.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblThirdName.ForeColor = Color.FromArgb(71, 85, 105);
@@ -411,9 +348,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblThirdName.TabIndex = 4;
             lblThirdName.Text = "THIRD NAME";
             lblThirdName.UseMnemonic = false;
-            // 
-            // txtThirdName
-            // 
             txtThirdName.BorderColor = Color.FromArgb(220, 230, 238);
             txtThirdName.BorderRadius = 7;
             txtThirdName.CustomizableEdges = customizableEdges9;
@@ -436,9 +370,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtThirdName.ShadowDecoration.CustomizableEdges = customizableEdges10;
             txtThirdName.Size = new Size(124, 36);
             txtThirdName.TabIndex = 4;
-            // 
-            // lblLastName
-            // 
             lblLastName.AutoSize = true;
             lblLastName.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblLastName.ForeColor = Color.FromArgb(71, 85, 105);
@@ -448,9 +379,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblLastName.TabIndex = 5;
             lblLastName.Text = "LAST NAME *";
             lblLastName.UseMnemonic = false;
-            // 
-            // txtLastName
-            // 
             txtLastName.BorderColor = Color.FromArgb(220, 230, 238);
             txtLastName.BorderRadius = 7;
             txtLastName.CustomizableEdges = customizableEdges11;
@@ -473,9 +401,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtLastName.ShadowDecoration.CustomizableEdges = customizableEdges12;
             txtLastName.Size = new Size(130, 36);
             txtLastName.TabIndex = 5;
-            // 
-            // lblNationalNo
-            // 
             lblNationalNo.AutoSize = true;
             lblNationalNo.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblNationalNo.ForeColor = Color.FromArgb(71, 85, 105);
@@ -485,9 +410,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblNationalNo.TabIndex = 6;
             lblNationalNo.Text = "NATIONAL NO *";
             lblNationalNo.UseMnemonic = false;
-            // 
-            // txtNationalNo
-            // 
             txtNationalNo.BorderColor = Color.FromArgb(220, 230, 238);
             txtNationalNo.BorderRadius = 7;
             txtNationalNo.CustomizableEdges = customizableEdges13;
@@ -510,9 +432,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtNationalNo.ShadowDecoration.CustomizableEdges = customizableEdges14;
             txtNationalNo.Size = new Size(180, 36);
             txtNationalNo.TabIndex = 6;
-            // 
-            // lblDob
-            // 
             lblDob.AutoSize = true;
             lblDob.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblDob.ForeColor = Color.FromArgb(71, 85, 105);
@@ -522,9 +441,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblDob.TabIndex = 7;
             lblDob.Text = "DATE OF BIRTH *";
             lblDob.UseMnemonic = false;
-            // 
-            // dtpDateOfBirth
-            // 
             dtpDateOfBirth.BorderColor = Color.FromArgb(220, 230, 238);
             dtpDateOfBirth.BorderRadius = 7;
             dtpDateOfBirth.BorderThickness = 1;
@@ -543,9 +459,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             dtpDateOfBirth.Size = new Size(180, 36);
             dtpDateOfBirth.TabIndex = 7;
             dtpDateOfBirth.Value = new DateTime(1995, 1, 1, 0, 0, 0, 0);
-            // 
-            // lblGender
-            // 
             lblGender.AutoSize = true;
             lblGender.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblGender.ForeColor = Color.FromArgb(71, 85, 105);
@@ -555,9 +468,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblGender.TabIndex = 8;
             lblGender.Text = "GENDER *";
             lblGender.UseMnemonic = false;
-            // 
-            // cmbGender
-            // 
             cmbGender.BackColor = Color.Transparent;
             cmbGender.BorderColor = Color.FromArgb(220, 230, 238);
             cmbGender.BorderRadius = 7;
@@ -577,9 +487,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             cmbGender.ShadowDecoration.CustomizableEdges = customizableEdges18;
             cmbGender.Size = new Size(156, 36);
             cmbGender.TabIndex = 8;
-            // 
-            // lblPhone
-            // 
             lblPhone.AutoSize = true;
             lblPhone.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblPhone.ForeColor = Color.FromArgb(71, 85, 105);
@@ -589,9 +496,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblPhone.TabIndex = 9;
             lblPhone.Text = "PHONE NUMBER *";
             lblPhone.UseMnemonic = false;
-            // 
-            // txtPhone
-            // 
             txtPhone.BorderColor = Color.FromArgb(220, 230, 238);
             txtPhone.BorderRadius = 7;
             txtPhone.CustomizableEdges = customizableEdges19;
@@ -614,9 +518,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtPhone.ShadowDecoration.CustomizableEdges = customizableEdges20;
             txtPhone.Size = new Size(256, 36);
             txtPhone.TabIndex = 9;
-            // 
-            // lblEmail
-            // 
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblEmail.ForeColor = Color.FromArgb(71, 85, 105);
@@ -626,9 +527,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblEmail.TabIndex = 10;
             lblEmail.Text = "EMAIL ADDRESS";
             lblEmail.UseMnemonic = false;
-            // 
-            // txtEmail
-            // 
             txtEmail.BorderColor = Color.FromArgb(220, 230, 238);
             txtEmail.BorderRadius = 7;
             txtEmail.CustomizableEdges = customizableEdges21;
@@ -651,9 +549,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtEmail.ShadowDecoration.CustomizableEdges = customizableEdges22;
             txtEmail.Size = new Size(272, 36);
             txtEmail.TabIndex = 10;
-            // 
-            // lblCity
-            // 
             lblCity.AutoSize = true;
             lblCity.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblCity.ForeColor = Color.FromArgb(71, 85, 105);
@@ -663,9 +558,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblCity.TabIndex = 11;
             lblCity.Text = "CITY *";
             lblCity.UseMnemonic = false;
-            // 
-            // txtCity
-            // 
             txtCity.BorderColor = Color.FromArgb(220, 230, 238);
             txtCity.BorderRadius = 7;
             txtCity.CustomizableEdges = customizableEdges23;
@@ -688,9 +580,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtCity.ShadowDecoration.CustomizableEdges = customizableEdges24;
             txtCity.Size = new Size(220, 36);
             txtCity.TabIndex = 11;
-            // 
-            // lblStreet
-            // 
             lblStreet.AutoSize = true;
             lblStreet.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
             lblStreet.ForeColor = Color.FromArgb(71, 85, 105);
@@ -700,9 +589,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             lblStreet.TabIndex = 12;
             lblStreet.Text = "STREET ADDRESS *";
             lblStreet.UseMnemonic = false;
-            // 
-            // txtStreet
-            // 
             txtStreet.BorderColor = Color.FromArgb(220, 230, 238);
             txtStreet.BorderRadius = 7;
             txtStreet.CustomizableEdges = customizableEdges25;
@@ -725,9 +611,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             txtStreet.ShadowDecoration.CustomizableEdges = customizableEdges26;
             txtStreet.Size = new Size(308, 36);
             txtStreet.TabIndex = 12;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -738,9 +621,6 @@ namespace DVLD.WinForms.Features.Persons.ManagePeople
             pageActionFooter.PrimaryButtonText = "Save Person";
             pageActionFooter.Size = new Size(718, 56);
             pageActionFooter.TabIndex = 2;
-            // 
-            // PersonEditorForm
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

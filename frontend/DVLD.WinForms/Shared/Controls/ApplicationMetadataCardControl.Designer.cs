@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Controls
 {
     partial class ApplicationMetadataCardControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Controls
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges9 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -66,9 +55,6 @@ namespace DVLD.WinForms.Shared.Controls
             localIdBox.SuspendLayout();
             appIdBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // cardPanel
-            // 
             cardPanel.BackColor = Color.Transparent;
             cardPanel.BorderColor = Color.FromArgb(220, 230, 238);
             cardPanel.BorderRadius = 12;
@@ -100,9 +86,6 @@ namespace DVLD.WinForms.Shared.Controls
             cardPanel.ShadowDecoration.CustomizableEdges = customizableEdges10;
             cardPanel.Size = new Size(430, 289);
             cardPanel.TabIndex = 0;
-            // 
-            // lblSectionTag
-            // 
             lblSectionTag.AutoSize = true;
             lblSectionTag.BackColor = Color.Transparent;
             lblSectionTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -113,9 +96,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblSectionTag.TabIndex = 0;
             lblSectionTag.Text = "APPLICATION RECORD";
             lblSectionTag.UseMnemonic = false;
-            // 
-            // lblCardTitle
-            // 
             lblCardTitle.AutoSize = true;
             lblCardTitle.BackColor = Color.Transparent;
             lblCardTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -126,9 +106,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCardTitle.TabIndex = 1;
             lblCardTitle.Text = "Service & Filing Details";
             lblCardTitle.UseMnemonic = false;
-            // 
-            // statusPill
-            // 
             statusPill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             statusPill.BackColor = Color.Transparent;
             statusPill.BorderColor = Color.FromArgb(153, 246, 228);
@@ -149,18 +126,12 @@ namespace DVLD.WinForms.Shared.Controls
             statusPill.TabIndex = 2;
             statusPill.TabStop = false;
             statusPill.Text = "● New";
-            // 
-            // headerDivider
-            // 
             headerDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             headerDivider.BackColor = Color.FromArgb(226, 232, 240);
             headerDivider.Location = new Point(18, 56);
             headerDivider.Name = "headerDivider";
             headerDivider.Size = new Size(394, 1);
             headerDivider.TabIndex = 3;
-            // 
-            // localIdBox
-            // 
             localIdBox.BackColor = Color.Transparent;
             localIdBox.BorderColor = Color.FromArgb(226, 232, 240);
             localIdBox.BorderRadius = 8;
@@ -174,9 +145,6 @@ namespace DVLD.WinForms.Shared.Controls
             localIdBox.ShadowDecoration.CustomizableEdges = customizableEdges4;
             localIdBox.Size = new Size(190, 48);
             localIdBox.TabIndex = 4;
-            // 
-            // lblLocalIdCaption
-            // 
             lblLocalIdCaption.AutoSize = true;
             lblLocalIdCaption.BackColor = Color.Transparent;
             lblLocalIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -187,9 +155,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLocalIdCaption.TabIndex = 0;
             lblLocalIdCaption.Text = "LOCAL APP ID";
             lblLocalIdCaption.UseMnemonic = false;
-            // 
-            // lblLocalApplicationID
-            // 
             lblLocalApplicationID.AutoEllipsis = true;
             lblLocalApplicationID.BackColor = Color.Transparent;
             lblLocalApplicationID.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -200,9 +165,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLocalApplicationID.TabIndex = 1;
             lblLocalApplicationID.Text = "#1042";
             lblLocalApplicationID.UseMnemonic = false;
-            // 
-            // appIdBox
-            // 
             appIdBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             appIdBox.BackColor = Color.Transparent;
             appIdBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -217,9 +179,6 @@ namespace DVLD.WinForms.Shared.Controls
             appIdBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             appIdBox.Size = new Size(192, 48);
             appIdBox.TabIndex = 5;
-            // 
-            // lblAppIdCaption
-            // 
             lblAppIdCaption.AutoSize = true;
             lblAppIdCaption.BackColor = Color.Transparent;
             lblAppIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -230,9 +189,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblAppIdCaption.TabIndex = 0;
             lblAppIdCaption.Text = "BASE APPLICATION ID";
             lblAppIdCaption.UseMnemonic = false;
-            // 
-            // lblApplicationID
-            // 
             lblApplicationID.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblApplicationID.AutoEllipsis = true;
             lblApplicationID.BackColor = Color.Transparent;
@@ -244,9 +200,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationID.TabIndex = 1;
             lblApplicationID.Text = "#884";
             lblApplicationID.UseMnemonic = false;
-            // 
-            // lblApplicationTypeCaption
-            // 
             lblApplicationTypeCaption.AutoSize = true;
             lblApplicationTypeCaption.BackColor = Color.Transparent;
             lblApplicationTypeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -257,9 +210,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationTypeCaption.TabIndex = 6;
             lblApplicationTypeCaption.Text = "SERVICE TYPE";
             lblApplicationTypeCaption.UseMnemonic = false;
-            // 
-            // lblApplicationType
-            // 
             lblApplicationType.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblApplicationType.AutoEllipsis = true;
             lblApplicationType.BackColor = Color.Transparent;
@@ -271,9 +221,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationType.TabIndex = 7;
             lblApplicationType.Text = "New Local Driving License Service";
             lblApplicationType.UseMnemonic = false;
-            // 
-            // lblFeesCaption
-            // 
             lblFeesCaption.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblFeesCaption.AutoSize = true;
             lblFeesCaption.BackColor = Color.Transparent;
@@ -285,9 +232,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFeesCaption.TabIndex = 8;
             lblFeesCaption.Text = "PAID FEES";
             lblFeesCaption.UseMnemonic = false;
-            // 
-            // lblFees
-            // 
             lblFees.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblFees.AutoEllipsis = true;
             lblFees.BackColor = Color.Transparent;
@@ -299,9 +243,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblFees.TabIndex = 9;
             lblFees.Text = "$15.00";
             lblFees.UseMnemonic = false;
-            // 
-            // lblAppDateCaption
-            // 
             lblAppDateCaption.AutoSize = true;
             lblAppDateCaption.BackColor = Color.Transparent;
             lblAppDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -312,9 +253,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblAppDateCaption.TabIndex = 10;
             lblAppDateCaption.Text = "APPLIED ON";
             lblAppDateCaption.UseMnemonic = false;
-            // 
-            // lblApplicationDate
-            // 
             lblApplicationDate.AutoEllipsis = true;
             lblApplicationDate.BackColor = Color.Transparent;
             lblApplicationDate.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
@@ -325,9 +263,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblApplicationDate.TabIndex = 11;
             lblApplicationDate.Text = "14 Nov 2026";
             lblApplicationDate.UseMnemonic = false;
-            // 
-            // lblStatusDateCaption
-            // 
             lblStatusDateCaption.AutoSize = true;
             lblStatusDateCaption.BackColor = Color.Transparent;
             lblStatusDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -338,9 +273,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblStatusDateCaption.TabIndex = 12;
             lblStatusDateCaption.Text = "STATUS DATE";
             lblStatusDateCaption.UseMnemonic = false;
-            // 
-            // lblStatusDate
-            // 
             lblStatusDate.AutoEllipsis = true;
             lblStatusDate.BackColor = Color.Transparent;
             lblStatusDate.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
@@ -351,9 +283,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblStatusDate.TabIndex = 13;
             lblStatusDate.Text = "14 Nov 2026";
             lblStatusDate.UseMnemonic = false;
-            // 
-            // lblCreatedByCaption
-            // 
             lblCreatedByCaption.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCreatedByCaption.AutoSize = true;
             lblCreatedByCaption.BackColor = Color.Transparent;
@@ -365,9 +294,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblCreatedByCaption.TabIndex = 14;
             lblCreatedByCaption.Text = "CREATED BY";
             lblCreatedByCaption.UseMnemonic = false;
-            // 
-            // lblCreatedBy
-            // 
             lblCreatedBy.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCreatedBy.AutoEllipsis = true;
             lblCreatedBy.BackColor = Color.Transparent;
@@ -379,18 +305,12 @@ namespace DVLD.WinForms.Shared.Controls
             lblCreatedBy.TabIndex = 15;
             lblCreatedBy.Text = "Adam Admin";
             lblCreatedBy.UseMnemonic = false;
-            // 
-            // classDivider
-            // 
             classDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             classDivider.BackColor = Color.FromArgb(226, 232, 240);
             classDivider.Location = new Point(18, 209);
             classDivider.Name = "classDivider";
             classDivider.Size = new Size(394, 1);
             classDivider.TabIndex = 16;
-            // 
-            // lblLicenseClassCaption
-            // 
             lblLicenseClassCaption.AutoSize = true;
             lblLicenseClassCaption.BackColor = Color.Transparent;
             lblLicenseClassCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -401,9 +321,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblLicenseClassCaption.TabIndex = 17;
             lblLicenseClassCaption.Text = "APPLIED LICENSE CLASS";
             lblLicenseClassCaption.UseMnemonic = false;
-            // 
-            // cmbLicenseClass
-            // 
             cmbLicenseClass.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cmbLicenseClass.BackColor = Color.Transparent;
             cmbLicenseClass.BorderColor = Color.FromArgb(219, 229, 242);
@@ -425,9 +342,6 @@ namespace DVLD.WinForms.Shared.Controls
             cmbLicenseClass.ShadowDecoration.CustomizableEdges = customizableEdges8;
             cmbLicenseClass.Size = new Size(394, 36);
             cmbLicenseClass.TabIndex = 18;
-            // 
-            // ApplicationMetadataCardControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

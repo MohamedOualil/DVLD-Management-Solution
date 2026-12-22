@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Auth
 {
     partial class LoginForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Auth
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -77,24 +66,12 @@ namespace DVLD.WinForms.Features.Auth
             ((System.ComponentModel.ISupportInitialize)picBrandLogo).BeginInit();
             pnlErrorBanner.SuspendLayout();
             SuspendLayout();
-            // 
-            // formElipse
-            // 
             formElipse.BorderRadius = 14;
             formElipse.TargetControl = this;
-            // 
-            // formShadow
-            // 
             formShadow.TargetForm = this;
-            // 
-            // formDrag
-            // 
             formDrag.DockIndicatorTransparencyValue = 0.6D;
             formDrag.TargetControl = pnlCard;
             formDrag.TransparentWhileDrag = false;
-            // 
-            // pnlCard
-            // 
             pnlCard.BackColor = Color.White;
             pnlCard.BorderColor = Color.FromArgb(203, 213, 225);
             pnlCard.BorderRadius = 14;
@@ -123,17 +100,11 @@ namespace DVLD.WinForms.Features.Auth
             pnlCard.ShadowDecoration.CustomizableEdges = customizableEdges19;
             pnlCard.Size = new Size(420, 520);
             pnlCard.TabIndex = 0;
-            // 
-            // pnlTopAccent
-            // 
             pnlTopAccent.BackColor = Color.FromArgb(13, 148, 136);
             pnlTopAccent.Location = new Point(1, 1);
             pnlTopAccent.Name = "pnlTopAccent";
             pnlTopAccent.Size = new Size(418, 4);
             pnlTopAccent.TabIndex = 0;
-            // 
-            // btnMinimize
-            // 
             btnMinimize.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnMinimize.BorderRadius = 8;
             btnMinimize.ControlBoxType = Guna.UI2.WinForms.Enums.ControlBoxType.MinimizeBox;
@@ -147,9 +118,6 @@ namespace DVLD.WinForms.Features.Auth
             btnMinimize.ShadowDecoration.CustomizableEdges = customizableEdges4;
             btnMinimize.Size = new Size(32, 32);
             btnMinimize.TabIndex = 4;
-            // 
-            // btnClose
-            // 
             btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnClose.BorderRadius = 8;
             btnClose.CustomizableEdges = customizableEdges5;
@@ -162,9 +130,6 @@ namespace DVLD.WinForms.Features.Auth
             btnClose.ShadowDecoration.CustomizableEdges = customizableEdges6;
             btnClose.Size = new Size(32, 32);
             btnClose.TabIndex = 5;
-            // 
-            // pnlLogoBadge
-            // 
             pnlLogoBadge.BackColor = Color.Transparent;
             pnlLogoBadge.BorderColor = Color.FromArgb(153, 246, 228);
             pnlLogoBadge.BorderRadius = 12;
@@ -177,9 +142,6 @@ namespace DVLD.WinForms.Features.Auth
             pnlLogoBadge.ShadowDecoration.CustomizableEdges = customizableEdges8;
             pnlLogoBadge.Size = new Size(48, 48);
             pnlLogoBadge.TabIndex = 6;
-            // 
-            // picBrandLogo
-            // 
             picBrandLogo.BackColor = Color.Transparent;
             picBrandLogo.Image = Properties.Resources.icons8_steering_wheel_48;
             picBrandLogo.Location = new Point(10, 10);
@@ -188,9 +150,6 @@ namespace DVLD.WinForms.Features.Auth
             picBrandLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picBrandLogo.TabIndex = 0;
             picBrandLogo.TabStop = false;
-            // 
-            // lblTitle
-            // 
             lblTitle.BackColor = Color.Transparent;
             lblTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(15, 23, 42);
@@ -201,9 +160,6 @@ namespace DVLD.WinForms.Features.Auth
             lblTitle.Text = "DVLD Sign In";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             lblTitle.UseMnemonic = false;
-            // 
-            // lblSubtitle
-            // 
             lblSubtitle.BackColor = Color.Transparent;
             lblSubtitle.Font = new Font("Segoe UI", 9.25F);
             lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
@@ -214,9 +170,6 @@ namespace DVLD.WinForms.Features.Auth
             lblSubtitle.Text = "Enter your operator credentials to continue";
             lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
             lblSubtitle.UseMnemonic = false;
-            // 
-            // lblUsername
-            // 
             lblUsername.AutoSize = true;
             lblUsername.BackColor = Color.Transparent;
             lblUsername.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
@@ -227,9 +180,6 @@ namespace DVLD.WinForms.Features.Auth
             lblUsername.TabIndex = 9;
             lblUsername.Text = "Username";
             lblUsername.UseMnemonic = false;
-            // 
-            // txtUsername
-            // 
             txtUsername.BorderColor = Color.FromArgb(226, 232, 240);
             txtUsername.BorderRadius = 10;
             txtUsername.CustomizableEdges = customizableEdges9;
@@ -254,9 +204,6 @@ namespace DVLD.WinForms.Features.Auth
             txtUsername.ShadowDecoration.CustomizableEdges = customizableEdges10;
             txtUsername.Size = new Size(348, 42);
             txtUsername.TabIndex = 0;
-            // 
-            // lblPassword
-            // 
             lblPassword.AutoSize = true;
             lblPassword.BackColor = Color.Transparent;
             lblPassword.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
@@ -267,9 +214,6 @@ namespace DVLD.WinForms.Features.Auth
             lblPassword.TabIndex = 10;
             lblPassword.Text = "Password";
             lblPassword.UseMnemonic = false;
-            // 
-            // txtPassword
-            // 
             txtPassword.BorderColor = Color.FromArgb(226, 232, 240);
             txtPassword.BorderRadius = 10;
             txtPassword.CustomizableEdges = customizableEdges11;
@@ -298,9 +242,6 @@ namespace DVLD.WinForms.Features.Auth
             txtPassword.Size = new Size(348, 42);
             txtPassword.TabIndex = 1;
             txtPassword.UseSystemPasswordChar = true;
-            // 
-            // swRememberMe
-            // 
             swRememberMe.CheckedState.BorderColor = Color.FromArgb(13, 148, 136);
             swRememberMe.CheckedState.FillColor = Color.FromArgb(13, 148, 136);
             swRememberMe.CheckedState.InnerBorderColor = Color.White;
@@ -316,9 +257,6 @@ namespace DVLD.WinForms.Features.Auth
             swRememberMe.UncheckedState.FillColor = Color.FromArgb(203, 213, 225);
             swRememberMe.UncheckedState.InnerBorderColor = Color.White;
             swRememberMe.UncheckedState.InnerColor = Color.White;
-            // 
-            // lblRememberMe
-            // 
             lblRememberMe.AutoSize = true;
             lblRememberMe.BackColor = Color.Transparent;
             lblRememberMe.Cursor = Cursors.Hand;
@@ -330,9 +268,6 @@ namespace DVLD.WinForms.Features.Auth
             lblRememberMe.TabIndex = 11;
             lblRememberMe.Text = "Remember me ";
             lblRememberMe.UseMnemonic = false;
-            // 
-            // btnLogin
-            // 
             btnLogin.BorderRadius = 10;
             btnLogin.Cursor = Cursors.Hand;
             btnLogin.CustomizableEdges = customizableEdges1;
@@ -351,9 +286,6 @@ namespace DVLD.WinForms.Features.Auth
             btnLogin.TabIndex = 3;
             btnLogin.Text = "Sign In";
             btnLogin.Click += btnLogin_Click;
-            // 
-            // pnlErrorBanner
-            // 
             pnlErrorBanner.BackColor = Color.Transparent;
             pnlErrorBanner.BorderColor = Color.FromArgb(254, 202, 202);
             pnlErrorBanner.BorderRadius = 8;
@@ -367,9 +299,6 @@ namespace DVLD.WinForms.Features.Auth
             pnlErrorBanner.Size = new Size(348, 38);
             pnlErrorBanner.TabIndex = 12;
             pnlErrorBanner.Visible = false;
-            // 
-            // lblErrorMessage
-            // 
             lblErrorMessage.AutoEllipsis = true;
             lblErrorMessage.BackColor = Color.Transparent;
             lblErrorMessage.Dock = DockStyle.Fill;
@@ -382,9 +311,6 @@ namespace DVLD.WinForms.Features.Auth
             lblErrorMessage.TabIndex = 0;
             lblErrorMessage.TextAlign = ContentAlignment.MiddleLeft;
             lblErrorMessage.UseMnemonic = false;
-            // 
-            // prgLoading
-            // 
             prgLoading.BackColor = Color.White;
             prgLoading.CircleSize = 0.25F;
             prgLoading.Location = new Point(196, 431);
@@ -394,9 +320,6 @@ namespace DVLD.WinForms.Features.Auth
             prgLoading.Size = new Size(28, 28);
             prgLoading.TabIndex = 13;
             prgLoading.Visible = false;
-            // 
-            // lblFooterHint
-            // 
             lblFooterHint.BackColor = Color.Transparent;
             lblFooterHint.Font = new Font("Segoe UI", 8.25F);
             lblFooterHint.ForeColor = Color.FromArgb(148, 163, 184);
@@ -407,15 +330,9 @@ namespace DVLD.WinForms.Features.Auth
             lblFooterHint.Text = "Enter to sign in  ·  Esc to close  ·  v2.0";
             lblFooterHint.TextAlign = ContentAlignment.MiddleCenter;
             lblFooterHint.UseMnemonic = false;
-            // 
-            // headerDrag
-            // 
             headerDrag.DockIndicatorTransparencyValue = 0.6D;
             headerDrag.TargetControl = pnlTopAccent;
             headerDrag.TransparentWhileDrag = false;
-            // 
-            // LoginForm
-            // 
             AcceptButton = btnLogin;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;

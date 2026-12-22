@@ -64,27 +64,15 @@ namespace DVLD.WinForms.Features.Administration.Users
             personSummaryBox.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // formElipse
-            // 
             formElipse.BorderRadius = 14;
             formElipse.TargetControl = this;
 
-            // 
-            // formShadow
-            // 
             formShadow.TargetForm = this;
 
-            // 
-            // formDrag
-            // 
             formDrag.DockIndicatorTransparencyValue = 0.6D;
             formDrag.TargetControl = pageHeader;
             formDrag.UseTransparentDrag = true;
 
-            // 
-            // topAccentBar
-            // 
             topAccentBar.BackColor = Color.FromArgb(13, 148, 136);
             topAccentBar.Dock = DockStyle.Top;
             topAccentBar.Location = new Point(0, 0);
@@ -92,9 +80,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             topAccentBar.Size = new Size(680, 4);
             topAccentBar.TabIndex = 4;
 
-            // 
-            // pageHeader
-            // 
             pageHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● New User";
@@ -109,9 +94,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Create Employee User";
 
-            // 
-            // statusBanner
-            // 
             statusBanner.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search by Person ID or National No, then configure login credentials and role.";
@@ -123,9 +105,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             statusBanner.Title = "Account Configuration";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
 
-            // 
-            // formCard
-            // 
             formCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             formCard.BackColor = Color.Transparent;
             formCard.BorderColor = Color.FromArgb(220, 230, 238);
@@ -155,9 +134,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             formCard.Size = new Size(648, 342);
             formCard.TabIndex = 2;
 
-            // 
-            // lblPersonLookup
-            // 
             lblPersonLookup.AutoSize = true;
             lblPersonLookup.BackColor = Color.Transparent;
             lblPersonLookup.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -169,9 +145,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblPersonLookup.Text = "LINK CITIZEN (PERSON ID OR NATIONAL NO) *";
             lblPersonLookup.UseMnemonic = false;
 
-            // 
-            // txtPersonLookup
-            // 
             txtPersonLookup.BorderColor = Color.FromArgb(218, 226, 236);
             txtPersonLookup.BorderRadius = 8;
             txtPersonLookup.Cursor = Cursors.IBeam;
@@ -194,9 +167,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             txtPersonLookup.Size = new Size(210, 36);
             txtPersonLookup.TabIndex = 1;
 
-            // 
-            // btnFindPerson
-            // 
             btnFindPerson.BorderColor = Color.FromArgb(153, 246, 228);
             btnFindPerson.BorderRadius = 8;
             btnFindPerson.BorderThickness = 1;
@@ -212,9 +182,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             btnFindPerson.TabIndex = 2;
             btnFindPerson.Text = "Find Citizen";
 
-            // 
-            // personSummaryBox
-            // 
             personSummaryBox.BackColor = Color.Transparent;
             personSummaryBox.BorderColor = Color.FromArgb(226, 232, 240);
             personSummaryBox.BorderRadius = 8;
@@ -229,9 +196,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             personSummaryBox.Size = new Size(266, 50);
             personSummaryBox.TabIndex = 3;
 
-            // 
-            // lblPersonName
-            // 
             lblPersonName.AutoEllipsis = true;
             lblPersonName.BackColor = Color.Transparent;
             lblPersonName.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
@@ -243,9 +207,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblPersonName.Text = "No citizen linked yet";
             lblPersonName.UseMnemonic = false;
 
-            // 
-            // lblPersonMeta
-            // 
             lblPersonMeta.AutoEllipsis = true;
             lblPersonMeta.BackColor = Color.Transparent;
             lblPersonMeta.Font = new Font("Segoe UI", 8F);
@@ -257,9 +218,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblPersonMeta.Text = "Enter Person ID or National No and click Find Citizen";
             lblPersonMeta.UseMnemonic = false;
 
-            // 
-            // lblUsername
-            // 
             lblUsername.AutoSize = true;
             lblUsername.BackColor = Color.Transparent;
             lblUsername.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -271,9 +229,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblUsername.Text = "USERNAME *";
             lblUsername.UseMnemonic = false;
 
-            // 
-            // txtUsername
-            // 
             txtUsername.BorderColor = Color.FromArgb(218, 226, 236);
             txtUsername.BorderRadius = 8;
             txtUsername.Cursor = Cursors.IBeam;
@@ -296,9 +251,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             txtUsername.Size = new Size(220, 36);
             txtUsername.TabIndex = 5;
 
-            // 
-            // lblRole
-            // 
             lblRole.AutoSize = true;
             lblRole.BackColor = Color.Transparent;
             lblRole.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -310,9 +262,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblRole.Text = "SYSTEM ROLE *";
             lblRole.UseMnemonic = false;
 
-            // 
-            // cmbRole
-            // 
             cmbRole.BackColor = Color.Transparent;
             cmbRole.BorderColor = Color.FromArgb(218, 226, 236);
             cmbRole.BorderRadius = 8;
@@ -330,9 +279,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             cmbRole.Size = new Size(156, 36);
             cmbRole.TabIndex = 7;
 
-            // 
-            // lblAccountStatus
-            // 
             lblAccountStatus.AutoSize = true;
             lblAccountStatus.BackColor = Color.Transparent;
             lblAccountStatus.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -344,9 +290,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblAccountStatus.Text = "ACCOUNT STATUS";
             lblAccountStatus.UseMnemonic = false;
 
-            // 
-            // chkIsActive
-            // 
             chkIsActive.AutoSize = true;
             chkIsActive.BackColor = Color.Transparent;
             chkIsActive.Checked = true;
@@ -360,9 +303,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             chkIsActive.Text = "Active — Allow Sign-In";
             chkIsActive.UseVisualStyleBackColor = true;
 
-            // 
-            // lblCurrentPassword
-            // 
             lblCurrentPassword.AutoSize = true;
             lblCurrentPassword.BackColor = Color.Transparent;
             lblCurrentPassword.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -374,9 +314,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblCurrentPassword.Text = "CURRENT PASSWORD *";
             lblCurrentPassword.UseMnemonic = false;
 
-            // 
-            // txtCurrentPassword
-            // 
             txtCurrentPassword.BorderColor = Color.FromArgb(218, 226, 236);
             txtCurrentPassword.BorderRadius = 8;
             txtCurrentPassword.Cursor = Cursors.IBeam;
@@ -400,9 +337,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             txtCurrentPassword.Size = new Size(608, 36);
             txtCurrentPassword.TabIndex = 11;
 
-            // 
-            // lblPassword
-            // 
             lblPassword.AutoSize = true;
             lblPassword.BackColor = Color.Transparent;
             lblPassword.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -414,9 +348,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblPassword.Text = "NEW PASSWORD *";
             lblPassword.UseMnemonic = false;
 
-            // 
-            // txtPassword
-            // 
             txtPassword.BorderColor = Color.FromArgb(218, 226, 236);
             txtPassword.BorderRadius = 8;
             txtPassword.Cursor = Cursors.IBeam;
@@ -440,9 +371,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             txtPassword.Size = new Size(296, 36);
             txtPassword.TabIndex = 13;
 
-            // 
-            // lblConfirmPassword
-            // 
             lblConfirmPassword.AutoSize = true;
             lblConfirmPassword.BackColor = Color.Transparent;
             lblConfirmPassword.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -454,9 +382,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             lblConfirmPassword.Text = "CONFIRM PASSWORD *";
             lblConfirmPassword.UseMnemonic = false;
 
-            // 
-            // txtConfirmPassword
-            // 
             txtConfirmPassword.BorderColor = Color.FromArgb(218, 226, 236);
             txtConfirmPassword.BorderRadius = 8;
             txtConfirmPassword.Cursor = Cursors.IBeam;
@@ -478,9 +403,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             txtConfirmPassword.Size = new Size(296, 36);
             txtConfirmPassword.TabIndex = 15;
 
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -494,9 +416,6 @@ namespace DVLD.WinForms.Features.Administration.Users
             pageActionFooter.Size = new Size(648, 56);
             pageActionFooter.TabIndex = 3;
 
-            // 
-            // UserEditorForm
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Controls
 {
     partial class TestRoadmapControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Controls
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             Guna.UI2.WinForms.Suite.CustomizableEdges customizableEdges1 = new Guna.UI2.WinForms.Suite.CustomizableEdges();
@@ -45,9 +34,6 @@ namespace DVLD.WinForms.Shared.Controls
             ((System.ComponentModel.ISupportInitialize)pbRoadmapIcon).BeginInit();
             testCardsLayout.SuspendLayout();
             SuspendLayout();
-            // 
-            // roadmapPanel
-            // 
             roadmapPanel.BackColor = Color.Transparent;
             roadmapPanel.BorderColor = Color.FromArgb(220, 230, 238);
             roadmapPanel.BorderRadius = 12;
@@ -65,9 +51,6 @@ namespace DVLD.WinForms.Shared.Controls
             roadmapPanel.ShadowDecoration.CustomizableEdges = customizableEdges2;
             roadmapPanel.Size = new Size(971, 188);
             roadmapPanel.TabIndex = 0;
-            // 
-            // pbRoadmapIcon
-            // 
             pbRoadmapIcon.BackColor = Color.Transparent;
             pbRoadmapIcon.Image = Properties.Resources.icons8_test_48;
             pbRoadmapIcon.Location = new Point(18, 9);
@@ -76,9 +59,6 @@ namespace DVLD.WinForms.Shared.Controls
             pbRoadmapIcon.SizeMode = PictureBoxSizeMode.Zoom;
             pbRoadmapIcon.TabIndex = 0;
             pbRoadmapIcon.TabStop = false;
-            // 
-            // lblRoadmapTitle
-            // 
             lblRoadmapTitle.AutoSize = true;
             lblRoadmapTitle.BackColor = Color.Transparent;
             lblRoadmapTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -89,9 +69,6 @@ namespace DVLD.WinForms.Shared.Controls
             lblRoadmapTitle.TabIndex = 1;
             lblRoadmapTitle.Text = "Licensing Examination Roadmap";
             lblRoadmapTitle.UseMnemonic = false;
-            // 
-            // eligibilityBadge
-            // 
             eligibilityBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             eligibilityBadge.Animated = false;
             eligibilityBadge.BackColor = Color.Transparent;
@@ -113,18 +90,12 @@ namespace DVLD.WinForms.Shared.Controls
             eligibilityBadge.TabIndex = 2;
             eligibilityBadge.TabStop = false;
             eligibilityBadge.Text = "○ 0 of 3 Tests Passed";
-            // 
-            // roadmapDivider
-            // 
             roadmapDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             roadmapDivider.BackColor = Color.FromArgb(226, 232, 240);
             roadmapDivider.Location = new Point(18, 37);
             roadmapDivider.Name = "roadmapDivider";
             roadmapDivider.Size = new Size(935, 1);
             roadmapDivider.TabIndex = 3;
-            // 
-            // testCardsLayout
-            // 
             testCardsLayout.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             testCardsLayout.BackColor = Color.White;
             testCardsLayout.ColumnCount = 3;
@@ -141,9 +112,6 @@ namespace DVLD.WinForms.Shared.Controls
             testCardsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             testCardsLayout.Size = new Size(943, 139);
             testCardsLayout.TabIndex = 4;
-            // 
-            // visionTestCard
-            // 
             visionTestCard.BackColor = Color.Transparent;
             visionTestCard.Dock = DockStyle.Fill;
             visionTestCard.Font = new Font("Segoe UI", 9F);
@@ -153,9 +121,6 @@ namespace DVLD.WinForms.Shared.Controls
             visionTestCard.Name = "visionTestCard";
             visionTestCard.Size = new Size(302, 139);
             visionTestCard.TabIndex = 0;
-            // 
-            // writtenTestCard
-            // 
             writtenTestCard.BackColor = Color.Transparent;
             writtenTestCard.Dock = DockStyle.Fill;
             writtenTestCard.Font = new Font("Segoe UI", 9F);
@@ -165,9 +130,6 @@ namespace DVLD.WinForms.Shared.Controls
             writtenTestCard.Name = "writtenTestCard";
             writtenTestCard.Size = new Size(302, 139);
             writtenTestCard.TabIndex = 1;
-            // 
-            // streetTestCard
-            // 
             streetTestCard.BackColor = Color.Transparent;
             streetTestCard.Dock = DockStyle.Fill;
             streetTestCard.Font = new Font("Segoe UI", 9F);
@@ -177,9 +139,6 @@ namespace DVLD.WinForms.Shared.Controls
             streetTestCard.Name = "streetTestCard";
             streetTestCard.Size = new Size(315, 139);
             streetTestCard.TabIndex = 2;
-            // 
-            // TestRoadmapControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

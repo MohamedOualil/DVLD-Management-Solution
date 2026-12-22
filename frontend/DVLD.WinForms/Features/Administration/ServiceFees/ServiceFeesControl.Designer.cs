@@ -75,9 +75,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             editorCard.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pageLayout
-            // 
             pageLayout.ColumnCount = 1;
             pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             pageLayout.Controls.Add(pageHeader, 0, 0);
@@ -100,9 +97,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             pageLayout.Size = new Size(1003, 637);
             pageLayout.TabIndex = 0;
 
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Fee Schedule";
             pageHeader.BadgeTone = Shared.Controls.HeaderBadgeTone.Info;
@@ -118,9 +112,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Service Fees & Exam Types";
 
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Select any application service or exam type on the left to inspect or adjust its fee.";
             statusBanner.Dock = DockStyle.Fill;
@@ -133,9 +124,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             statusBanner.Title = "Fee Schedule Ready";
             statusBanner.Tone = Shared.Controls.HeaderBadgeTone.Info;
 
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
@@ -150,9 +138,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             contentLayout.Size = new Size(971, 391);
             contentLayout.TabIndex = 2;
 
-            // 
-            // catalogCard
-            // 
             catalogCard.BackColor = Color.Transparent;
             catalogCard.BorderColor = Color.FromArgb(220, 230, 238);
             catalogCard.BorderRadius = 12;
@@ -170,9 +155,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             catalogCard.Size = new Size(563, 391);
             catalogCard.TabIndex = 0;
 
-            // 
-            // catalogToolbar
-            // 
             catalogToolbar.BackColor = Color.FromArgb(248, 250, 252);
             catalogToolbar.Controls.Add(cmbCategoryFilter);
             catalogToolbar.Controls.Add(txtSearchFee);
@@ -183,9 +165,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             catalogToolbar.Size = new Size(561, 56);
             catalogToolbar.TabIndex = 0;
 
-            // 
-            // txtSearchFee
-            // 
             txtSearchFee.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtSearchFee.BorderColor = Color.FromArgb(218, 226, 236);
             txtSearchFee.BorderRadius = 8;
@@ -206,9 +185,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtSearchFee.Size = new Size(340, 36);
             txtSearchFee.TabIndex = 0;
 
-            // 
-            // cmbCategoryFilter
-            // 
             cmbCategoryFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             cmbCategoryFilter.BackColor = Color.Transparent;
             cmbCategoryFilter.BorderColor = Color.FromArgb(218, 226, 236);
@@ -228,9 +204,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             cmbCategoryFilter.Size = new Size(187, 36);
             cmbCategoryFilter.TabIndex = 1;
 
-            // 
-            // gridHost
-            // 
             gridHost.BackColor = Color.White;
             gridHost.Controls.Add(feesGrid);
             gridHost.Dock = DockStyle.Fill;
@@ -239,9 +212,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             gridHost.Size = new Size(561, 333);
             gridHost.TabIndex = 1;
 
-            // 
-            // feesGrid
-            // 
             feesGrid.AllowUserToAddRows = false;
             feesGrid.AllowUserToDeleteRows = false;
             feesGrid.AllowUserToResizeRows = false;
@@ -341,9 +311,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             colFee.Name = "Fee";
             colFee.ReadOnly = true;
 
-            // 
-            // editorCard
-            // 
             editorCard.BackColor = Color.Transparent;
             editorCard.BorderColor = Color.FromArgb(220, 230, 238);
             editorCard.BorderRadius = 12;
@@ -370,9 +337,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             editorCard.Size = new Size(394, 391);
             editorCard.TabIndex = 1;
 
-            // 
-            // lblEditorTag
-            // 
             lblEditorTag.AutoSize = true;
             lblEditorTag.BackColor = Color.Transparent;
             lblEditorTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -384,9 +348,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblEditorTag.Text = "FEE EDITOR";
             lblEditorTag.UseMnemonic = false;
 
-            // 
-            // lblEditorTitle
-            // 
             lblEditorTitle.AutoSize = true;
             lblEditorTitle.BackColor = Color.Transparent;
             lblEditorTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -398,9 +359,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblEditorTitle.Text = "Edit Selected Fee";
             lblEditorTitle.UseMnemonic = false;
 
-            // 
-            // btnCodePill
-            // 
             btnCodePill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnCodePill.Animated = false;
             btnCodePill.BackColor = Color.Transparent;
@@ -419,9 +377,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             btnCodePill.TabStop = false;
             btnCodePill.Text = "NO SELECTION";
 
-            // 
-            // editorDivider
-            // 
             editorDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             editorDivider.BackColor = Color.FromArgb(226, 232, 240);
             editorDivider.Location = new Point(18, 56);
@@ -429,9 +384,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             editorDivider.Size = new Size(358, 1);
             editorDivider.TabIndex = 3;
 
-            // 
-            // lblCategoryCaption
-            // 
             lblCategoryCaption.AutoSize = true;
             lblCategoryCaption.BackColor = Color.Transparent;
             lblCategoryCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -443,9 +395,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblCategoryCaption.Text = "CATEGORY";
             lblCategoryCaption.UseMnemonic = false;
 
-            // 
-            // lblCategoryValue
-            // 
             lblCategoryValue.AutoSize = true;
             lblCategoryValue.BackColor = Color.Transparent;
             lblCategoryValue.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -457,9 +406,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblCategoryValue.Text = "—";
             lblCategoryValue.UseMnemonic = false;
 
-            // 
-            // lblTitleCaption
-            // 
             lblTitleCaption.AutoSize = true;
             lblTitleCaption.BackColor = Color.Transparent;
             lblTitleCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -471,9 +417,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblTitleCaption.Text = "DISPLAY TITLE *";
             lblTitleCaption.UseMnemonic = false;
 
-            // 
-            // txtFeeTitle
-            // 
             txtFeeTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtFeeTitle.BorderColor = Color.FromArgb(218, 226, 236);
             txtFeeTitle.BorderRadius = 8;
@@ -499,9 +442,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeTitle.Size = new Size(358, 36);
             txtFeeTitle.TabIndex = 7;
 
-            // 
-            // lblFeeCaption
-            // 
             lblFeeCaption.AutoSize = true;
             lblFeeCaption.BackColor = Color.Transparent;
             lblFeeCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -513,9 +453,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblFeeCaption.Text = "STANDARD FEE ($) *";
             lblFeeCaption.UseMnemonic = false;
 
-            // 
-            // txtFeeAmount
-            // 
             txtFeeAmount.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             txtFeeAmount.BorderColor = Color.FromArgb(218, 226, 236);
             txtFeeAmount.BorderRadius = 8;
@@ -541,9 +478,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeAmount.Size = new Size(358, 36);
             txtFeeAmount.TabIndex = 9;
 
-            // 
-            // lblDescriptionCaption
-            // 
             lblDescriptionCaption.AutoSize = true;
             lblDescriptionCaption.BackColor = Color.Transparent;
             lblDescriptionCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -555,9 +489,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             lblDescriptionCaption.Text = "DESCRIPTION";
             lblDescriptionCaption.UseMnemonic = false;
 
-            // 
-            // txtFeeDescription
-            // 
             txtFeeDescription.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             txtFeeDescription.BorderColor = Color.FromArgb(218, 226, 236);
             txtFeeDescription.BorderRadius = 8;
@@ -582,9 +513,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             txtFeeDescription.Size = new Size(358, 92);
             txtFeeDescription.TabIndex = 11;
 
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -599,9 +527,6 @@ namespace DVLD.WinForms.Features.Administration.ServiceFees
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
 
-            // 
-            // ServiceFeesControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

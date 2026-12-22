@@ -89,9 +89,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             footerPanel.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // headerPanel
-            // 
             headerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             headerPanel.BackColor = Color.Transparent;
             headerPanel.BorderColor = Color.FromArgb(220, 230, 238);
@@ -105,9 +102,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             headerPanel.Name = "headerPanel";
             headerPanel.Size = new Size(971, 80);
             headerPanel.TabIndex = 0;
-            // 
-            // pageTitle
-            // 
             pageTitle.BackColor = Color.Transparent;
             pageTitle.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold);
             pageTitle.ForeColor = Color.FromArgb(15, 23, 42);
@@ -117,9 +111,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             pageTitle.TabIndex = 0;
             pageTitle.Text = "New local driving licence";
             pageTitle.UseMnemonic = false;
-            // 
-            // pageSubtitle
-            // 
             pageSubtitle.BackColor = Color.Transparent;
             pageSubtitle.Font = new Font("Segoe UI", 9F);
             pageSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
@@ -129,9 +120,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             pageSubtitle.TabIndex = 1;
             pageSubtitle.Text = "Select an applicant and choose a licence class.";
             pageSubtitle.UseMnemonic = false;
-            // 
-            // stepsPanel
-            // 
             stepsPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             stepsPanel.BackColor = Color.Transparent;
             stepsPanel.Controls.Add(guna2Button3);
@@ -145,9 +133,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             stepsPanel.Name = "stepsPanel";
             stepsPanel.Size = new Size(485, 76);
             stepsPanel.TabIndex = 2;
-            // 
-            // StepProgressBar
-            // 
             StepProgressBar.CustomizableEdges = customizableEdges7;
             StepProgressBar.FillColor = Color.FromArgb(226, 232, 240);
             StepProgressBar.Location = new Point(60, 22);
@@ -159,9 +144,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             StepProgressBar.TabIndex = 0;
             StepProgressBar.TabStop = false;
             StepProgressBar.TextRenderingHint = System.Drawing.Text.TextRenderingHint.SystemDefault;
-            // 
-            // guna2Button1
-            // 
             guna2Button1.BorderRadius = 15;
             guna2Button1.CustomizableEdges = customizableEdges5;
             guna2Button1.FillColor = Color.FromArgb(13, 148, 136);
@@ -174,9 +156,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             guna2Button1.TabIndex = 1;
             guna2Button1.TabStop = false;
             guna2Button1.Text = "1";
-            // 
-            // personStepLabel
-            // 
             personStepLabel.BackColor = Color.Transparent;
             personStepLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             personStepLabel.ForeColor = Color.FromArgb(13, 148, 136);
@@ -187,9 +166,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             personStepLabel.Text = "Select person";
             personStepLabel.TextAlign = ContentAlignment.MiddleCenter;
             personStepLabel.UseMnemonic = false;
-            // 
-            // guna2Button2
-            // 
             guna2Button2.BorderRadius = 15;
             guna2Button2.CustomizableEdges = customizableEdges3;
             guna2Button2.FillColor = Color.FromArgb(226, 232, 240);
@@ -202,9 +178,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             guna2Button2.TabIndex = 3;
             guna2Button2.TabStop = false;
             guna2Button2.Text = "2";
-            // 
-            // classStepLabel
-            // 
             classStepLabel.BackColor = Color.Transparent;
             classStepLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             classStepLabel.ForeColor = Color.FromArgb(100, 116, 139);
@@ -215,9 +188,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             classStepLabel.Text = "Licence class";
             classStepLabel.TextAlign = ContentAlignment.MiddleCenter;
             classStepLabel.UseMnemonic = false;
-            // 
-            // guna2Button3
-            // 
             guna2Button3.BorderRadius = 15;
             guna2Button3.CustomizableEdges = customizableEdges1;
             guna2Button3.FillColor = Color.FromArgb(226, 232, 240);
@@ -230,9 +200,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             guna2Button3.TabIndex = 5;
             guna2Button3.TabStop = false;
             guna2Button3.Text = "3";
-            // 
-            // createdStepLabel
-            // 
             createdStepLabel.BackColor = Color.Transparent;
             createdStepLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             createdStepLabel.ForeColor = Color.FromArgb(100, 116, 139);
@@ -243,9 +210,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             createdStepLabel.Text = "Created";
             createdStepLabel.TextAlign = ContentAlignment.MiddleCenter;
             createdStepLabel.UseMnemonic = false;
-            // 
-            // ApplicationPanel
-            // 
             ApplicationPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             ApplicationPanel.CustomizableEdges = customizableEdges9;
             ApplicationPanel.FillColor = Color.Transparent;
@@ -254,9 +218,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             ApplicationPanel.ShadowDecoration.CustomizableEdges = customizableEdges10;
             ApplicationPanel.Size = new Size(971, 449);
             ApplicationPanel.TabIndex = 0;
-            // 
-            // successPanel
-            // 
             successPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             successPanel.AutoScroll = true;
             successPanel.BackColor = Color.Transparent;
@@ -266,9 +227,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             successPanel.Size = new Size(971, 449);
             successPanel.TabIndex = 1;
             successPanel.Visible = false;
-            // 
-            // successCard
-            // 
             successCard.BackColor = Color.Transparent;
             successCard.BorderColor = Color.FromArgb(220, 230, 238);
             successCard.BorderRadius = 14;
@@ -283,17 +241,11 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             successCard.Name = "successCard";
             successCard.Size = new Size(660, 392);
             successCard.TabIndex = 0;
-            // 
-            // successIconBadge
-            // 
             successIconBadge.BackColor = Color.Transparent;
             successIconBadge.Location = new Point(302, 24);
             successIconBadge.Name = "successIconBadge";
             successIconBadge.Size = new Size(56, 56);
             successIconBadge.TabIndex = 0;
-            // 
-            // successHeading
-            // 
             successHeading.BackColor = Color.Transparent;
             successHeading.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             successHeading.ForeColor = Color.FromArgb(15, 23, 42);
@@ -304,9 +256,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             successHeading.Text = "Application Created Successfully";
             successHeading.TextAlign = ContentAlignment.MiddleCenter;
             successHeading.UseMnemonic = false;
-            // 
-            // successDescription
-            // 
             successDescription.BackColor = Color.Transparent;
             successDescription.Font = new Font("Segoe UI", 9.5F);
             successDescription.ForeColor = Color.FromArgb(100, 116, 139);
@@ -317,9 +266,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             successDescription.Text = "Local driving licence application has been saved and queued for Vision Test.";
             successDescription.TextAlign = ContentAlignment.MiddleCenter;
             successDescription.UseMnemonic = false;
-            // 
-            // receiptSummaryBox
-            // 
             receiptSummaryBox.BackColor = Color.Transparent;
             receiptSummaryBox.BorderColor = Color.FromArgb(226, 232, 240);
             receiptSummaryBox.BorderRadius = 10;
@@ -331,9 +277,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             receiptSummaryBox.Padding = new Padding(16, 12, 16, 12);
             receiptSummaryBox.Size = new Size(604, 156);
             receiptSummaryBox.TabIndex = 3;
-            // 
-            // receiptSummaryGrid
-            // 
             receiptSummaryGrid.BackColor = Color.Transparent;
             receiptSummaryGrid.ColumnCount = 2;
             receiptSummaryGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
@@ -362,9 +305,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             ConfigureReceiptCell(cellClass, lblReceiptClassCaption, "LICENCE CLASS", lblReceiptClass, Color.FromArgb(15, 23, 42), FontStyle.Bold);
             ConfigureReceiptCell(cellMeta, lblReceiptMetaCaption, "FEE & FILED BY", lblReceiptMeta, Color.FromArgb(51, 65, 85), FontStyle.Bold);
 
-            // 
-            // nextStepBanner
-            // 
             nextStepBanner.BackColor = Color.Transparent;
             nextStepBanner.BorderColor = Color.FromArgb(153, 246, 228);
             nextStepBanner.BorderRadius = 8;
@@ -375,9 +315,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             nextStepBanner.Name = "nextStepBanner";
             nextStepBanner.Size = new Size(604, 44);
             nextStepBanner.TabIndex = 4;
-            // 
-            // lblNextStep
-            // 
             lblNextStep.BackColor = Color.Transparent;
             lblNextStep.Dock = DockStyle.Fill;
             lblNextStep.Font = new Font("Segoe UI", 8.5F);
@@ -390,9 +327,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             lblNextStep.Text = "Next step: Open Test Appointments from the Applications list to schedule the applicant's Vision Test.";
             lblNextStep.TextAlign = ContentAlignment.MiddleLeft;
             lblNextStep.UseMnemonic = false;
-            // 
-            // footerPanel
-            // 
             footerPanel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             footerPanel.BackColor = Color.Transparent;
             footerPanel.BorderColor = Color.FromArgb(220, 230, 238);
@@ -408,9 +342,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             footerPanel.ShadowDecoration.CustomizableEdges = customizableEdges16;
             footerPanel.Size = new Size(971, 56);
             footerPanel.TabIndex = 2;
-            // 
-            // BackButton
-            // 
             BackButton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             BackButton.BorderColor = Color.FromArgb(220, 230, 238);
             BackButton.BorderRadius = 8;
@@ -433,9 +364,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             BackButton.Text = "Cancel";
             BackButton.TextFormatNoPrefix = true;
             BackButton.Click += BackButton_Click;
-            // 
-            // lblMessage
-            // 
             lblMessage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblMessage.AutoEllipsis = true;
             lblMessage.BackColor = Color.Transparent;
@@ -448,9 +376,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             lblMessage.TextAlign = ContentAlignment.MiddleLeft;
             lblMessage.UseMnemonic = false;
             lblMessage.Visible = false;
-            // 
-            // NextStepButton
-            // 
             NextStepButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             NextStepButton.BorderColor = Color.FromArgb(13, 148, 136);
             NextStepButton.BorderRadius = 8;
@@ -474,9 +399,6 @@ namespace DVLD.WinForms.Features.Applications.AddLocalDrivingLicenseApplication
             NextStepButton.Text = "Next Step";
             NextStepButton.TextFormatNoPrefix = true;
             NextStepButton.Click += NextStepButton_Click;
-            // 
-            // NewLocalDrivingLicenseControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

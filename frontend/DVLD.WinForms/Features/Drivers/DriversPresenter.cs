@@ -57,7 +57,6 @@ namespace DVLD.WinForms.Features.Drivers
             }
             catch
             {
-                // Handled inside LoadPageAsync
             }
         }
 

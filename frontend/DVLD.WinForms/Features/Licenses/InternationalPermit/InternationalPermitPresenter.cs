@@ -10,8 +10,6 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
 {
     public class InternationalPermitPresenter : LicenseLookupPresenterBase<IInternationalPermitView>
     {
-        private const decimal DefaultInternationalPermitFee = 50.00m;
-
         public InternationalPermitPresenter(
             IInternationalPermitView view,
             ILicensesService licensesService,
@@ -21,28 +19,22 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
             : base(view, licensesService, feedback, session, navigationService)
         {
             View.ResetView();
-            View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
+            View.DisplayPermitSummary(null, null, null, null, null, _session.Username);
         }
 
-        protected override void OnLicenseLookupError(string title, string message)
+        protected override void ShowBlockingError(string title, string message)
         {
-            View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
             View.SetEligibility(false, title, message, HeaderBadgeTone.Danger);
         }
 
         protected override bool OnLicenseLoaded(GetLicenseDetailResponse license)
         {
-            decimal permitFee = license.InternationalPermitApplicationFee > 0
-                ? license.InternationalPermitApplicationFee
-                : DefaultInternationalPermitFee;
-
+            var today = DateTime.Today;
+            var oneYear = today.AddYears(1);
             View.DisplayPermitSummary(
-                license.LicenseId,
-                license.DriverId,
-                DateTime.Today,
-                DateTime.Today.AddYears(1),
-                permitFee,
-                _session.Username);
+                license.LicenseId, license.DriverId, today,
+                license.ExpirationDate.Date < oneYear ? license.ExpirationDate.Date : oneYear,
+                license.InternationalPermitApplicationFee, _session.Username);
 
             bool isOrdinaryClass = license.LicenseClassId == (int)LicenseClassEnum.OrdinaryDrivingLicense;
 
@@ -83,47 +75,43 @@ namespace DVLD.WinForms.Features.Licenses.InternationalPermit
 
         protected override async Task OnSaveRequestedAsync(GetLicenseDetailResponse license)
         {
-            ApiResponse<int> response = await RunSaveAsync(() =>
+            var response = await RunSaveAsync(() =>
                 LicensesService.IssueInternationalLicenseAsync(license.LicenseId));
-            if (IsDisposed)
+            if (IsDisposed || response is null)
                 return;
 
-            if (response.IsNetworkError)
-            {
-                View.SetEligibility(true, "Connection Error", "Unable to reach the international licence endpoint.", HeaderBadgeTone.Danger);
-                return;
-            }
-
-            if (!response.IsSuccess || response.Data <= 0)
+            if (!response.IsSuccess)
             {
                 View.SetEligibility(true, "Issuance Failed", response.GetErrorMessage("Unable to issue International Permit."), HeaderBadgeTone.Danger);
                 return;
             }
 
-            decimal permitFee = license.InternationalPermitApplicationFee > 0
-                ? license.InternationalPermitApplicationFee
-                : DefaultInternationalPermitFee;
+            var ct = ResetLoadToken();
+            View.SetEligibility(false, "Permit Issued",
+                $"Permit #{response.Data} issued. Loading saved dates…", HeaderBadgeTone.Success);
+            View.ShowSuccess($"International Driving Permit #{response.Data} issued successfully!");
 
+            var details = await LicensesService.GetInternationalLicenseAsync(response.Data, ct);
+            if (IsDisposed || ct.IsCancellationRequested)
+                return;
+
+            var permit = details.IsSuccess && details.Data?.InternationalLicenseId == response.Data
+                ? details.Data : null;
             View.DisplayPermitSummary(
-                license.LicenseId,
-                license.DriverId,
-                DateTime.Today,
-                DateTime.Today.AddYears(1),
-                permitFee,
-                _session.Username,
-                response.Data);
+                license.LicenseId, license.DriverId, permit?.IssueDate, permit?.ExpirationDate,
+                license.InternationalPermitApplicationFee, _session.Username, response.Data);
 
             View.SetEligibility(
                 false,
                 "International Permit Issued",
-                $"International Driving Permit #{response.Data} issued successfully for Driver #{license.DriverId}.",
+                $"International Driving Permit #{response.Data} issued successfully for Driver #{license.DriverId}." +
+                (permit is null ? " Check license history for the issued dates." : string.Empty),
                 HeaderBadgeTone.Success);
-            View.ShowSuccess($"International Driving Permit #{response.Data} issued successfully!");
         }
 
         protected override void OnAfterReset()
         {
-            View.DisplayPermitSummary(null, null, DateTime.Today, DateTime.Today.AddYears(1), null, _session.Username);
+            View.DisplayPermitSummary(null, null, null, null, null, _session.Username);
         }
     }
 }

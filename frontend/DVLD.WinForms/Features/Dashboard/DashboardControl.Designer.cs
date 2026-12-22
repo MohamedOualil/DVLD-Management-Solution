@@ -164,9 +164,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlDeptRow3.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // pnlWelcomeBanner
-            // 
             pnlWelcomeBanner.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlWelcomeBanner.BackColor = Color.Transparent;
             pnlWelcomeBanner.BorderRadius = 14;
@@ -183,9 +180,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlWelcomeBanner.Size = new Size(936, 92);
             pnlWelcomeBanner.TabIndex = 0;
 
-            // 
-            // lblWelcomeBadge
-            // 
             lblWelcomeBadge.AutoSize = true;
             lblWelcomeBadge.BackColor = Color.Transparent;
             lblWelcomeBadge.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -197,9 +191,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblWelcomeBadge.Text = "●  DVLD OPERATIONS OVERVIEW";
             lblWelcomeBadge.UseMnemonic = false;
 
-            // 
-            // lblWelcomeTitle
-            // 
             lblWelcomeTitle.AutoSize = true;
             lblWelcomeTitle.BackColor = Color.Transparent;
             lblWelcomeTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
@@ -211,9 +202,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblWelcomeTitle.Text = "Welcome back, Administrator";
             lblWelcomeTitle.UseMnemonic = false;
 
-            // 
-            // lblWelcomeSubtitle
-            // 
             lblWelcomeSubtitle.AutoSize = true;
             lblWelcomeSubtitle.BackColor = Color.Transparent;
             lblWelcomeSubtitle.Font = new Font("Segoe UI", 8.75F);
@@ -225,9 +213,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblWelcomeSubtitle.Text = "Live overview of driving license applications, examination stages, and daily operations.";
             lblWelcomeSubtitle.UseMnemonic = false;
 
-            // 
-            // lblRoleBadge
-            // 
             lblRoleBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblRoleBadge.BorderColor = Color.FromArgb(36, 52, 77);
             lblRoleBadge.BorderRadius = 8;
@@ -247,9 +232,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblRoleBadge.TabIndex = 3;
             lblRoleBadge.Text = "Administrator";
 
-            // 
-            // lblDateBadge
-            // 
             lblDateBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDateBadge.BorderColor = Color.FromArgb(36, 52, 77);
             lblDateBadge.BorderRadius = 8;
@@ -269,9 +251,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblDateBadge.TabIndex = 4;
             lblDateBadge.Text = "Today";
 
-            // 
-            // tlpKpiRow
-            // 
             tlpKpiRow.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             tlpKpiRow.BackColor = Color.Transparent;
             tlpKpiRow.ColumnCount = 4;
@@ -290,9 +269,6 @@ namespace DVLD.WinForms.Features.Dashboard
             tlpKpiRow.Size = new Size(944, 118);
             tlpKpiRow.TabIndex = 1;
 
-            // 
-            // cardKpiTotal
-            // 
             cardKpiTotal.BackColor = Color.Transparent;
             cardKpiTotal.BorderColor = Color.FromArgb(220, 230, 238);
             cardKpiTotal.BorderRadius = 14;
@@ -311,9 +287,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardKpiTotal.Size = new Size(228, 110);
             cardKpiTotal.TabIndex = 0;
 
-            // 
-            // pnlKpiIcon1
-            // 
             pnlKpiIcon1.BackColor = Color.Transparent;
             pnlKpiIcon1.BorderRadius = 10;
             pnlKpiIcon1.Controls.Add(pbKpiIcon1);
@@ -325,9 +298,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlKpiIcon1.Size = new Size(36, 36);
             pnlKpiIcon1.TabIndex = 0;
 
-            // 
-            // pbKpiIcon1
-            // 
             pbKpiIcon1.BackColor = Color.Transparent;
             pbKpiIcon1.Image = Properties.Resources.icons8_applications_32;
             pbKpiIcon1.Location = new Point(8, 8);
@@ -337,9 +307,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbKpiIcon1.TabIndex = 0;
             pbKpiIcon1.TabStop = false;
 
-            // 
-            // lblKpiTag1
-            // 
             lblKpiTag1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblKpiTag1.BackColor = Color.Transparent;
             lblKpiTag1.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
@@ -352,9 +319,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTag1.TextAlign = ContentAlignment.MiddleRight;
             lblKpiTag1.UseMnemonic = false;
 
-            // 
-            // lblKpiValTotal
-            // 
             lblKpiValTotal.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiValTotal.BackColor = Color.Transparent;
             lblKpiValTotal.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
@@ -367,9 +331,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiValTotal.TextAlign = ContentAlignment.MiddleLeft;
             lblKpiValTotal.UseMnemonic = false;
 
-            // 
-            // lblKpiTitleTotal
-            // 
             lblKpiTitleTotal.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiTitleTotal.BackColor = Color.Transparent;
             lblKpiTitleTotal.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -381,9 +342,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTitleTotal.Text = "Total Applications";
             lblKpiTitleTotal.UseMnemonic = false;
 
-            // 
-            // cardKpiPending
-            // 
             cardKpiPending.BackColor = Color.Transparent;
             cardKpiPending.BorderColor = Color.FromArgb(220, 230, 238);
             cardKpiPending.BorderRadius = 14;
@@ -402,9 +360,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardKpiPending.Size = new Size(228, 110);
             cardKpiPending.TabIndex = 1;
 
-            // 
-            // pnlKpiIcon2
-            // 
             pnlKpiIcon2.BackColor = Color.Transparent;
             pnlKpiIcon2.BorderRadius = 10;
             pnlKpiIcon2.Controls.Add(pbKpiIcon2);
@@ -416,9 +371,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlKpiIcon2.Size = new Size(36, 36);
             pnlKpiIcon2.TabIndex = 0;
 
-            // 
-            // pbKpiIcon2
-            // 
             pbKpiIcon2.BackColor = Color.Transparent;
             pbKpiIcon2.Image = Properties.Resources.icons8_test_48;
             pbKpiIcon2.Location = new Point(8, 8);
@@ -428,9 +380,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbKpiIcon2.TabIndex = 0;
             pbKpiIcon2.TabStop = false;
 
-            // 
-            // lblKpiTag2
-            // 
             lblKpiTag2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblKpiTag2.BackColor = Color.Transparent;
             lblKpiTag2.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
@@ -443,9 +392,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTag2.TextAlign = ContentAlignment.MiddleRight;
             lblKpiTag2.UseMnemonic = false;
 
-            // 
-            // lblKpiValPending
-            // 
             lblKpiValPending.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiValPending.BackColor = Color.Transparent;
             lblKpiValPending.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
@@ -458,9 +404,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiValPending.TextAlign = ContentAlignment.MiddleLeft;
             lblKpiValPending.UseMnemonic = false;
 
-            // 
-            // lblKpiTitlePending
-            // 
             lblKpiTitlePending.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiTitlePending.BackColor = Color.Transparent;
             lblKpiTitlePending.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -471,9 +414,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTitlePending.TabIndex = 3;
             lblKpiTitlePending.Text = "New & In-Progress";
             lblKpiTitlePending.UseMnemonic = false;
-            // 
-            // cardKpiCompleted
-            // 
             cardKpiCompleted.BackColor = Color.Transparent;
             cardKpiCompleted.BorderColor = Color.FromArgb(220, 230, 238);
             cardKpiCompleted.BorderRadius = 14;
@@ -492,9 +432,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardKpiCompleted.Size = new Size(228, 110);
             cardKpiCompleted.TabIndex = 2;
 
-            // 
-            // pnlKpiIcon3
-            // 
             pnlKpiIcon3.BackColor = Color.Transparent;
             pnlKpiIcon3.BorderRadius = 10;
             pnlKpiIcon3.Controls.Add(pbKpiIcon3);
@@ -506,9 +443,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlKpiIcon3.Size = new Size(36, 36);
             pnlKpiIcon3.TabIndex = 0;
 
-            // 
-            // pbKpiIcon3
-            // 
             pbKpiIcon3.BackColor = Color.Transparent;
             pbKpiIcon3.Image = Properties.Resources.icons8_id_card_48;
             pbKpiIcon3.Location = new Point(8, 8);
@@ -518,9 +452,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbKpiIcon3.TabIndex = 0;
             pbKpiIcon3.TabStop = false;
 
-            // 
-            // lblKpiTag3
-            // 
             lblKpiTag3.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblKpiTag3.BackColor = Color.Transparent;
             lblKpiTag3.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
@@ -533,9 +464,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTag3.TextAlign = ContentAlignment.MiddleRight;
             lblKpiTag3.UseMnemonic = false;
 
-            // 
-            // lblKpiValCompleted
-            // 
             lblKpiValCompleted.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiValCompleted.BackColor = Color.Transparent;
             lblKpiValCompleted.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
@@ -548,9 +476,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiValCompleted.TextAlign = ContentAlignment.MiddleLeft;
             lblKpiValCompleted.UseMnemonic = false;
 
-            // 
-            // lblKpiTitleCompleted
-            // 
             lblKpiTitleCompleted.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiTitleCompleted.BackColor = Color.Transparent;
             lblKpiTitleCompleted.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -562,9 +487,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTitleCompleted.Text = "Completed Licenses";
             lblKpiTitleCompleted.UseMnemonic = false;
 
-            // 
-            // cardKpiUsers
-            // 
             cardKpiUsers.BackColor = Color.Transparent;
             cardKpiUsers.BorderColor = Color.FromArgb(220, 230, 238);
             cardKpiUsers.BorderRadius = 14;
@@ -583,9 +505,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardKpiUsers.Size = new Size(228, 110);
             cardKpiUsers.TabIndex = 3;
 
-            // 
-            // pnlKpiIcon4
-            // 
             pnlKpiIcon4.BackColor = Color.Transparent;
             pnlKpiIcon4.BorderRadius = 10;
             pnlKpiIcon4.Controls.Add(pbKpiIcon4);
@@ -597,9 +516,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlKpiIcon4.Size = new Size(36, 36);
             pnlKpiIcon4.TabIndex = 0;
 
-            // 
-            // pbKpiIcon4
-            // 
             pbKpiIcon4.BackColor = Color.Transparent;
             pbKpiIcon4.Image = Properties.Resources.icons8_driver_48;
             pbKpiIcon4.Location = new Point(8, 8);
@@ -609,9 +525,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbKpiIcon4.TabIndex = 0;
             pbKpiIcon4.TabStop = false;
 
-            // 
-            // lblKpiTag4
-            // 
             lblKpiTag4.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblKpiTag4.BackColor = Color.Transparent;
             lblKpiTag4.Font = new Font("Segoe UI Semibold", 7.25F, FontStyle.Bold);
@@ -624,9 +537,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTag4.TextAlign = ContentAlignment.MiddleRight;
             lblKpiTag4.UseMnemonic = false;
 
-            // 
-            // lblKpiValUsers
-            // 
             lblKpiValUsers.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiValUsers.BackColor = Color.Transparent;
             lblKpiValUsers.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
@@ -639,9 +549,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiValUsers.TextAlign = ContentAlignment.MiddleLeft;
             lblKpiValUsers.UseMnemonic = false;
 
-            // 
-            // lblKpiTitleUsers
-            // 
             lblKpiTitleUsers.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblKpiTitleUsers.BackColor = Color.Transparent;
             lblKpiTitleUsers.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -653,9 +560,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblKpiTitleUsers.Text = "System Operators";
             lblKpiTitleUsers.UseMnemonic = false;
 
-            // 
-            // cardRecentApps
-            // 
             cardRecentApps.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             cardRecentApps.BackColor = Color.Transparent;
             cardRecentApps.BorderColor = Color.FromArgb(220, 230, 238);
@@ -673,9 +577,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardRecentApps.Size = new Size(604, 352);
             cardRecentApps.TabIndex = 2;
 
-            // 
-            // pnlRecentHeader
-            // 
             pnlRecentHeader.BackColor = Color.White;
             pnlRecentHeader.Controls.Add(btnViewAllApps);
             pnlRecentHeader.Controls.Add(lblRecentSubtitle);
@@ -686,9 +587,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlRecentHeader.Size = new Size(602, 60);
             pnlRecentHeader.TabIndex = 0;
 
-            // 
-            // lblRecentTitle
-            // 
             lblRecentTitle.AutoSize = true;
             lblRecentTitle.BackColor = Color.Transparent;
             lblRecentTitle.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
@@ -700,9 +598,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblRecentTitle.Text = "Recent Applications";
             lblRecentTitle.UseMnemonic = false;
 
-            // 
-            // lblRecentSubtitle
-            // 
             lblRecentSubtitle.AutoSize = true;
             lblRecentSubtitle.BackColor = Color.Transparent;
             lblRecentSubtitle.Font = new Font("Segoe UI", 8.25F);
@@ -714,9 +609,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblRecentSubtitle.Text = "Double-click any record to inspect application details";
             lblRecentSubtitle.UseMnemonic = false;
 
-            // 
-            // btnViewAllApps
-            // 
             btnViewAllApps.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnViewAllApps.BorderRadius = 8;
             btnViewAllApps.Cursor = Cursors.Hand;
@@ -733,9 +625,6 @@ namespace DVLD.WinForms.Features.Dashboard
             btnViewAllApps.Text = "View All  →";
             btnViewAllApps.Click += btnViewAllApps_Click;
 
-            // 
-            // pnlRecentDivider
-            // 
             pnlRecentDivider.BackColor = Color.FromArgb(241, 245, 249);
             pnlRecentDivider.Dock = DockStyle.Top;
             pnlRecentDivider.Location = new Point(1, 61);
@@ -743,9 +632,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlRecentDivider.Size = new Size(602, 1);
             pnlRecentDivider.TabIndex = 1;
 
-            // 
-            // pnlRecentGridWrap
-            // 
             pnlRecentGridWrap.BackColor = Color.White;
             pnlRecentGridWrap.Controls.Add(lblRecentEmpty);
             pnlRecentGridWrap.Controls.Add(dgvRecentApps);
@@ -756,9 +642,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlRecentGridWrap.Size = new Size(602, 289);
             pnlRecentGridWrap.TabIndex = 2;
 
-            // 
-            // lblRecentEmpty
-            // 
             lblRecentEmpty.Anchor = AnchorStyles.None;
             lblRecentEmpty.AutoSize = true;
             lblRecentEmpty.BackColor = Color.White;
@@ -772,9 +655,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblRecentEmpty.UseMnemonic = false;
             lblRecentEmpty.Visible = false;
 
-            // 
-            // dgvRecentApps
-            // 
             dgvRecentApps.AllowUserToAddRows = false;
             dgvRecentApps.AllowUserToDeleteRows = false;
             dgvRecentApps.AllowUserToResizeRows = false;
@@ -841,42 +721,27 @@ namespace DVLD.WinForms.Features.Dashboard
             dgvRecentApps.ThemeStyle.RowsStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
             dgvRecentApps.CellDoubleClick += dgvRecentApps_CellDoubleClick;
 
-            // 
-            // colLocalId
-            // 
             colLocalId.FillWeight = 62F;
             colLocalId.HeaderText = "ID";
             colLocalId.MinimumWidth = 64;
             colLocalId.Name = "colLocalId";
             colLocalId.ReadOnly = true;
 
-            // 
-            // colFullName
-            // 
             colFullName.FillWeight = 150F;
             colFullName.HeaderText = "APPLICANT";
             colFullName.Name = "colFullName";
             colFullName.ReadOnly = true;
 
-            // 
-            // colDrivingClass
-            // 
             colDrivingClass.FillWeight = 110F;
             colDrivingClass.HeaderText = "CLASS";
             colDrivingClass.Name = "colDrivingClass";
             colDrivingClass.ReadOnly = true;
 
-            // 
-            // colApplicationDate
-            // 
             colApplicationDate.FillWeight = 88F;
             colApplicationDate.HeaderText = "DATE";
             colApplicationDate.Name = "colApplicationDate";
             colApplicationDate.ReadOnly = true;
 
-            // 
-            // colStatus
-            // 
             colStatus.FillWeight = 108F;
             colStatus.HeaderText = "STATUS";
             colStatus.MinimumWidth = 106;
@@ -884,26 +749,17 @@ namespace DVLD.WinForms.Features.Dashboard
             colStatus.ReadOnly = true;
             colStatus.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            // 
-            // colPassedTest
-            // 
             colPassedTest.FillWeight = 56F;
             colPassedTest.HeaderText = "TESTS";
             colPassedTest.MinimumWidth = 54;
             colPassedTest.Name = "colPassedTest";
             colPassedTest.ReadOnly = true;
 
-            // 
-            // colPassedTestId
-            // 
             colPassedTestId.HeaderText = "PassedTestId";
             colPassedTestId.Name = "colPassedTestId";
             colPassedTestId.ReadOnly = true;
             colPassedTestId.Visible = false;
 
-            // 
-            // pnlRightColumn
-            // 
             pnlRightColumn.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             pnlRightColumn.BackColor = Color.Transparent;
             pnlRightColumn.Controls.Add(cardDepartmentOverview);
@@ -913,9 +769,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlRightColumn.Size = new Size(318, 352);
             pnlRightColumn.TabIndex = 3;
 
-            // 
-            // cardPipelineOverview
-            // 
             cardPipelineOverview.BackColor = Color.Transparent;
             cardPipelineOverview.BorderColor = Color.FromArgb(220, 230, 238);
             cardPipelineOverview.BorderRadius = 14;
@@ -935,9 +788,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardPipelineOverview.Size = new Size(318, 198);
             cardPipelineOverview.TabIndex = 0;
 
-            // 
-            // lblPipelineTitle
-            // 
             lblPipelineTitle.AutoSize = true;
             lblPipelineTitle.BackColor = Color.Transparent;
             lblPipelineTitle.Font = new Font("Segoe UI Semibold", 10.25F, FontStyle.Bold);
@@ -949,9 +799,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblPipelineTitle.Text = "Testing & Issuance Pipeline";
             lblPipelineTitle.UseMnemonic = false;
 
-            // 
-            // lblPipelineSubtitle
-            // 
             lblPipelineSubtitle.AutoSize = true;
             lblPipelineSubtitle.BackColor = Color.Transparent;
             lblPipelineSubtitle.Font = new Font("Segoe UI", 8F);
@@ -963,9 +810,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblPipelineSubtitle.Text = "Active applicants by current exam stage";
             lblPipelineSubtitle.UseMnemonic = false;
 
-            // 
-            // pnlStageVision
-            // 
             pnlStageVision.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlStageVision.BackColor = Color.FromArgb(248, 250, 252);
             pnlStageVision.Controls.Add(lblVisionCount);
@@ -976,9 +820,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlStageVision.Size = new Size(282, 28);
             pnlStageVision.TabIndex = 2;
 
-            // 
-            // pbStageVision
-            // 
             pbStageVision.BackColor = Color.Transparent;
             pbStageVision.Image = Properties.Resources.icons8_vision_48;
             pbStageVision.Location = new Point(8, 5);
@@ -988,9 +829,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbStageVision.TabIndex = 0;
             pbStageVision.TabStop = false;
 
-            // 
-            // lblStageVisionName
-            // 
             lblStageVisionName.AutoSize = true;
             lblStageVisionName.BackColor = Color.Transparent;
             lblStageVisionName.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1002,9 +840,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblStageVisionName.Text = "Awaiting Vision Test";
             lblStageVisionName.UseMnemonic = false;
 
-            // 
-            // lblVisionCount
-            // 
             lblVisionCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblVisionCount.BackColor = Color.Transparent;
             lblVisionCount.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -1017,9 +852,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblVisionCount.TextAlign = ContentAlignment.MiddleRight;
             lblVisionCount.UseMnemonic = false;
 
-            // 
-            // pnlStageWritten
-            // 
             pnlStageWritten.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlStageWritten.BackColor = Color.FromArgb(248, 250, 252);
             pnlStageWritten.Controls.Add(lblWrittenCount);
@@ -1030,9 +862,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlStageWritten.Size = new Size(282, 28);
             pnlStageWritten.TabIndex = 3;
 
-            // 
-            // pbStageWritten
-            // 
             pbStageWritten.BackColor = Color.Transparent;
             pbStageWritten.Image = Properties.Resources.icons8_note_48;
             pbStageWritten.Location = new Point(8, 5);
@@ -1042,9 +871,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbStageWritten.TabIndex = 0;
             pbStageWritten.TabStop = false;
 
-            // 
-            // lblStageWrittenName
-            // 
             lblStageWrittenName.AutoSize = true;
             lblStageWrittenName.BackColor = Color.Transparent;
             lblStageWrittenName.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1056,9 +882,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblStageWrittenName.Text = "Awaiting Written Test";
             lblStageWrittenName.UseMnemonic = false;
 
-            // 
-            // lblWrittenCount
-            // 
             lblWrittenCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblWrittenCount.BackColor = Color.Transparent;
             lblWrittenCount.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -1071,9 +894,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblWrittenCount.TextAlign = ContentAlignment.MiddleRight;
             lblWrittenCount.UseMnemonic = false;
 
-            // 
-            // pnlStageStreet
-            // 
             pnlStageStreet.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlStageStreet.BackColor = Color.FromArgb(248, 250, 252);
             pnlStageStreet.Controls.Add(lblStreetCount);
@@ -1084,9 +904,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlStageStreet.Size = new Size(282, 28);
             pnlStageStreet.TabIndex = 4;
 
-            // 
-            // pbStageStreet
-            // 
             pbStageStreet.BackColor = Color.Transparent;
             pbStageStreet.Image = Properties.Resources.icons8_car_48;
             pbStageStreet.Location = new Point(8, 5);
@@ -1096,9 +913,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbStageStreet.TabIndex = 0;
             pbStageStreet.TabStop = false;
 
-            // 
-            // lblStageStreetName
-            // 
             lblStageStreetName.AutoSize = true;
             lblStageStreetName.BackColor = Color.Transparent;
             lblStageStreetName.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1110,9 +924,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblStageStreetName.Text = "Awaiting Street Test";
             lblStageStreetName.UseMnemonic = false;
 
-            // 
-            // lblStreetCount
-            // 
             lblStreetCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblStreetCount.BackColor = Color.Transparent;
             lblStreetCount.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -1125,9 +936,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblStreetCount.TextAlign = ContentAlignment.MiddleRight;
             lblStreetCount.UseMnemonic = false;
 
-            // 
-            // pnlStageReady
-            // 
             pnlStageReady.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlStageReady.BackColor = Color.FromArgb(248, 250, 252);
             pnlStageReady.Controls.Add(lblReadyIssueCount);
@@ -1138,9 +946,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlStageReady.Size = new Size(282, 28);
             pnlStageReady.TabIndex = 5;
 
-            // 
-            // pbStageReady
-            // 
             pbStageReady.BackColor = Color.Transparent;
             pbStageReady.Image = Properties.Resources.icons8_id_card_30;
             pbStageReady.Location = new Point(8, 5);
@@ -1150,9 +955,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pbStageReady.TabIndex = 0;
             pbStageReady.TabStop = false;
 
-            // 
-            // lblStageReadyName
-            // 
             lblStageReadyName.AutoSize = true;
             lblStageReadyName.BackColor = Color.Transparent;
             lblStageReadyName.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1164,9 +966,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblStageReadyName.Text = "Ready to Issue License";
             lblStageReadyName.UseMnemonic = false;
 
-            // 
-            // lblReadyIssueCount
-            // 
             lblReadyIssueCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblReadyIssueCount.BackColor = Color.Transparent;
             lblReadyIssueCount.Font = new Font("Segoe UI Semibold", 8.25F, FontStyle.Bold);
@@ -1179,9 +978,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblReadyIssueCount.TextAlign = ContentAlignment.MiddleRight;
             lblReadyIssueCount.UseMnemonic = false;
 
-            // 
-            // cardDepartmentOverview
-            // 
             cardDepartmentOverview.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             cardDepartmentOverview.BackColor = Color.Transparent;
             cardDepartmentOverview.BorderColor = Color.FromArgb(220, 230, 238);
@@ -1199,9 +995,6 @@ namespace DVLD.WinForms.Features.Dashboard
             cardDepartmentOverview.Size = new Size(318, 144);
             cardDepartmentOverview.TabIndex = 1;
 
-            // 
-            // lblDeptTitle
-            // 
             lblDeptTitle.AutoSize = true;
             lblDeptTitle.BackColor = Color.Transparent;
             lblDeptTitle.Font = new Font("Segoe UI Semibold", 10.25F, FontStyle.Bold);
@@ -1213,9 +1006,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblDeptTitle.Text = "Department Summary";
             lblDeptTitle.UseMnemonic = false;
 
-            // 
-            // pnlDeptRow1
-            // 
             pnlDeptRow1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlDeptRow1.BackColor = Color.FromArgb(248, 250, 252);
             pnlDeptRow1.Controls.Add(lblCompletionRate);
@@ -1225,9 +1015,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlDeptRow1.Size = new Size(282, 28);
             pnlDeptRow1.TabIndex = 1;
 
-            // 
-            // lblDeptRow1Title
-            // 
             lblDeptRow1Title.AutoSize = true;
             lblDeptRow1Title.BackColor = Color.Transparent;
             lblDeptRow1Title.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1239,9 +1026,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblDeptRow1Title.Text = "Completion Rate";
             lblDeptRow1Title.UseMnemonic = false;
 
-            // 
-            // lblCompletionRate
-            // 
             lblCompletionRate.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCompletionRate.BackColor = Color.Transparent;
             lblCompletionRate.Font = new Font("Segoe UI Semibold", 8.75F, FontStyle.Bold);
@@ -1254,9 +1038,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblCompletionRate.TextAlign = ContentAlignment.MiddleRight;
             lblCompletionRate.UseMnemonic = false;
 
-            // 
-            // pnlDeptRow2
-            // 
             pnlDeptRow2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlDeptRow2.BackColor = Color.FromArgb(248, 250, 252);
             pnlDeptRow2.Controls.Add(lblCancelledCount);
@@ -1266,9 +1047,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlDeptRow2.Size = new Size(282, 28);
             pnlDeptRow2.TabIndex = 2;
 
-            // 
-            // lblDeptRow2Title
-            // 
             lblDeptRow2Title.AutoSize = true;
             lblDeptRow2Title.BackColor = Color.Transparent;
             lblDeptRow2Title.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1280,9 +1058,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblDeptRow2Title.Text = "Cancelled Applications";
             lblDeptRow2Title.UseMnemonic = false;
 
-            // 
-            // lblCancelledCount
-            // 
             lblCancelledCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCancelledCount.BackColor = Color.Transparent;
             lblCancelledCount.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1295,9 +1070,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblCancelledCount.TextAlign = ContentAlignment.MiddleRight;
             lblCancelledCount.UseMnemonic = false;
 
-            // 
-            // pnlDeptRow3
-            // 
             pnlDeptRow3.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlDeptRow3.BackColor = Color.FromArgb(248, 250, 252);
             pnlDeptRow3.Controls.Add(lblTopClass);
@@ -1307,9 +1079,6 @@ namespace DVLD.WinForms.Features.Dashboard
             pnlDeptRow3.Size = new Size(282, 28);
             pnlDeptRow3.TabIndex = 3;
 
-            // 
-            // lblDeptRow3Title
-            // 
             lblDeptRow3Title.AutoSize = true;
             lblDeptRow3Title.BackColor = Color.Transparent;
             lblDeptRow3Title.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
@@ -1321,9 +1090,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblDeptRow3Title.Text = "Top License Class";
             lblDeptRow3Title.UseMnemonic = false;
 
-            // 
-            // lblTopClass
-            // 
             lblTopClass.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTopClass.AutoEllipsis = true;
             lblTopClass.BackColor = Color.Transparent;
@@ -1337,9 +1103,6 @@ namespace DVLD.WinForms.Features.Dashboard
             lblTopClass.TextAlign = ContentAlignment.MiddleRight;
             lblTopClass.UseMnemonic = false;
 
-            // 
-            // DashboardControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

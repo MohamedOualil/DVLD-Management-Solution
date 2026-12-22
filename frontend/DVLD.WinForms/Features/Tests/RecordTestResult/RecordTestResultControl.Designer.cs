@@ -75,9 +75,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             apptIdBox.SuspendLayout();
             attemptBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -105,9 +102,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 641);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Recording Result";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
@@ -122,9 +116,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             pageHeader.Subtitle = "Record the official Pass or Fail outcome for this scheduled appointment";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Record Examination Result";
-            // 
-            // applicantBanner
-            // 
             applicantBanner.BackColor = Color.Transparent;
             applicantBanner.Dock = DockStyle.Fill;
             applicantBanner.Font = new Font("Segoe UI", 9F);
@@ -134,9 +125,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             applicantBanner.ShowViewPersonButton = false;
             applicantBanner.Size = new Size(971, 96);
             applicantBanner.TabIndex = 1;
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Loading appointment information…";
             statusBanner.Dock = DockStyle.Fill;
@@ -148,9 +136,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             statusBanner.TabIndex = 2;
             statusBanner.Title = "Recording Status";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
@@ -164,9 +149,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 289);
             contentLayout.TabIndex = 3;
-            // 
-            // outcomeCard
-            // 
             outcomeCard.BackColor = Color.Transparent;
             outcomeCard.BorderColor = Color.FromArgb(220, 230, 238);
             outcomeCard.BorderRadius = 12;
@@ -190,9 +172,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             outcomeCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             outcomeCard.Size = new Size(563, 289);
             outcomeCard.TabIndex = 0;
-            // 
-            // lblOutcomeTag
-            // 
             lblOutcomeTag.AutoSize = true;
             lblOutcomeTag.BackColor = Color.Transparent;
             lblOutcomeTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -203,9 +182,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblOutcomeTag.TabIndex = 0;
             lblOutcomeTag.Text = "EXAMINATION OUTCOME";
             lblOutcomeTag.UseMnemonic = false;
-            // 
-            // lblOutcomeTitle
-            // 
             lblOutcomeTitle.AutoSize = true;
             lblOutcomeTitle.BackColor = Color.Transparent;
             lblOutcomeTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -216,9 +192,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblOutcomeTitle.TabIndex = 1;
             lblOutcomeTitle.Text = "Pass / Fail Determination";
             lblOutcomeTitle.UseMnemonic = false;
-            // 
-            // lblTestName
-            // 
             lblTestName.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTestName.Animated = false;
             lblTestName.BackColor = Color.Transparent;
@@ -240,18 +213,12 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblTestName.TabIndex = 2;
             lblTestName.TabStop = false;
             lblTestName.Text = "Vision Test";
-            // 
-            // outcomeDivider
-            // 
             outcomeDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             outcomeDivider.BackColor = Color.FromArgb(226, 232, 240);
             outcomeDivider.Location = new Point(18, 56);
             outcomeDivider.Name = "outcomeDivider";
             outcomeDivider.Size = new Size(527, 1);
             outcomeDivider.TabIndex = 3;
-            // 
-            // resultCaption
-            // 
             resultCaption.AutoSize = true;
             resultCaption.BackColor = Color.Transparent;
             resultCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -262,9 +229,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             resultCaption.TabIndex = 4;
             resultCaption.Text = "SELECT TEST RESULT";
             resultCaption.UseMnemonic = false;
-            // 
-            // passOptionBox
-            // 
             passOptionBox.BackColor = Color.Transparent;
             passOptionBox.BorderColor = Color.FromArgb(187, 247, 208);
             passOptionBox.BorderRadius = 8;
@@ -277,9 +241,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             passOptionBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             passOptionBox.Size = new Size(256, 44);
             passOptionBox.TabIndex = 5;
-            // 
-            // PassRadioButton
-            // 
             PassRadioButton.BackColor = Color.Transparent;
             PassRadioButton.Cursor = Cursors.Hand;
             PassRadioButton.Dock = DockStyle.Fill;
@@ -293,9 +254,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             PassRadioButton.Text = "✓  Pass Examination";
             PassRadioButton.UseMnemonic = false;
             PassRadioButton.UseVisualStyleBackColor = false;
-            // 
-            // failOptionBox
-            // 
             failOptionBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             failOptionBox.BackColor = Color.Transparent;
             failOptionBox.BorderColor = Color.FromArgb(254, 202, 202);
@@ -309,9 +267,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             failOptionBox.ShadowDecoration.CustomizableEdges = customizableEdges8;
             failOptionBox.Size = new Size(257, 44);
             failOptionBox.TabIndex = 6;
-            // 
-            // FailRadioButton
-            // 
             FailRadioButton.BackColor = Color.Transparent;
             FailRadioButton.Cursor = Cursors.Hand;
             FailRadioButton.Dock = DockStyle.Fill;
@@ -325,9 +280,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             FailRadioButton.Text = "✕  Fail Examination";
             FailRadioButton.UseMnemonic = false;
             FailRadioButton.UseVisualStyleBackColor = false;
-            // 
-            // notesCaption
-            // 
             notesCaption.AutoSize = true;
             notesCaption.BackColor = Color.Transparent;
             notesCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -338,9 +290,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             notesCaption.TabIndex = 7;
             notesCaption.Text = "EXAMINER NOTES (OPTIONAL)";
             notesCaption.UseMnemonic = false;
-            // 
-            // NotesTextBox
-            // 
             NotesTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             NotesTextBox.BorderColor = Color.FromArgb(220, 230, 238);
             NotesTextBox.BorderRadius = 8;
@@ -368,9 +317,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             NotesTextBox.Size = new Size(527, 94);
             NotesTextBox.TabIndex = 8;
             NotesTextBox.TextChanged += NotesTextBox_TextChanged;
-            // 
-            // notesHint
-            // 
             notesHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             notesHint.BackColor = Color.Transparent;
             notesHint.Font = new Font("Segoe UI", 8.25F);
@@ -381,9 +327,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             notesHint.TabIndex = 9;
             notesHint.Text = "Saved test results lock the appointment and cannot be modified afterward.";
             notesHint.UseMnemonic = false;
-            // 
-            // detailsCard
-            // 
             detailsCard.BackColor = Color.Transparent;
             detailsCard.BorderColor = Color.FromArgb(220, 230, 238);
             detailsCard.BorderRadius = 12;
@@ -410,9 +353,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             detailsCard.ShadowDecoration.CustomizableEdges = customizableEdges12;
             detailsCard.Size = new Size(394, 289);
             detailsCard.TabIndex = 1;
-            // 
-            // lblDetailsTag
-            // 
             lblDetailsTag.AutoSize = true;
             lblDetailsTag.BackColor = Color.Transparent;
             lblDetailsTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -423,9 +363,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblDetailsTag.TabIndex = 0;
             lblDetailsTag.Text = "APPOINTMENT SUMMARY";
             lblDetailsTag.UseMnemonic = false;
-            // 
-            // lblDetailsTitle
-            // 
             lblDetailsTitle.AutoSize = true;
             lblDetailsTitle.BackColor = Color.Transparent;
             lblDetailsTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -436,18 +373,12 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblDetailsTitle.TabIndex = 1;
             lblDetailsTitle.Text = "Scheduled Slot Details";
             lblDetailsTitle.UseMnemonic = false;
-            // 
-            // detailsDivider
-            // 
             detailsDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             detailsDivider.BackColor = Color.FromArgb(226, 232, 240);
             detailsDivider.Location = new Point(18, 56);
             detailsDivider.Name = "detailsDivider";
             detailsDivider.Size = new Size(358, 1);
             detailsDivider.TabIndex = 2;
-            // 
-            // apptIdBox
-            // 
             apptIdBox.BackColor = Color.Transparent;
             apptIdBox.BorderColor = Color.FromArgb(226, 232, 240);
             apptIdBox.BorderRadius = 8;
@@ -461,9 +392,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             apptIdBox.ShadowDecoration.CustomizableEdges = customizableEdges14;
             apptIdBox.Size = new Size(172, 48);
             apptIdBox.TabIndex = 3;
-            // 
-            // appointmentIdCaption
-            // 
             appointmentIdCaption.AutoSize = true;
             appointmentIdCaption.BackColor = Color.Transparent;
             appointmentIdCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -474,9 +402,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             appointmentIdCaption.TabIndex = 0;
             appointmentIdCaption.Text = "APPOINTMENT ID";
             appointmentIdCaption.UseMnemonic = false;
-            // 
-            // lblAppointmentId
-            // 
             lblAppointmentId.AutoEllipsis = true;
             lblAppointmentId.BackColor = Color.Transparent;
             lblAppointmentId.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -487,9 +412,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblAppointmentId.TabIndex = 1;
             lblAppointmentId.Text = "—";
             lblAppointmentId.UseMnemonic = false;
-            // 
-            // attemptBox
-            // 
             attemptBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             attemptBox.BackColor = Color.Transparent;
             attemptBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -502,9 +424,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             attemptBox.Name = "attemptBox";
             attemptBox.Size = new Size(174, 48);
             attemptBox.TabIndex = 4;
-            // 
-            // attemptCaption
-            // 
             attemptCaption.AutoSize = true;
             attemptCaption.BackColor = Color.Transparent;
             attemptCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -515,9 +434,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             attemptCaption.TabIndex = 0;
             attemptCaption.Text = "ATTEMPT";
             attemptCaption.UseMnemonic = false;
-            // 
-            // lblAttempt
-            // 
             lblAttempt.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblAttempt.AutoEllipsis = true;
             lblAttempt.BackColor = Color.Transparent;
@@ -529,9 +445,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblAttempt.TabIndex = 1;
             lblAttempt.Text = "—";
             lblAttempt.UseMnemonic = false;
-            // 
-            // testTypeCaption & lblAppointmentTestType
-            // 
             testTypeCaption.AutoSize = true;
             testTypeCaption.BackColor = Color.Transparent;
             testTypeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -555,9 +468,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblAppointmentTestType.Text = "—";
             lblAppointmentTestType.UseMnemonic = false;
 
-            // 
-            // scheduledCaption & lblAppointmentDate
-            // 
             scheduledCaption.AutoSize = true;
             scheduledCaption.BackColor = Color.Transparent;
             scheduledCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -581,9 +491,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblAppointmentDate.Text = "—";
             lblAppointmentDate.UseMnemonic = false;
 
-            // 
-            // feesCaption & lblPaidFees
-            // 
             feesCaption.AutoSize = true;
             feesCaption.BackColor = Color.Transparent;
             feesCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -606,9 +513,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblPaidFees.Text = "—";
             lblPaidFees.UseMnemonic = false;
 
-            // 
-            // statusCaption & lblAppointmentStatus
-            // 
             statusCaption.AutoSize = true;
             statusCaption.BackColor = Color.Transparent;
             statusCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -632,9 +536,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             lblAppointmentStatus.Text = "—";
             lblAppointmentStatus.UseMnemonic = false;
 
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -649,9 +550,6 @@ namespace DVLD.WinForms.Features.Tests.RecordTestResult
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 4;
 
-            // 
-            // RecordTestResultControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

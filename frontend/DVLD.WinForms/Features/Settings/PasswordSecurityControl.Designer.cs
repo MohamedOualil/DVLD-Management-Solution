@@ -80,9 +80,6 @@ namespace DVLD.WinForms.Features.Settings
             securityNoteBox.SuspendLayout();
             SuspendLayout();
 
-            // 
-            // cardPassword
-            // 
             cardPassword.BackColor = System.Drawing.Color.Transparent;
             cardPassword.BorderColor = System.Drawing.Color.FromArgb(220, 230, 238);
             cardPassword.BorderRadius = 12;
@@ -98,9 +95,6 @@ namespace DVLD.WinForms.Features.Settings
             cardPassword.Size = new System.Drawing.Size(971, 404);
             cardPassword.TabIndex = 0;
 
-            // 
-            // passwordSplitLayout
-            // 
             passwordSplitLayout.BackColor = System.Drawing.Color.Transparent;
             passwordSplitLayout.ColumnCount = 2;
             passwordSplitLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 56F));
@@ -116,9 +110,6 @@ namespace DVLD.WinForms.Features.Settings
             passwordSplitLayout.Size = new System.Drawing.Size(927, 374);
             passwordSplitLayout.TabIndex = 0;
 
-            // 
-            // passwordFormLayout
-            // 
             passwordFormLayout.BackColor = System.Drawing.Color.Transparent;
             passwordFormLayout.ColumnCount = 1;
             passwordFormLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -142,9 +133,6 @@ namespace DVLD.WinForms.Features.Settings
             passwordFormLayout.Size = new System.Drawing.Size(497, 374);
             passwordFormLayout.TabIndex = 0;
 
-            // 
-            // passwordHeaderPanel
-            // 
             passwordHeaderPanel.BackColor = System.Drawing.Color.Transparent;
             passwordHeaderPanel.Controls.Add(pnlPasswordAccent);
             passwordHeaderPanel.Controls.Add(lblPasswordSectionTitle);
@@ -156,9 +144,6 @@ namespace DVLD.WinForms.Features.Settings
             passwordHeaderPanel.Size = new System.Drawing.Size(497, 44);
             passwordHeaderPanel.TabIndex = 0;
 
-            // 
-            // pnlPasswordAccent
-            // 
             pnlPasswordAccent.BackColor = System.Drawing.Color.Transparent;
             pnlPasswordAccent.BorderRadius = 2;
             pnlPasswordAccent.CustomizableEdges = customizableEdges3;
@@ -169,9 +154,6 @@ namespace DVLD.WinForms.Features.Settings
             pnlPasswordAccent.Size = new System.Drawing.Size(4, 28);
             pnlPasswordAccent.TabIndex = 0;
 
-            // 
-            // lblPasswordSectionTitle
-            // 
             lblPasswordSectionTitle.AutoSize = true;
             lblPasswordSectionTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
             lblPasswordSectionTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
@@ -182,9 +164,6 @@ namespace DVLD.WinForms.Features.Settings
             lblPasswordSectionTitle.Text = "Change Account Password";
             lblPasswordSectionTitle.UseMnemonic = false;
 
-            // 
-            // lblPasswordSectionHint
-            // 
             lblPasswordSectionHint.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             lblPasswordSectionHint.AutoEllipsis = true;
             lblPasswordSectionHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
@@ -196,9 +175,6 @@ namespace DVLD.WinForms.Features.Settings
             lblPasswordSectionHint.Text = "Verify your current password before setting a new operator credential.";
             lblPasswordSectionHint.UseMnemonic = false;
 
-            // 
-            // passwordHeaderDivider
-            // 
             passwordHeaderDivider.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             passwordHeaderDivider.Dock = System.Windows.Forms.DockStyle.Fill;
             passwordHeaderDivider.Location = new System.Drawing.Point(0, 44);
@@ -207,9 +183,6 @@ namespace DVLD.WinForms.Features.Settings
             passwordHeaderDivider.Size = new System.Drawing.Size(497, 1);
             passwordHeaderDivider.TabIndex = 1;
 
-            // 
-            // pnlCurrentPassword
-            // 
             pnlCurrentPassword.BackColor = System.Drawing.Color.Transparent;
             pnlCurrentPassword.Controls.Add(lblCurrentPassword);
             pnlCurrentPassword.Controls.Add(_txtCurrentPassword);
@@ -254,9 +227,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtCurrentPassword.TabIndex = 1;
             _txtCurrentPassword.UseSystemPasswordChar = true;
 
-            // 
-            // pnlNewPassword
-            // 
             pnlNewPassword.BackColor = System.Drawing.Color.Transparent;
             pnlNewPassword.Controls.Add(lblNewPassword);
             pnlNewPassword.Controls.Add(_txtNewPassword);
@@ -301,9 +271,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtNewPassword.TabIndex = 1;
             _txtNewPassword.UseSystemPasswordChar = true;
 
-            // 
-            // pnlConfirmPassword
-            // 
             pnlConfirmPassword.BackColor = System.Drawing.Color.Transparent;
             pnlConfirmPassword.Controls.Add(lblConfirmPassword);
             pnlConfirmPassword.Controls.Add(_txtConfirmPassword);
@@ -348,9 +315,6 @@ namespace DVLD.WinForms.Features.Settings
             _txtConfirmPassword.TabIndex = 1;
             _txtConfirmPassword.UseSystemPasswordChar = true;
 
-            // 
-            // passwordFooterBar
-            // 
             passwordFooterBar.BackColor = System.Drawing.Color.Transparent;
             passwordFooterBar.ColumnCount = 2;
             passwordFooterBar.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 182F));
@@ -366,9 +330,6 @@ namespace DVLD.WinForms.Features.Settings
             passwordFooterBar.Size = new System.Drawing.Size(497, 99);
             passwordFooterBar.TabIndex = 5;
 
-            // 
-            // _btnUpdatePassword
-            // 
             _btnUpdatePassword.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;
             _btnUpdatePassword.BorderRadius = 8;
             _btnUpdatePassword.Cursor = System.Windows.Forms.Cursors.Hand;
@@ -391,9 +352,6 @@ namespace DVLD.WinForms.Features.Settings
             _btnUpdatePassword.TabIndex = 0;
             _btnUpdatePassword.Text = "Update Password";
 
-            // 
-            // _lblFeedback
-            // 
             _lblFeedback.AutoEllipsis = true;
             _lblFeedback.BackColor = System.Drawing.Color.Transparent;
             _lblFeedback.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -407,9 +365,6 @@ namespace DVLD.WinForms.Features.Settings
             _lblFeedback.TextAlign = System.Drawing.ContentAlignment.TopLeft;
             _lblFeedback.UseMnemonic = false;
 
-            // 
-            // securityPolicyCard
-            // 
             securityPolicyCard.AutoScroll = true;
             securityPolicyCard.BackColor = System.Drawing.Color.Transparent;
             securityPolicyCard.BorderColor = System.Drawing.Color.FromArgb(226, 232, 240);
@@ -430,9 +385,6 @@ namespace DVLD.WinForms.Features.Settings
             securityPolicyCard.Size = new System.Drawing.Size(402, 374);
             securityPolicyCard.TabIndex = 1;
 
-            // 
-            // pnlPolicyHeader
-            // 
             pnlPolicyHeader.BackColor = System.Drawing.Color.Transparent;
             pnlPolicyHeader.Controls.Add(pnlLockBadge);
             pnlPolicyHeader.Controls.Add(lblPolicyTitle);
@@ -443,9 +395,6 @@ namespace DVLD.WinForms.Features.Settings
             pnlPolicyHeader.Size = new System.Drawing.Size(362, 46);
             pnlPolicyHeader.TabIndex = 0;
 
-            // 
-            // pnlLockBadge
-            // 
             pnlLockBadge.BackColor = System.Drawing.Color.Transparent;
             pnlLockBadge.BorderColor = System.Drawing.Color.FromArgb(153, 246, 228);
             pnlLockBadge.BorderRadius = 8;
@@ -459,9 +408,6 @@ namespace DVLD.WinForms.Features.Settings
             pnlLockBadge.Size = new System.Drawing.Size(36, 36);
             pnlLockBadge.TabIndex = 0;
 
-            // 
-            // pbPolicyLock
-            // 
             pbPolicyLock.BackColor = System.Drawing.Color.Transparent;
             pbPolicyLock.Dock = System.Windows.Forms.DockStyle.Fill;
             pbPolicyLock.Image = Properties.Resources.icons8_lock_32;
@@ -472,9 +418,6 @@ namespace DVLD.WinForms.Features.Settings
             pbPolicyLock.TabIndex = 0;
             pbPolicyLock.TabStop = false;
 
-            // 
-            // lblPolicyTitle
-            // 
             lblPolicyTitle.AutoSize = true;
             lblPolicyTitle.BackColor = System.Drawing.Color.Transparent;
             lblPolicyTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold);
@@ -486,9 +429,6 @@ namespace DVLD.WinForms.Features.Settings
             lblPolicyTitle.Text = "Password & Session Policy";
             lblPolicyTitle.UseMnemonic = false;
 
-            // 
-            // lblPolicySubtitle
-            // 
             lblPolicySubtitle.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             lblPolicySubtitle.AutoEllipsis = true;
             lblPolicySubtitle.BackColor = System.Drawing.Color.Transparent;
@@ -501,9 +441,6 @@ namespace DVLD.WinForms.Features.Settings
             lblPolicySubtitle.Text = "Protect operator access with strong credentials";
             lblPolicySubtitle.UseMnemonic = false;
 
-            // 
-            // policyDivider
-            // 
             policyDivider.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
             policyDivider.Dock = System.Windows.Forms.DockStyle.Top;
             policyDivider.Location = new System.Drawing.Point(20, 64);
@@ -511,9 +448,6 @@ namespace DVLD.WinForms.Features.Settings
             policyDivider.Size = new System.Drawing.Size(362, 1);
             policyDivider.TabIndex = 1;
 
-            // 
-            // lblPolicyRules
-            // 
             lblPolicyRules.BackColor = System.Drawing.Color.Transparent;
             lblPolicyRules.Dock = System.Windows.Forms.DockStyle.Fill;
             lblPolicyRules.Font = new System.Drawing.Font("Segoe UI", 8.75F);
@@ -526,9 +460,6 @@ namespace DVLD.WinForms.Features.Settings
             lblPolicyRules.Text = "✓  Minimum 6 characters required (8+ recommended)\r\n\r\n✓  Mix uppercase, lowercase, numbers, and symbols\r\n\r\n✓  Avoid reusing previous DVLD operator passwords\r\n\r\n✓  Applies immediately and revokes your active session";
             lblPolicyRules.UseMnemonic = false;
 
-            // 
-            // securityNoteBox
-            // 
             securityNoteBox.BackColor = System.Drawing.Color.Transparent;
             securityNoteBox.BorderColor = System.Drawing.Color.FromArgb(153, 246, 228);
             securityNoteBox.BorderRadius = 8;
@@ -544,9 +475,6 @@ namespace DVLD.WinForms.Features.Settings
             securityNoteBox.Size = new System.Drawing.Size(362, 68);
             securityNoteBox.TabIndex = 3;
 
-            // 
-            // lblSecurityNote
-            // 
             lblSecurityNote.BackColor = System.Drawing.Color.Transparent;
             lblSecurityNote.Dock = System.Windows.Forms.DockStyle.Fill;
             lblSecurityNote.Font = new System.Drawing.Font("Segoe UI", 8.25F);
@@ -559,9 +487,6 @@ namespace DVLD.WinForms.Features.Settings
             lblSecurityNote.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             lblSecurityNote.UseMnemonic = false;
 
-            // 
-            // PasswordSecurityControl
-            // 
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(243, 247, 249);

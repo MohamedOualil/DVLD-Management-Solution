@@ -55,9 +55,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             expiryBox.SuspendLayout();
             feesBreakdownBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -82,9 +79,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 586);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● License Renewal";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
@@ -99,9 +93,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             pageHeader.Subtitle = "Search for an expired local driving licence to verify eligibility and renew validity";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Renew Driving Licence";
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search by License ID on the left to load driver eligibility and renewal terms.";
             statusBanner.Dock = DockStyle.Fill;
@@ -113,9 +104,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             statusBanner.TabIndex = 1;
             statusBanner.Title = "Awaiting License Selection";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
@@ -129,9 +117,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 340);
             contentLayout.TabIndex = 2;
-            // 
-            // licenseLookup
-            // 
             licenseLookup.BackColor = Color.Transparent;
             licenseLookup.Dock = DockStyle.Fill;
             licenseLookup.Font = new Font("Segoe UI", 9F);
@@ -140,9 +125,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             licenseLookup.Name = "licenseLookup";
             licenseLookup.Size = new Size(540, 340);
             licenseLookup.TabIndex = 0;
-            // 
-            // renewalCard
-            // 
             renewalCard.BackColor = Color.Transparent;
             renewalCard.BorderColor = Color.FromArgb(220, 230, 238);
             renewalCard.BorderRadius = 12;
@@ -167,9 +149,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             renewalCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             renewalCard.Size = new Size(417, 340);
             renewalCard.TabIndex = 1;
-            // 
-            // lblCardTag
-            // 
             lblCardTag.AutoSize = true;
             lblCardTag.BackColor = Color.Transparent;
             lblCardTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -180,9 +159,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblCardTag.TabIndex = 0;
             lblCardTag.Text = "RENEWAL TERMS";
             lblCardTag.UseMnemonic = false;
-            // 
-            // lblCardTitle
-            // 
             lblCardTitle.AutoSize = true;
             lblCardTitle.BackColor = Color.Transparent;
             lblCardTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -193,9 +169,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblCardTitle.TabIndex = 1;
             lblCardTitle.Text = "Renewal & Fee Summary";
             lblCardTitle.UseMnemonic = false;
-            // 
-            // lblNewLicensePill
-            // 
             lblNewLicensePill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblNewLicensePill.Animated = false;
             lblNewLicensePill.BackColor = Color.Transparent;
@@ -221,18 +194,12 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblNewLicensePill.TabIndex = 2;
             lblNewLicensePill.TabStop = false;
             lblNewLicensePill.Text = "New ID: Pending";
-            // 
-            // cardDivider
-            // 
             cardDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cardDivider.BackColor = Color.FromArgb(226, 232, 240);
             cardDivider.Location = new Point(18, 56);
             cardDivider.Name = "cardDivider";
             cardDivider.Size = new Size(381, 1);
             cardDivider.TabIndex = 3;
-            // 
-            // appDateBox
-            // 
             appDateBox.BackColor = Color.Transparent;
             appDateBox.BorderColor = Color.FromArgb(226, 232, 240);
             appDateBox.BorderRadius = 8;
@@ -244,9 +211,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             appDateBox.Name = "appDateBox";
             appDateBox.Size = new Size(184, 50);
             appDateBox.TabIndex = 4;
-            // 
-            // lblAppDateCaption
-            // 
             lblAppDateCaption.AutoSize = true;
             lblAppDateCaption.BackColor = Color.Transparent;
             lblAppDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -257,9 +221,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblAppDateCaption.TabIndex = 0;
             lblAppDateCaption.Text = "APPLICATION DATE";
             lblAppDateCaption.UseMnemonic = false;
-            // 
-            // lblApplicationDate
-            // 
             lblApplicationDate.AutoEllipsis = true;
             lblApplicationDate.BackColor = Color.Transparent;
             lblApplicationDate.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
@@ -270,9 +231,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblApplicationDate.TabIndex = 1;
             lblApplicationDate.Text = "—";
             lblApplicationDate.UseMnemonic = false;
-            // 
-            // expiryBox
-            // 
             expiryBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             expiryBox.BackColor = Color.Transparent;
             expiryBox.BorderColor = Color.FromArgb(153, 246, 228);
@@ -285,9 +243,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             expiryBox.Name = "expiryBox";
             expiryBox.Size = new Size(187, 50);
             expiryBox.TabIndex = 5;
-            // 
-            // lblNewExpiryCaption
-            // 
             lblNewExpiryCaption.AutoSize = true;
             lblNewExpiryCaption.BackColor = Color.Transparent;
             lblNewExpiryCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -298,9 +253,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblNewExpiryCaption.TabIndex = 0;
             lblNewExpiryCaption.Text = "NEW EXPIRATION DATE";
             lblNewExpiryCaption.UseMnemonic = false;
-            // 
-            // lblNewExpirationDate
-            // 
             lblNewExpirationDate.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblNewExpirationDate.AutoEllipsis = true;
             lblNewExpirationDate.BackColor = Color.Transparent;
@@ -312,9 +264,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblNewExpirationDate.TabIndex = 1;
             lblNewExpirationDate.Text = "—";
             lblNewExpirationDate.UseMnemonic = false;
-            // 
-            // feesBreakdownBox
-            // 
             feesBreakdownBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             feesBreakdownBox.BackColor = Color.Transparent;
             feesBreakdownBox.BorderColor = Color.FromArgb(187, 247, 208);
@@ -330,9 +279,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             feesBreakdownBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             feesBreakdownBox.Size = new Size(381, 60);
             feesBreakdownBox.TabIndex = 6;
-            // 
-            // lblFeesSummaryCaption
-            // 
             lblFeesSummaryCaption.AutoSize = true;
             lblFeesSummaryCaption.BackColor = Color.Transparent;
             lblFeesSummaryCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -343,9 +289,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblFeesSummaryCaption.TabIndex = 0;
             lblFeesSummaryCaption.Text = "TOTAL RENEWAL FEE";
             lblFeesSummaryCaption.UseMnemonic = false;
-            // 
-            // lblTotalFees
-            // 
             lblTotalFees.AutoSize = true;
             lblTotalFees.BackColor = Color.Transparent;
             lblTotalFees.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
@@ -356,9 +299,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblTotalFees.TabIndex = 1;
             lblTotalFees.Text = "$27.00";
             lblTotalFees.UseMnemonic = false;
-            // 
-            // lblFeesBreakdown
-            // 
             lblFeesBreakdown.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblFeesBreakdown.BackColor = Color.Transparent;
             lblFeesBreakdown.Font = new Font("Segoe UI", 8.25F);
@@ -370,9 +310,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblFeesBreakdown.Text = "App: $7.00 + License: $20.00";
             lblFeesBreakdown.TextAlign = ContentAlignment.MiddleRight;
             lblFeesBreakdown.UseMnemonic = false;
-            // 
-            // lblCreatedByCaption & lblCreatedBy
-            // 
             lblCreatedByCaption.AutoSize = true;
             lblCreatedByCaption.BackColor = Color.Transparent;
             lblCreatedByCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -395,9 +332,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             lblCreatedBy.Text = "—";
             lblCreatedBy.UseMnemonic = false;
 
-            // 
-            // lblNotesCaption & txtNotes
-            // 
             lblNotesCaption.AutoSize = true;
             lblNotesCaption.BackColor = Color.Transparent;
             lblNotesCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -434,9 +368,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             txtNotes.ShadowDecoration.CustomizableEdges = customizableEdges8;
             txtNotes.Size = new Size(381, 68);
             txtNotes.TabIndex = 10;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -450,9 +381,6 @@ namespace DVLD.WinForms.Features.Licenses.RenewLicense
             pageActionFooter.ShowSecondaryButton = true;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
-            // 
-            // RenewLicenseControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

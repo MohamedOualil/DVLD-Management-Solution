@@ -182,7 +182,6 @@ namespace DVLD.WinForms.Features.Settings
             }
         }
 
-        // --- ISettingsView Implementation ---
 
         public void SetHeaderProfile(string fullName, string roleText, string nationalNo, string initials, byte[]? photo)
         {

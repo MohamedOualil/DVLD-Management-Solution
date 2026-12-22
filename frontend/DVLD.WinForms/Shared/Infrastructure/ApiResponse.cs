@@ -22,9 +22,6 @@ namespace DVLD.WinForms.Shared.Infrastructure
         public bool IsNotFound => FailureKind == ApiFailureKind.NotFound;
         public bool IsNetworkError => FailureKind == ApiFailureKind.NetworkError;
 
-        /// <summary>
-        /// True when a write outcome cannot be confirmed (network/timeout drop, HTTP 408, 5xx, or missing status).
-        /// </summary>
         public bool IsUncertain =>
             FailureKind == ApiFailureKind.NetworkError ||
             (!IsSuccess && !IsCancelled && (Error is null || Error.Status <= 0 || Error.Status == 408 || Error.Status >= 500));

@@ -7,10 +7,6 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Attaches inline validation styling, inline error captions, tooltips, and
-    /// auto-clear-on-edit behavior to form input controls.
-    /// </summary>
     public sealed class FormFieldErrorHelper : IDisposable
     {
         private static readonly Color ErrorBorderColor = Color.FromArgb(220, 38, 38);

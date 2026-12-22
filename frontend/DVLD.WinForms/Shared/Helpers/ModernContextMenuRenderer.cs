@@ -21,8 +21,6 @@ namespace DVLD.WinForms.Shared.Helpers
 
         private const int CornerRadius = 10;
 
-        // Cached GDI+ objects shared across all context menus to avoid allocating fonts,
-        // brushes, and pens on every menu open or hover repaint.
         private static readonly Font MenuItemFont = new("Segoe UI", 9.5F, FontStyle.Regular);
         private static readonly SolidBrush MenuBackBrush = new(MenuBackColor);
         private static readonly Pen MenuBorderPen = new(MenuBorderColor, 1f);
@@ -87,7 +85,6 @@ namespace DVLD.WinForms.Shared.Helpers
         {
             if (control.Width <= 0 || control.Height <= 0) return;
 
-            // Dispose the previous Region handle after replacing it so repeated menu opens don't leak GDI handles.
             Region? previousRegion = control.Region;
             using var path = CreateRoundedRect(new Rectangle(0, 0, control.Width, control.Height), CornerRadius);
             control.Region = new Region(path);
@@ -104,7 +101,6 @@ namespace DVLD.WinForms.Shared.Helpers
 
         protected override void OnRenderImageMargin(ToolStripRenderEventArgs e)
         {
-            // Intentionally left empty to remove the legacy gray left column.
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)

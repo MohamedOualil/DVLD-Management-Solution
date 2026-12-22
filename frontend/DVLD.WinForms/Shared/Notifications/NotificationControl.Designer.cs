@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Shared.Notifications
 {
     partial class NotificationControl
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Shared.Notifications
 
         #region Component Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -48,9 +37,6 @@ namespace DVLD.WinForms.Shared.Notifications
             cardPanel.SuspendLayout();
             iconBadge.SuspendLayout();
             SuspendLayout();
-            // 
-            // cardPanel
-            // 
             cardPanel.BackColor = Color.Transparent;
             cardPanel.BorderColor = Color.FromArgb(134, 239, 172);
             cardPanel.BorderRadius = 12;
@@ -69,9 +55,6 @@ namespace DVLD.WinForms.Shared.Notifications
             cardPanel.ShadowDecoration.CustomizableEdges = customizableEdges2;
             cardPanel.Size = new Size(368, 82);
             cardPanel.TabIndex = 0;
-            // 
-            // accentBar
-            // 
             accentBar.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             accentBar.BackColor = Color.Transparent;
             accentBar.BorderRadius = 2;
@@ -82,9 +65,6 @@ namespace DVLD.WinForms.Shared.Notifications
             accentBar.ShadowDecoration.CustomizableEdges = customizableEdges4;
             accentBar.Size = new Size(4, 58);
             accentBar.TabIndex = 0;
-            // 
-            // iconBadge
-            // 
             iconBadge.BackColor = Color.Transparent;
             iconBadge.BorderRadius = 16;
             iconBadge.Controls.Add(lblIcon);
@@ -95,9 +75,6 @@ namespace DVLD.WinForms.Shared.Notifications
             iconBadge.ShadowDecoration.CustomizableEdges = customizableEdges6;
             iconBadge.Size = new Size(32, 32);
             iconBadge.TabIndex = 1;
-            // 
-            // lblIcon
-            // 
             lblIcon.BackColor = Color.Transparent;
             lblIcon.Cursor = Cursors.Hand;
             lblIcon.Dock = DockStyle.Fill;
@@ -110,9 +87,6 @@ namespace DVLD.WinForms.Shared.Notifications
             lblIcon.Text = "✓";
             lblIcon.TextAlign = ContentAlignment.MiddleCenter;
             lblIcon.UseMnemonic = false;
-            // 
-            // lblTitle
-            // 
             lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblTitle.AutoEllipsis = true;
             lblTitle.BackColor = Color.Transparent;
@@ -125,9 +99,6 @@ namespace DVLD.WinForms.Shared.Notifications
             lblTitle.TabIndex = 2;
             lblTitle.Text = "Success";
             lblTitle.UseMnemonic = false;
-            // 
-            // lblMessage
-            // 
             lblMessage.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lblMessage.AutoEllipsis = true;
             lblMessage.BackColor = Color.Transparent;
@@ -140,9 +111,6 @@ namespace DVLD.WinForms.Shared.Notifications
             lblMessage.TabIndex = 3;
             lblMessage.Text = "Your changes have been saved successfully.";
             lblMessage.UseMnemonic = false;
-            // 
-            // btnClose
-            // 
             btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnClose.Animated = true;
             btnClose.BackColor = Color.Transparent;
@@ -161,13 +129,7 @@ namespace DVLD.WinForms.Shared.Notifications
             btnClose.TabIndex = 4;
             btnClose.TabStop = false;
             btnClose.Text = "✕";
-            // 
-            // hideTimer
-            // 
             hideTimer.Interval = 3000;
-            // 
-            // NotificationControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Transparent;

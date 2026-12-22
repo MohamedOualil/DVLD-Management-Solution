@@ -59,9 +59,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             feeBox.SuspendLayout();
             appDateBox.SuspendLayout();
             SuspendLayout();
-            // 
-            // pageLayout
-            // 
             pageLayout.AutoSize = true;
             pageLayout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             pageLayout.ColumnCount = 1;
@@ -86,9 +83,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
             pageLayout.Size = new Size(1003, 586);
             pageLayout.TabIndex = 0;
-            // 
-            // pageHeader
-            // 
             pageHeader.BackColor = Color.Transparent;
             pageHeader.BadgeText = "● Lost / Damaged";
             pageHeader.BadgeTone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Warning;
@@ -103,9 +97,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             pageHeader.Subtitle = "Issue a replacement licence for a lost or physically damaged active credential";
             pageHeader.TabIndex = 0;
             pageHeader.Title = "Replace Driving Licence";
-            // 
-            // statusBanner
-            // 
             statusBanner.BackColor = Color.Transparent;
             statusBanner.Description = "Search for an active, non-detained local driving licence to process replacement.";
             statusBanner.Dock = DockStyle.Fill;
@@ -117,9 +108,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             statusBanner.TabIndex = 1;
             statusBanner.Title = "Awaiting License Selection";
             statusBanner.Tone = DVLD.WinForms.Shared.Controls.HeaderBadgeTone.Info;
-            // 
-            // contentLayout
-            // 
             contentLayout.ColumnCount = 2;
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
             contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
@@ -133,9 +121,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             contentLayout.Size = new Size(971, 340);
             contentLayout.TabIndex = 2;
-            // 
-            // licenseLookup
-            // 
             licenseLookup.BackColor = Color.Transparent;
             licenseLookup.Dock = DockStyle.Fill;
             licenseLookup.Font = new Font("Segoe UI", 9F);
@@ -144,9 +129,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             licenseLookup.Name = "licenseLookup";
             licenseLookup.Size = new Size(540, 340);
             licenseLookup.TabIndex = 0;
-            // 
-            // replaceCard
-            // 
             replaceCard.BackColor = Color.Transparent;
             replaceCard.BorderColor = Color.FromArgb(220, 230, 238);
             replaceCard.BorderRadius = 12;
@@ -173,9 +155,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             replaceCard.ShadowDecoration.CustomizableEdges = customizableEdges2;
             replaceCard.Size = new Size(417, 340);
             replaceCard.TabIndex = 1;
-            // 
-            // lblCardTag
-            // 
             lblCardTag.AutoSize = true;
             lblCardTag.BackColor = Color.Transparent;
             lblCardTag.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -186,9 +165,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblCardTag.TabIndex = 0;
             lblCardTag.Text = "REPLACEMENT TYPE";
             lblCardTag.UseMnemonic = false;
-            // 
-            // lblCardTitle
-            // 
             lblCardTitle.AutoSize = true;
             lblCardTitle.BackColor = Color.Transparent;
             lblCardTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -199,9 +175,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblCardTitle.TabIndex = 1;
             lblCardTitle.Text = "Reason & Replacement Fee";
             lblCardTitle.UseMnemonic = false;
-            // 
-            // lblNewLicensePill
-            // 
             lblNewLicensePill.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblNewLicensePill.Animated = false;
             lblNewLicensePill.BackColor = Color.Transparent;
@@ -227,18 +200,12 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblNewLicensePill.TabIndex = 2;
             lblNewLicensePill.TabStop = false;
             lblNewLicensePill.Text = "New ID: Pending";
-            // 
-            // cardDivider
-            // 
             cardDivider.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cardDivider.BackColor = Color.FromArgb(226, 232, 240);
             cardDivider.Location = new Point(18, 56);
             cardDivider.Name = "cardDivider";
             cardDivider.Size = new Size(381, 1);
             cardDivider.TabIndex = 3;
-            // 
-            // lblReasonCaption
-            // 
             lblReasonCaption.AutoSize = true;
             lblReasonCaption.BackColor = Color.Transparent;
             lblReasonCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -249,9 +216,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblReasonCaption.TabIndex = 4;
             lblReasonCaption.Text = "SELECT REPLACEMENT REASON";
             lblReasonCaption.UseMnemonic = false;
-            // 
-            // damagedBox
-            // 
             damagedBox.BackColor = Color.Transparent;
             damagedBox.BorderColor = Color.FromArgb(13, 148, 136);
             damagedBox.BorderRadius = 8;
@@ -264,9 +228,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             damagedBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             damagedBox.Size = new Size(184, 42);
             damagedBox.TabIndex = 5;
-            // 
-            // rbDamaged
-            // 
             rbDamaged.BackColor = Color.Transparent;
             rbDamaged.Checked = true;
             rbDamaged.Cursor = Cursors.Hand;
@@ -282,9 +243,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             rbDamaged.Text = "Damaged";
             rbDamaged.UseMnemonic = false;
             rbDamaged.UseVisualStyleBackColor = false;
-            // 
-            // lostBox
-            // 
             lostBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lostBox.BackColor = Color.Transparent;
             lostBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -298,9 +256,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lostBox.ShadowDecoration.CustomizableEdges = customizableEdges8;
             lostBox.Size = new Size(187, 42);
             lostBox.TabIndex = 6;
-            // 
-            // rbLost
-            // 
             rbLost.BackColor = Color.Transparent;
             rbLost.Cursor = Cursors.Hand;
             rbLost.Dock = DockStyle.Fill;
@@ -314,9 +269,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             rbLost.Text = "Lost";
             rbLost.UseMnemonic = false;
             rbLost.UseVisualStyleBackColor = false;
-            // 
-            // feeBox
-            // 
             feeBox.BackColor = Color.Transparent;
             feeBox.BorderColor = Color.FromArgb(187, 247, 208);
             feeBox.BorderRadius = 8;
@@ -328,9 +280,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             feeBox.Name = "feeBox";
             feeBox.Size = new Size(184, 50);
             feeBox.TabIndex = 7;
-            // 
-            // lblFeeCaption
-            // 
             lblFeeCaption.AutoSize = true;
             lblFeeCaption.BackColor = Color.Transparent;
             lblFeeCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -341,9 +290,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblFeeCaption.TabIndex = 0;
             lblFeeCaption.Text = "APPLICATION FEE";
             lblFeeCaption.UseMnemonic = false;
-            // 
-            // lblReplacementFee
-            // 
             lblReplacementFee.AutoEllipsis = true;
             lblReplacementFee.BackColor = Color.Transparent;
             lblReplacementFee.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
@@ -354,9 +300,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblReplacementFee.TabIndex = 1;
             lblReplacementFee.Text = "—";
             lblReplacementFee.UseMnemonic = false;
-            // 
-            // appDateBox
-            // 
             appDateBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             appDateBox.BackColor = Color.Transparent;
             appDateBox.BorderColor = Color.FromArgb(226, 232, 240);
@@ -369,9 +312,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             appDateBox.Name = "appDateBox";
             appDateBox.Size = new Size(187, 50);
             appDateBox.TabIndex = 8;
-            // 
-            // lblAppDateCaption
-            // 
             lblAppDateCaption.AutoSize = true;
             lblAppDateCaption.BackColor = Color.Transparent;
             lblAppDateCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -382,9 +322,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblAppDateCaption.TabIndex = 0;
             lblAppDateCaption.Text = "APPLICATION DATE";
             lblAppDateCaption.UseMnemonic = false;
-            // 
-            // lblApplicationDate
-            // 
             lblApplicationDate.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             lblApplicationDate.AutoEllipsis = true;
             lblApplicationDate.BackColor = Color.Transparent;
@@ -396,9 +333,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblApplicationDate.TabIndex = 1;
             lblApplicationDate.Text = "—";
             lblApplicationDate.UseMnemonic = false;
-            // 
-            // lblCreatedByCaption & lblCreatedBy
-            // 
             lblCreatedByCaption.AutoSize = true;
             lblCreatedByCaption.BackColor = Color.Transparent;
             lblCreatedByCaption.Font = new Font("Segoe UI Semibold", 7F, FontStyle.Bold);
@@ -421,9 +355,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             lblCreatedBy.Text = "—";
             lblCreatedBy.UseMnemonic = false;
 
-            // 
-            // lblNotesCaption & txtNotes
-            // 
             lblNotesCaption.AutoSize = true;
             lblNotesCaption.BackColor = Color.Transparent;
             lblNotesCaption.Font = new Font("Segoe UI Semibold", 7.5F, FontStyle.Bold);
@@ -460,9 +391,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             txtNotes.ShadowDecoration.CustomizableEdges = customizableEdges10;
             txtNotes.Size = new Size(381, 68);
             txtNotes.TabIndex = 12;
-            // 
-            // pageActionFooter
-            // 
             pageActionFooter.BackColor = Color.Transparent;
             pageActionFooter.Dock = DockStyle.Fill;
             pageActionFooter.Font = new Font("Segoe UI", 9F);
@@ -476,9 +404,6 @@ namespace DVLD.WinForms.Features.Licenses.ReplaceLicense
             pageActionFooter.ShowSecondaryButton = true;
             pageActionFooter.Size = new Size(971, 56);
             pageActionFooter.TabIndex = 3;
-            // 
-            // ReplaceLicenseControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;

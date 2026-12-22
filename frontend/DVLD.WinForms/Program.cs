@@ -8,15 +8,11 @@ namespace DVLD.WinForms
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
             ApplicationConfiguration.Initialize();
 
-            // Upgrade user settings across version updates if needed
             try
             {
                 if (Settings.Default.UpgradeRequired)
@@ -28,7 +24,6 @@ namespace DVLD.WinForms
             }
             catch
             {
-                // Suppress settings upgrade exceptions
             }
 
             var serviceProvider = DependencyContainer.ConfigureServices();

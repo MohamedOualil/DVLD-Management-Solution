@@ -7,11 +7,9 @@ namespace DVLD.WinForms.Shared.Helpers
 {
     public static class UITheme
     {
-        // Canvas
         public static readonly Color PageCanvas = Color.FromArgb(243, 247, 249);
         public static readonly Color PageCanvasAlt = Color.FromArgb(243, 247, 249);
 
-        // Surfaces & Borders
         public static readonly Color CardSurface = Color.White;
         public static readonly Color InputSurface = Color.FromArgb(248, 250, 252);
         public static readonly Color HoverRowBg = Color.FromArgb(240, 253, 250);
@@ -20,7 +18,6 @@ namespace DVLD.WinForms.Shared.Helpers
         public static readonly Color SubtleBorder = Color.FromArgb(226, 232, 240);
         public static readonly Color OuterModalBorder = Color.FromArgb(30, 41, 59);
 
-        // Accents & Dark Headers (Arctic Teal)
         public static readonly Color PrimaryBlue = Color.FromArgb(13, 148, 136);
         public static readonly Color PrimaryBlueHover = Color.FromArgb(15, 118, 110);
         public static readonly Color AccentCyan = Color.FromArgb(2, 132, 199);
@@ -44,14 +41,12 @@ namespace DVLD.WinForms.Shared.Helpers
             (Color.FromArgb(224, 242, 254), Color.FromArgb(3, 105, 161))
         };
 
-        // Typography
         public static readonly Color HeadingInk = Color.FromArgb(15, 23, 42);
         public static readonly Color BodyInk = Color.FromArgb(51, 65, 85);
         public static readonly Color LabelInk = Color.FromArgb(71, 85, 105);
         public static readonly Color MutedInk = Color.FromArgb(100, 116, 139);
         public static readonly Color PlaceholderInk = Color.FromArgb(148, 163, 184);
 
-        // Dark Sidebar Navigation (Graphite Slate #0F172A)
         public static readonly Color SidebarSurface = Color.FromArgb(15, 23, 42);
         public static readonly Color SidebarSurfaceRaised = Color.FromArgb(23, 35, 56);
         public static readonly Color SidebarBorder = Color.FromArgb(36, 52, 77);
@@ -62,7 +57,6 @@ namespace DVLD.WinForms.Shared.Helpers
         public static readonly Color NavItemActiveFore = Color.FromArgb(204, 251, 241);
         public static readonly Color NavIndicator = Color.FromArgb(45, 212, 191);
 
-        // Semantic Status Pills
         public static readonly Color SuccessBg = Color.FromArgb(220, 252, 231);
         public static readonly Color SuccessBorder = Color.FromArgb(187, 247, 208);
         public static readonly Color SuccessText = Color.FromArgb(22, 101, 52);

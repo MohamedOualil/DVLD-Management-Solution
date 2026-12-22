@@ -2,15 +2,8 @@ namespace DVLD.WinForms.Features.Persons.Detail
 {
     partial class PersonCardForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
@@ -62,24 +51,12 @@ namespace DVLD.WinForms.Features.Persons.Detail
             cardContainerPanel.SuspendLayout();
             footerPanel.SuspendLayout();
             SuspendLayout();
-            // 
-            // formElipse
-            // 
             formElipse.BorderRadius = 14;
             formElipse.TargetControl = this;
-            // 
-            // formShadow
-            // 
             formShadow.TargetForm = this;
-            // 
-            // formDrag
-            // 
             formDrag.DockIndicatorTransparencyValue = 0.6D;
             formDrag.TargetControl = headerPanel;
             formDrag.UseTransparentDrag = true;
-            // 
-            // headerPanel
-            // 
             headerPanel.BackColor = Color.White;
             headerPanel.Controls.Add(headerAccentBar);
             headerPanel.Controls.Add(headerIconBadge);
@@ -93,18 +70,12 @@ namespace DVLD.WinForms.Features.Persons.Detail
             headerPanel.Name = "headerPanel";
             headerPanel.Size = new Size(576, 78);
             headerPanel.TabIndex = 0;
-            // 
-            // headerAccentBar
-            // 
             headerAccentBar.BackColor = Color.FromArgb(13, 148, 136);
             headerAccentBar.Dock = DockStyle.Top;
             headerAccentBar.Location = new Point(0, 0);
             headerAccentBar.Name = "headerAccentBar";
             headerAccentBar.Size = new Size(576, 4);
             headerAccentBar.TabIndex = 0;
-            // 
-            // headerIconBadge
-            // 
             headerIconBadge.BackColor = Color.Transparent;
             headerIconBadge.BorderColor = Color.FromArgb(153, 246, 228);
             headerIconBadge.BorderRadius = 10;
@@ -117,9 +88,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             headerIconBadge.ShadowDecoration.CustomizableEdges = customizableEdges2;
             headerIconBadge.Size = new Size(42, 42);
             headerIconBadge.TabIndex = 1;
-            // 
-            // lblHeaderIcon
-            // 
             lblHeaderIcon.BackColor = Color.Transparent;
             lblHeaderIcon.Dock = DockStyle.Fill;
             lblHeaderIcon.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -131,9 +99,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblHeaderIcon.Text = "ID";
             lblHeaderIcon.TextAlign = ContentAlignment.MiddleCenter;
             lblHeaderIcon.UseMnemonic = false;
-            // 
-            // titleLabel
-            // 
             titleLabel.AutoSize = true;
             titleLabel.BackColor = Color.Transparent;
             titleLabel.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
@@ -144,9 +109,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             titleLabel.TabIndex = 2;
             titleLabel.Text = "Person Profile Card";
             titleLabel.UseMnemonic = false;
-            // 
-            // subtitleLabel
-            // 
             subtitleLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             subtitleLabel.AutoEllipsis = true;
             subtitleLabel.AutoSize = false;
@@ -159,9 +121,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             subtitleLabel.TabIndex = 3;
             subtitleLabel.Text = "Official citizen identity & contact information";
             subtitleLabel.UseMnemonic = false;
-            // 
-            // recordStatusBadge
-            // 
             recordStatusBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             recordStatusBadge.Animated = false;
             recordStatusBadge.BackColor = Color.Transparent;
@@ -183,9 +142,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             recordStatusBadge.TabIndex = 4;
             recordStatusBadge.TabStop = false;
             recordStatusBadge.Text = "● Verified Profile";
-            // 
-            // closeControlBox
-            // 
             closeControlBox.AccessibleName = "Close";
             closeControlBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             closeControlBox.BorderRadius = 8;
@@ -199,18 +155,12 @@ namespace DVLD.WinForms.Features.Persons.Detail
             closeControlBox.ShadowDecoration.CustomizableEdges = customizableEdges6;
             closeControlBox.Size = new Size(32, 32);
             closeControlBox.TabIndex = 5;
-            // 
-            // headerDivider
-            // 
             headerDivider.BackColor = Color.FromArgb(226, 232, 240);
             headerDivider.Dock = DockStyle.Bottom;
             headerDivider.Location = new Point(0, 77);
             headerDivider.Name = "headerDivider";
             headerDivider.Size = new Size(576, 1);
             headerDivider.TabIndex = 6;
-            // 
-            // cardContainerPanel
-            // 
             cardContainerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cardContainerPanel.BackColor = Color.Transparent;
             cardContainerPanel.BorderColor = Color.FromArgb(220, 230, 238);
@@ -224,9 +174,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             cardContainerPanel.ShadowDecoration.CustomizableEdges = customizableEdges8;
             cardContainerPanel.Size = new Size(536, 284);
             cardContainerPanel.TabIndex = 1;
-            // 
-            // personDetailControl1
-            // 
             personDetailControl1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             personDetailControl1.BackColor = Color.White;
             personDetailControl1.Font = new Font("Segoe UI", 9F);
@@ -234,9 +181,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             personDetailControl1.Name = "personDetailControl1";
             personDetailControl1.Size = new Size(520, 265);
             personDetailControl1.TabIndex = 0;
-            // 
-            // footerPanel
-            // 
             footerPanel.BackColor = Color.White;
             footerPanel.Controls.Add(footerDivider);
             footerPanel.Controls.Add(lblFooterHint);
@@ -246,18 +190,12 @@ namespace DVLD.WinForms.Features.Persons.Detail
             footerPanel.Name = "footerPanel";
             footerPanel.Size = new Size(576, 58);
             footerPanel.TabIndex = 2;
-            // 
-            // footerDivider
-            // 
             footerDivider.BackColor = Color.FromArgb(226, 232, 240);
             footerDivider.Dock = DockStyle.Top;
             footerDivider.Location = new Point(0, 0);
             footerDivider.Name = "footerDivider";
             footerDivider.Size = new Size(576, 1);
             footerDivider.TabIndex = 0;
-            // 
-            // lblFooterHint
-            // 
             lblFooterHint.AutoSize = true;
             lblFooterHint.BackColor = Color.Transparent;
             lblFooterHint.Font = new Font("Segoe UI", 8.5F);
@@ -268,9 +206,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             lblFooterHint.TabIndex = 1;
             lblFooterHint.Text = "Read-only profile snapshot • Press Esc to close";
             lblFooterHint.UseMnemonic = false;
-            // 
-            // closeButton
-            // 
             closeButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             closeButton.BorderColor = Color.FromArgb(13, 148, 136);
             closeButton.BorderRadius = 8;
@@ -289,9 +224,6 @@ namespace DVLD.WinForms.Features.Persons.Detail
             closeButton.Size = new Size(116, 36);
             closeButton.TabIndex = 0;
             closeButton.Text = "Close";
-            // 
-            // PersonCardForm
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(243, 247, 249);

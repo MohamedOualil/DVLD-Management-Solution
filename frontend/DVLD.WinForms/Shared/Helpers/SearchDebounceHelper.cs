@@ -5,9 +5,6 @@ using System.Windows.Forms;
 
 namespace DVLD.WinForms.Shared.Helpers
 {
-    /// <summary>
-    /// Attaches a debounced search timer and Enter/Escape keyboard shortcuts to a search textbox.
-    /// </summary>
     public sealed class SearchDebounceHelper : IDisposable
     {
         private readonly Guna2TextBox _textBox;
